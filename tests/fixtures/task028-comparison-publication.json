@@ -1,0 +1,844 @@
+{
+  "type": "publish",
+  "nodes": [
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:RAW_SOURCE:1",
+      "kind": "RAW_SOURCE",
+      "payload": {
+        "raw": {
+          "id": "now",
+          "text": "2026-10-04: 这学期课很多；我拒绝了额外的工作机会",
+          "submittedAtMs": 200
+        },
+        "origin": "USER_VOLUNTEERED",
+        "episodeId": "now",
+        "reportedTime": {
+          "isoDate": "2026-10-04",
+          "excerpt": "2026-10-04"
+        }
+      },
+      "dependencies": [],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:2",
+      "kind": "SEMANTIC_PROPOSAL",
+      "payload": {
+        "sourceId": "now",
+        "authority": "UNCONFIRMED",
+        "providerIdentity": {
+          "provider": "TASK028_ARCHITECTURE_FIXTURE_NOT_MODEL"
+        },
+        "wire": {
+          "sourceTurnId": "now",
+          "recommendedInteractionAction": "NO_QUESTION",
+          "items": [
+            {
+              "id": "item0",
+              "kind": "event",
+              "perspective": "user",
+              "modality": "reported",
+              "meaning": "这学期课很多",
+              "support": {
+                "sourceTurnId": "now",
+                "excerpt": "这学期课很多"
+              }
+            },
+            {
+              "id": "item1",
+              "kind": "decision",
+              "perspective": "user",
+              "modality": "reported",
+              "meaning": "我拒绝了额外的工作机会",
+              "support": {
+                "sourceTurnId": "now",
+                "excerpt": "我拒绝了额外的工作机会"
+              }
+            }
+          ]
+        }
+      },
+      "dependencies": [
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:RAW_SOURCE:1"
+      ],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:RAW_SOURCE:3",
+      "kind": "RAW_SOURCE",
+      "payload": {
+        "raw": {
+          "id": "past",
+          "text": "2026-09-01: 这学期课很多；我拒绝了额外的工作机会",
+          "submittedAtMs": 100
+        },
+        "origin": "USER_VOLUNTEERED",
+        "episodeId": "past",
+        "reportedTime": {
+          "isoDate": "2026-09-01",
+          "excerpt": "2026-09-01"
+        }
+      },
+      "dependencies": [],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:4",
+      "kind": "SEMANTIC_PROPOSAL",
+      "payload": {
+        "sourceId": "past",
+        "authority": "UNCONFIRMED",
+        "providerIdentity": {
+          "provider": "TASK028_ARCHITECTURE_FIXTURE_NOT_MODEL"
+        },
+        "wire": {
+          "sourceTurnId": "past",
+          "recommendedInteractionAction": "NO_QUESTION",
+          "items": [
+            {
+              "id": "item0",
+              "kind": "event",
+              "perspective": "user",
+              "modality": "reported",
+              "meaning": "这学期课很多",
+              "support": {
+                "sourceTurnId": "past",
+                "excerpt": "这学期课很多"
+              }
+            },
+            {
+              "id": "item1",
+              "kind": "decision",
+              "perspective": "user",
+              "modality": "reported",
+              "meaning": "我拒绝了额外的工作机会",
+              "support": {
+                "sourceTurnId": "past",
+                "excerpt": "我拒绝了额外的工作机会"
+              }
+            }
+          ]
+        }
+      },
+      "dependencies": [
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:RAW_SOURCE:3"
+      ],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:GROUNDING:5",
+      "kind": "GROUNDING",
+      "payload": {
+        "frame": {
+          "claim": "我拒绝了额外的工作机会",
+          "context": "当前明确描述的情境",
+          "relevanceItemId": "item1",
+          "scope": "POSSIBLE_RECURRING_PATTERN",
+          "goal": "比较这类情境下的选择",
+          "historyAllowed": true,
+          "explicitlyRequested": true,
+          "excludedSourceIds": []
+        },
+        "comparisons": [
+          {
+            "sourceId": "now",
+            "itemIds": [
+              "item0",
+              "item1"
+            ],
+            "role": "SUPPORTING",
+            "aspect": "DECISION",
+            "reason": "SAME_EXPLICIT_CONTEXT_SAME_REPORTED_TARGET",
+            "context": "SAME_REVIEWED_CONTEXT",
+            "reviewedBy": "TASK028_DETERMINISTIC"
+          },
+          {
+            "sourceId": "past",
+            "itemIds": [
+              "item0",
+              "item1"
+            ],
+            "role": "SUPPORTING",
+            "aspect": "DECISION",
+            "reason": "SAME_EXPLICIT_CONTEXT_SAME_REPORTED_TARGET",
+            "context": "SAME_REVIEWED_CONTEXT",
+            "reviewedBy": "TASK028_DETERMINISTIC"
+          }
+        ],
+        "historyAssessment": {
+          "version": "HC-v1",
+          "limits": {
+            "historyAllowed": true,
+            "excludedSources": [],
+            "excludedTopics": []
+          },
+          "proposition": {
+            "statement": "我拒绝了额外的工作机会",
+            "scope": {
+              "claim": "我拒绝了额外的工作机会",
+              "context": "当前明确描述的情境",
+              "relevanceItemId": "item1",
+              "scope": "POSSIBLE_RECURRING_PATTERN",
+              "goal": "比较这类情境下的选择",
+              "historyAllowed": true,
+              "explicitlyRequested": true,
+              "excludedSourceIds": []
+            },
+            "target": {
+              "kind": "decision",
+              "key": "decision:decline:extra-work-opportunity",
+              "itemId": "item1"
+            },
+            "conditions": [
+              {
+                "sourceId": "now",
+                "itemId": "item0",
+                "semanticRevision": 1,
+                "key": "context:academic-load:high"
+              }
+            ],
+            "sourceBasis": [
+              {
+                "sourceId": "now",
+                "itemId": "item0",
+                "semanticRevision": 1,
+                "key": "context:academic-load:high"
+              },
+              {
+                "sourceId": "now",
+                "itemId": "item1",
+                "semanticRevision": 1,
+                "key": "decision:decline:extra-work-opportunity"
+              }
+            ],
+            "propositionId": "proposition:now:item1",
+            "origin": "TASK024_SOURCE_BOUNDED_PROPOSITION"
+          },
+          "comparisons": [
+            {
+              "comparisonId": "comparison:now:now",
+              "currentSourceId": "now",
+              "historicalSourceId": "now",
+              "currentSemanticRevision": 1,
+              "historicalSemanticRevision": 1,
+              "dimensions": [
+                {
+                  "dimension": "SITUATION",
+                  "fit": "MATCH",
+                  "current": [
+                    {
+                      "sourceId": "now",
+                      "itemId": "item0",
+                      "semanticRevision": 1,
+                      "key": "context:academic-load:high"
+                    }
+                  ],
+                  "historical": [
+                    {
+                      "sourceId": "now",
+                      "itemId": "item0",
+                      "semanticRevision": 1,
+                      "key": "context:academic-load:high"
+                    }
+                  ],
+                  "rule": "EXACT_REPORTED_SOURCE_FIT"
+                },
+                {
+                  "dimension": "PEOPLE",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "DECISION",
+                  "fit": "MATCH",
+                  "current": [
+                    {
+                      "sourceId": "now",
+                      "itemId": "item1",
+                      "semanticRevision": 1,
+                      "key": "decision:decline:extra-work-opportunity"
+                    }
+                  ],
+                  "historical": [
+                    {
+                      "sourceId": "now",
+                      "itemId": "item1",
+                      "semanticRevision": 1,
+                      "key": "decision:decline:extra-work-opportunity"
+                    }
+                  ],
+                  "rule": "EXACT_REPORTED_SOURCE_FIT"
+                },
+                {
+                  "dimension": "EMOTION",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "EXPERIENCED_STATE",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "BEHAVIOR",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "REASON",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "OUTCOME",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "RESTRICTION",
+                  "current": [],
+                  "historical": [],
+                  "fit": "NOT_APPLICABLE",
+                  "rule": "CURRENT_ACCESS_LIMIT_CHECKED_SEPARATELY"
+                }
+              ],
+              "permitted": true,
+              "restrictionReason": "CURRENT_SCOPE_ALLOWED",
+              "temporal": {
+                "currentCapturedAt": 200,
+                "historicalCapturedAt": 200,
+                "captureDistanceMs": 0,
+                "currentReportedDate": "2026-10-04",
+                "historicalReportedDate": "2026-10-04",
+                "eventOrder": "SAME_DATE"
+              },
+              "retrieval": {
+                "rank": 0,
+                "score": 999,
+                "signals": [
+                  "SHARED_TOPIC:work"
+                ],
+                "lane": "SIMILARITY_OPPORTUNITY"
+              },
+              "authority": "SOURCE_COMPARISON_NOT_EVIDENCE"
+            },
+            {
+              "comparisonId": "comparison:now:past",
+              "currentSourceId": "now",
+              "historicalSourceId": "past",
+              "currentSemanticRevision": 1,
+              "historicalSemanticRevision": 1,
+              "dimensions": [
+                {
+                  "dimension": "SITUATION",
+                  "fit": "MATCH",
+                  "current": [
+                    {
+                      "sourceId": "now",
+                      "itemId": "item0",
+                      "semanticRevision": 1,
+                      "key": "context:academic-load:high"
+                    }
+                  ],
+                  "historical": [
+                    {
+                      "sourceId": "past",
+                      "itemId": "item0",
+                      "semanticRevision": 1,
+                      "key": "context:academic-load:high"
+                    }
+                  ],
+                  "rule": "EXACT_REPORTED_SOURCE_FIT"
+                },
+                {
+                  "dimension": "PEOPLE",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "DECISION",
+                  "fit": "MATCH",
+                  "current": [
+                    {
+                      "sourceId": "now",
+                      "itemId": "item1",
+                      "semanticRevision": 1,
+                      "key": "decision:decline:extra-work-opportunity"
+                    }
+                  ],
+                  "historical": [
+                    {
+                      "sourceId": "past",
+                      "itemId": "item1",
+                      "semanticRevision": 1,
+                      "key": "decision:decline:extra-work-opportunity"
+                    }
+                  ],
+                  "rule": "EXACT_REPORTED_SOURCE_FIT"
+                },
+                {
+                  "dimension": "EMOTION",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "EXPERIENCED_STATE",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "BEHAVIOR",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "REASON",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "OUTCOME",
+                  "fit": "UNKNOWN",
+                  "current": [],
+                  "historical": [],
+                  "rule": "MISSING_OR_INCOMPARABLE_SOURCE_SUPPORTED_CONTENT"
+                },
+                {
+                  "dimension": "RESTRICTION",
+                  "current": [],
+                  "historical": [],
+                  "fit": "NOT_APPLICABLE",
+                  "rule": "CURRENT_ACCESS_LIMIT_CHECKED_SEPARATELY"
+                }
+              ],
+              "permitted": true,
+              "restrictionReason": "CURRENT_SCOPE_ALLOWED",
+              "temporal": {
+                "currentCapturedAt": 200,
+                "historicalCapturedAt": 100,
+                "captureDistanceMs": 100,
+                "currentReportedDate": "2026-10-04",
+                "historicalReportedDate": "2026-09-01",
+                "eventOrder": "OLDER"
+              },
+              "retrieval": {
+                "rank": 1,
+                "score": 999,
+                "signals": [
+                  "SHARED_TOPIC:work"
+                ],
+                "lane": "SIMILARITY_OPPORTUNITY"
+              },
+              "authority": "SOURCE_COMPARISON_NOT_EVIDENCE"
+            }
+          ],
+          "assessments": [
+            {
+              "assessmentId": "assessment:proposition%3Anow%3Aitem1:now",
+              "propositionId": "proposition:now:item1",
+              "comparisonId": "comparison:now:now",
+              "sourceId": "now",
+              "evidenceLineageId": "episode:now",
+              "role": "SUPPORTING",
+              "fit": "DIRECT",
+              "reason": "SAME_EXPLICIT_CONTEXT_SAME_REPORTED_TARGET",
+              "itemIds": [
+                "item0",
+                "item1"
+              ],
+              "usable": true
+            },
+            {
+              "assessmentId": "assessment:proposition%3Anow%3Aitem1:past",
+              "propositionId": "proposition:now:item1",
+              "comparisonId": "comparison:now:past",
+              "sourceId": "past",
+              "evidenceLineageId": "episode:past",
+              "role": "SUPPORTING",
+              "fit": "DIRECT",
+              "reason": "SAME_EXPLICIT_CONTEXT_SAME_REPORTED_TARGET",
+              "itemIds": [
+                "item0",
+                "item1"
+              ],
+              "usable": true
+            }
+          ],
+          "outcome": "ASSESSED"
+        }
+      },
+      "dependencies": [
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:2",
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:4"
+      ],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:CONNECTION:6",
+      "kind": "CONNECTION",
+      "payload": {
+        "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:CONNECTION:6",
+        "disposition": "POTENTIALLY_RELEVANT_HISTORY",
+        "currentSourceId": "now",
+        "historicalSourceId": "past",
+        "aspect": "DECISION",
+        "whyRelevant": "SAME_EXPLICIT_CONTEXT_SAME_REPORTED_TARGET",
+        "interpretationOrigin": "TASK028_DETERMINISTIC",
+        "evidenceRole": "SUPPORTING",
+        "context": "SAME_REVIEWED_CONTEXT",
+        "source": {
+          "sourceId": "past",
+          "raw": {
+            "id": "past",
+            "text": "2026-09-01: 这学期课很多；我拒绝了额外的工作机会",
+            "submittedAtMs": 100
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "past",
+          "reportedTime": {
+            "isoDate": "2026-09-01",
+            "excerpt": "2026-09-01"
+          },
+          "semanticNodeId": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:4",
+          "providerIdentity": {
+            "provider": "TASK028_ARCHITECTURE_FIXTURE_NOT_MODEL"
+          },
+          "items": [
+            {
+              "id": "item0",
+              "kind": "event",
+              "perspective": "user",
+              "modality": "reported",
+              "meaning": "这学期课很多",
+              "support": {
+                "sourceTurnId": "past",
+                "excerpt": "这学期课很多"
+              }
+            },
+            {
+              "id": "item1",
+              "kind": "decision",
+              "perspective": "user",
+              "modality": "reported",
+              "meaning": "我拒绝了额外的工作机会",
+              "support": {
+                "sourceTurnId": "past",
+                "excerpt": "我拒绝了额外的工作机会"
+              }
+            }
+          ]
+        }
+      },
+      "dependencies": [
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:GROUNDING:5",
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:4"
+      ],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:EVIDENCE_SET:7",
+      "kind": "EVIDENCE_SET",
+      "payload": {
+        "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:EVIDENCE_SET:7",
+        "claim": "我拒绝了额外的工作机会",
+        "frame": {
+          "claim": "我拒绝了额外的工作机会",
+          "context": "当前明确描述的情境",
+          "relevanceItemId": "item1",
+          "scope": "POSSIBLE_RECURRING_PATTERN",
+          "goal": "比较这类情境下的选择",
+          "historyAllowed": true,
+          "explicitlyRequested": true,
+          "excludedSourceIds": []
+        },
+        "currentSourceId": "now",
+        "examinedSourceIds": [
+          "now",
+          "past"
+        ],
+        "entries": [
+          {
+            "assessmentId": "assessment:proposition%3Anow%3Aitem1:now",
+            "propositionId": "proposition:now:item1",
+            "evidenceLineageId": "episode:now",
+            "role": "SUPPORTING",
+            "source": {
+              "sourceId": "now",
+              "raw": {
+                "id": "now",
+                "text": "2026-10-04: 这学期课很多；我拒绝了额外的工作机会",
+                "submittedAtMs": 200
+              },
+              "origin": "USER_VOLUNTEERED",
+              "episodeId": "now",
+              "reportedTime": {
+                "isoDate": "2026-10-04",
+                "excerpt": "2026-10-04"
+              },
+              "semanticNodeId": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:2",
+              "providerIdentity": {
+                "provider": "TASK028_ARCHITECTURE_FIXTURE_NOT_MODEL"
+              },
+              "items": [
+                {
+                  "id": "item0",
+                  "kind": "event",
+                  "perspective": "user",
+                  "modality": "reported",
+                  "meaning": "这学期课很多",
+                  "support": {
+                    "sourceTurnId": "now",
+                    "excerpt": "这学期课很多"
+                  }
+                },
+                {
+                  "id": "item1",
+                  "kind": "decision",
+                  "perspective": "user",
+                  "modality": "reported",
+                  "meaning": "我拒绝了额外的工作机会",
+                  "support": {
+                    "sourceTurnId": "now",
+                    "excerpt": "我拒绝了额外的工作机会"
+                  }
+                }
+              ]
+            },
+            "rationale": "SAME_EXPLICIT_CONTEXT_SAME_REPORTED_TARGET",
+            "context": "SAME_REVIEWED_CONTEXT",
+            "independentSupportEligible": true
+          },
+          {
+            "assessmentId": "assessment:proposition%3Anow%3Aitem1:past",
+            "propositionId": "proposition:now:item1",
+            "evidenceLineageId": "episode:past",
+            "role": "SUPPORTING",
+            "source": {
+              "sourceId": "past",
+              "raw": {
+                "id": "past",
+                "text": "2026-09-01: 这学期课很多；我拒绝了额外的工作机会",
+                "submittedAtMs": 100
+              },
+              "origin": "USER_VOLUNTEERED",
+              "episodeId": "past",
+              "reportedTime": {
+                "isoDate": "2026-09-01",
+                "excerpt": "2026-09-01"
+              },
+              "semanticNodeId": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:SEMANTIC_PROPOSAL:4",
+              "providerIdentity": {
+                "provider": "TASK028_ARCHITECTURE_FIXTURE_NOT_MODEL"
+              },
+              "items": [
+                {
+                  "id": "item0",
+                  "kind": "event",
+                  "perspective": "user",
+                  "modality": "reported",
+                  "meaning": "这学期课很多",
+                  "support": {
+                    "sourceTurnId": "past",
+                    "excerpt": "这学期课很多"
+                  }
+                },
+                {
+                  "id": "item1",
+                  "kind": "decision",
+                  "perspective": "user",
+                  "modality": "reported",
+                  "meaning": "我拒绝了额外的工作机会",
+                  "support": {
+                    "sourceTurnId": "past",
+                    "excerpt": "我拒绝了额外的工作机会"
+                  }
+                }
+              ]
+            },
+            "rationale": "SAME_EXPLICIT_CONTEXT_SAME_REPORTED_TARGET",
+            "context": "SAME_REVIEWED_CONTEXT",
+            "independentSupportEligible": true
+          }
+        ],
+        "selectedScopeComplete": true,
+        "authority": "UNCONFIRMED"
+      },
+      "dependencies": [
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:GROUNDING:5",
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:CONNECTION:6"
+      ],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:REASONING_PROPOSAL:8",
+      "kind": "REASONING_PROPOSAL",
+      "payload": {
+        "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:REASONING_PROPOSAL:8",
+        "authority": "REASONING_PROPOSAL",
+        "mechanism": "CONTROLLED_BOUNDED_RECURRENCE_V1",
+        "evidenceSetId": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:EVIDENCE_SET:7",
+        "outcome": "CANDIDATE_PROPOSED",
+        "steps": [
+          {
+            "rule": "REPORTED_NOT_VERIFIED",
+            "evidenceSourceIds": [
+              "now",
+              "past"
+            ],
+            "observation": "Attributed source reports, not objectively verified facts."
+          },
+          {
+            "rule": "INDEPENDENCE_NOT_RECORD_COUNT",
+            "evidenceSourceIds": [
+              "now",
+              "past"
+            ],
+            "observation": "Retellings, clarification and endorsements do not add independent episodes."
+          },
+          {
+            "rule": "CONTEXT_SCOPE",
+            "evidenceSourceIds": [],
+            "observation": "Context differences cannot be silently transferred into a pattern."
+          },
+          {
+            "rule": "COUNTEREVIDENCE_CHECK",
+            "evidenceSourceIds": [],
+            "observation": "Any selected contrary report prevents this first recurrence mechanism from generalizing."
+          },
+          {
+            "rule": "CORRECTION_CHECK",
+            "evidenceSourceIds": [],
+            "observation": "Unreconciled user correction withdraws prior reliance; it is not another supporting episode."
+          },
+          {
+            "rule": "TIME_CHECK",
+            "evidenceSourceIds": [
+              "past",
+              "now"
+            ],
+            "observation": "Only explicitly reported dates were ordered; order is not causation."
+          },
+          {
+            "rule": "CLAIM_CEILING",
+            "evidenceSourceIds": [
+              "now",
+              "past"
+            ],
+            "observation": "Tentative recurrence within these explicitly identified episodes and reviewed context only."
+          }
+        ],
+        "unknowns": [],
+        "alternatives": [
+          "CONTEXT_LIMITED_NOT_IDENTITY",
+          "REPORTED_RECURRENCE_NOT_CAUSATION",
+          "UNEXAMINED_HISTORY_MAY_DIFFER"
+        ],
+        "eligibleSupportingSourceIds": [
+          "now",
+          "past"
+        ],
+        "temporalOrder": [
+          {
+            "sourceId": "past",
+            "reportedDate": "2026-09-01"
+          },
+          {
+            "sourceId": "now",
+            "reportedDate": "2026-10-04"
+          }
+        ],
+        "temporalOrderComplete": true,
+        "selfModelWriteAuthorized": false
+      },
+      "dependencies": [
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:EVIDENCE_SET:7"
+      ],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    },
+    {
+      "id": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:CANDIDATE:9",
+      "kind": "CANDIDATE",
+      "payload": {
+        "candidateId": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:CANDIDATE:9",
+        "proposer": "SYSTEM",
+        "statement": "我拒绝了额外的工作机会",
+        "statementKind": "RECURRENT_USER_REPORT_WITHIN_SELECTED_SCOPE",
+        "scope": {
+          "kind": "POSSIBLE_RECURRING_PATTERN",
+          "context": "当前明确描述的情境",
+          "selectedSourceIds": [
+            "now",
+            "past"
+          ],
+          "reportedDates": [
+            {
+              "sourceId": "past",
+              "reportedDate": "2026-09-01"
+            },
+            {
+              "sourceId": "now",
+              "reportedDate": "2026-10-04"
+            }
+          ]
+        },
+        "supportingEvidence": [
+          "now",
+          "past"
+        ],
+        "counterevidence": [],
+        "contextDifferences": [],
+        "unknowns": [],
+        "epistemicStatus": "TENTATIVE_SELECTED_EXPERIENCES_ONLY",
+        "createdAt": 300,
+        "userReviewStatus": "PENDING",
+        "reasoningProposalId": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:REASONING_PROPOSAL:8",
+        "selfModelWriteAuthorized": false
+      },
+      "dependencies": [
+        "eaf291ec-193a-468c-9515-2dfe43cf7ba8:REASONING_PROPOSAL:8"
+      ],
+      "auditLinks": [],
+      "createdAt": 300,
+      "validity": "CURRENT"
+    }
+  ],
+  "candidateNodeId": "eaf291ec-193a-468c-9515-2dfe43cf7ba8:CANDIDATE:9"
+}

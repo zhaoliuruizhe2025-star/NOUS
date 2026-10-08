@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SP-WIRE-v3 action invariant and experienced state",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sourceTurnId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reportedRelations": {
+      "type": "array",
+      "items": {"type":"object","additionalProperties":false,"properties":{"fromItemId":{"type":"string","minLength":1},"toItemId":{"type":"string","minLength":1},"kind":{"enum":["reportedChange","reportedInfluence","reportedTension"]},"support":{"type":"object","additionalProperties":false,"properties":{"sourceTurnId":{"type":"string","minLength":1},"excerpt":{"type":"string","minLength":1}},"required":["sourceTurnId","excerpt"]}},"required":["fromItemId","toItemId","kind","support"]}
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "event",
+              "interpretation",
+              "thought",
+              "emotion",
+              "decision",
+              "reason",
+              "outcome",
+              "reflection",
+              "correction",
+              "experiencedState",
+              "opinion",
+              "preference",
+              "explicitBelief",
+              "value",
+              "selfDescription"
+            ]
+          },
+          "perspective": {
+            "enum": [
+              "user",
+              "quotedThirdParty"
+            ]
+          },
+          "modality": {
+            "enum": [
+              "reported",
+              "tentative",
+              "negated",
+              "feared",
+              "quoted",
+              "hypothetical",
+              "questioned"
+            ]
+          },
+          "temporalScope": {"enum":["past","current","future","unspecified"]},
+          "endorsement": {"enum":["none","tentative","explicit","unknown"]},
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "support": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceTurnId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "excerpt": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "sourceTurnId",
+              "excerpt"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "perspective",
+          "modality",
+          "meaning",
+          "support"
+        ],
+        "allOf": [{
+          "if": {"properties": {"kind": {"const": "explicitBelief"}}, "required": ["kind"]},
+          "then": {
+            "required": ["endorsement", "temporalScope"],
+            "properties": {
+              "perspective": {"const": "user"},
+              "modality": {"const": "reported"},
+              "endorsement": {"const": "explicit"}
+            }
+          }
+        }]
+      },
+      "minItems": 0
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "UNCERTAIN_REFERENCE",
+              "MISSING_MATERIAL_CONTEXT"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "canSafelyRemain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "description",
+          "canSafelyRemain"
+        ]
+      },
+      "minItems": 0
+    },
+    "possibleRelevantContextNeed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sufficientForCurrentPurpose": {
+      "type": "boolean"
+    },
+    "recommendedInteractionAction": {
+      "enum": [
+        "NO_QUESTION",
+        "CLARIFY",
+        "ACKNOWLEDGE_ONLY",
+        "WAIT_FOR_MORE",
+        "STOP_OR_LIMIT"
+      ]
+    },
+    "stopBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceTurnId": { "type": "string", "minLength": 1 },
+        "excerpt": { "type": "string", "minLength": 1 },
+        "attribution": { "enum": ["user"] },
+        "target": { "enum": ["NOUS_INTERACTION"] },
+        "directive": { "enum": ["STOP_RESPONSE", "NO_ANALYSIS", "RECORD_ONLY"] }
+      },
+      "required": ["sourceTurnId", "excerpt", "attribution", "target", "directive"]
+    },
+    "clarification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "materialImpact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "changesCurrentUnderstanding": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "description",
+            "changesCurrentUnderstanding"
+          ]
+        },
+        "proposedQuestion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "questionBasis": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "itemIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "itemIds",
+            "description"
+          ]
+        },
+        "introducedAssumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "unknownCanRemain": {
+          "type": "boolean"
+        },
+        "userMayDecline": {
+          "type": "boolean"
+        },
+        "targetUnknownIndex": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "targetUnknownIndex",
+        "materialImpact",
+        "proposedQuestion",
+        "questionBasis",
+        "introducedAssumptions",
+        "unknownCanRemain",
+        "userMayDecline"
+      ]
+    }
+  },
+  "required": [
+    "sourceTurnId",
+    "recommendedInteractionAction"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "recommendedInteractionAction": {
+            "const": "CLARIFY"
+          }
+        },
+        "required": [
+          "recommendedInteractionAction"
+        ]
+      },
+      "then": {
+        "required": [
+          "clarification"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "clarification"
+          ]
+        }
+      }
+    }
+  ]
+}

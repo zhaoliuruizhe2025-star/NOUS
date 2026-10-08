@@ -1,0 +1,50 @@
+{
+  "app": "NOUS Beta",
+  "version": "0.1.0-beta.5",
+  "identifier": "com.nous.beta",
+  "license": "Apache-2.0",
+  "experimentalBeta": true,
+  "sourceCandidateStatus": "WINDOWS_NATIVE_PREVIEW_VERIFIED_INSTALL_PENDING_MAC_NATIVE_PENDING",
+  "publicReleaseTitle": "NOUS Beta",
+  "publicArtifactNames": {
+    "windows": "NOUS-Beta-Windows-x64-Setup.exe",
+    "macos_arm64": "NOUS-Beta-macOS-arm64.dmg"
+  },
+  "windows": {
+    "status": "BETA5_CANDIDATE_BUILT_NOT_INSTALLED",
+    "artifact": "release/beta/windows/NOUS-Beta-Windows-x64-Setup.exe",
+    "sha256": "6DF5D7408437E0C0E3A2769971F1EB23E17BDF05210F843B09533E36909BD52E",
+    "bytes": 4361731,
+    "architecture": "x86_64",
+    "installerType": "NSIS",
+    "buildHost": "Windows 11 x86_64",
+    "builtFromCurrentSourceCandidate": true,
+    "publicArtifact": false,
+    "ownerDogfoodVersion": "0.1.0-beta.4",
+    "appData": "%APPDATA%\\com.nous.beta\\nous.db",
+    "codeSigning": "WINDOWS_CODE_SIGNING_NOT_CONFIGURED",
+    "modelBundled": false,
+    "runtimeBundled": false,
+    "onDemandLocalAiSetup": "ISOLATED_NATIVE_DEBUG_READY_CUDA_49_OF_49_CONTEXT_4096",
+    "candidateInstalled": false,
+    "upgradeTested": false,
+    "autoUpdate": "AUTO_UPDATE_NOT_CONFIGURED",
+    "providerQualification": "LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED"
+  },
+  "retainedInternalBeta4": {
+    "artifact": "release/beta/windows/NOUS_0.1.0-beta.4_x64-setup.exe",
+    "sha256": "B921C5797ED403DC0C8A7B847C1D04BA9E646A920A1E220B4D0B51BDE19C4F4E",
+    "installedForOwner": true
+  },
+  "macos_arm64": {
+    "status": "WORKFLOW_PREPARED_NATIVE_BUILD_PENDING",
+    "architecture": "arm64",
+    "nativeBuildTested": false,
+    "artifact": null,
+    "sha256": null,
+    "providerState": "METAL_SOURCE_PATH_UNVALIDATED",
+    "codeSigning": null,
+    "notarization": null,
+    "modelBundled": false
+  }
+}

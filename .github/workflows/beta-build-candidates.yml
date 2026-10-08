@@ -1,0 +1,75 @@
+name: NOUS Beta build candidates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run tauri:build -- --bundles nsis
+      - name: Name candidate and record SHA256
+        shell: pwsh
+        run: |
+          $source = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          if (-not $source) { throw 'NSIS installer not produced' }
+          New-Item -ItemType Directory -Force candidate | Out-Null
+          Copy-Item -LiteralPath $source.FullName -Destination candidate/NOUS-Beta-Windows-x64-Setup.exe
+          (Get-FileHash candidate/NOUS-Beta-Windows-x64-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant() + '  NOUS-Beta-Windows-x64-Setup.exe' | Set-Content candidate/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOUS-Beta-Windows-x64-unsigned-candidate
+          path: candidate/*
+  macos-arm64:
+    runs-on: macos-15
+    steps:
+      - name: Confirm Apple Silicon runner
+        run: test "$(uname -m)" = "arm64"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+      - run: npm run tauri:build -- --bundles app,dmg --target aarch64-apple-darwin
+      - name: Name candidate and record SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_file="$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' -print -quit)"
+          test -n "$source_file"
+          mkdir -p candidate
+          cp "$source_file" candidate/NOUS-Beta-macOS-arm64.dmg
+          app_file="$(find src-tauri/target/aarch64-apple-darwin/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$app_file"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_file/Contents/Info.plist")"
+          test "$(lipo -archs "$app_file/Contents/MacOS/$executable")" = arm64
+          tar -czf candidate/NOUS-Beta-macOS-arm64.app.tar.gz -C "$(dirname "$app_file")" "$(basename "$app_file")"
+          (cd candidate && shasum -a 256 NOUS-Beta-macOS-arm64.dmg NOUS-Beta-macOS-arm64.app.tar.gz > SHA256SUMS.txt)
+          printf 'ARM64 BINARY CHECKED; SIGNING IDENTITY NOT ESTABLISHED; NOT NOTARIZED; METAL RUNTIME NOT VERIFIED\n' > candidate/VALIDATION_STATUS.txt
+          if codesign --verify --deep --strict "$app_file" >/dev/null 2>&1; then
+            printf 'Local codesign structural verification passed; distribution signing and notarization remain unverified.\n' >> candidate/VALIDATION_STATUS.txt
+          else
+            printf 'Local codesign structural verification failed or app is unsigned.\n' >> candidate/VALIDATION_STATUS.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOUS-Beta-macOS-arm64-unsigned-unvalidated-candidate
+          path: candidate/*

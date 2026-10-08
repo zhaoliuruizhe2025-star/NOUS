@@ -1,0 +1,7 @@
+.self-model { max-width: 54rem; margin: 0 auto; }
+.self-model__entry, .self-model__proposal { padding: 1rem; margin: 1rem 0; border: 1px solid var(--border-color, #bbb); border-radius: .5rem; }
+.self-model__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.self-model label { display: block; margin: .75rem 0; }
+.self-model textarea { display: block; width: 100%; min-height: 6rem; }
+.self-model pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
+.self-model p, .self-model li { overflow-wrap: anywhere; }

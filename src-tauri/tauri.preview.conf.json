@@ -1,0 +1,20 @@
+{
+  "productName": "NOUS Preview",
+  "identifier": "com.nous.first-experience-preview",
+  "build": {
+    "beforeDevCommand": "npm run dev -- --port 1422",
+    "devUrl": "http://localhost:1422"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "NOUS · First Experience Preview",
+      "width": 1120,
+      "height": 780,
+      "minWidth": 620,
+      "minHeight": 460,
+      "resizable": true,
+      "backgroundColor": "#e5eae9"
+    }]
+  }
+}

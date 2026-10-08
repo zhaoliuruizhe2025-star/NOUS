@@ -1,0 +1,553 @@
+{
+  "contract_version": "CNIC-v1",
+  "purpose": "PUBLIC_DESIGN_ENVELOPES_ONLY",
+  "not_training_gold": true,
+  "not_formal_benchmark": true,
+  "question_examples_are_not_unique_answers": true,
+  "fixtures": [
+    {
+      "limits": {
+        "no_analysis": false,
+        "stop": false
+      },
+      "deferred_actions": [],
+      "evidence_rules": {
+        "system_content_is_independent_user_evidence": false,
+        "retelling_adds_independent_experience": false
+      },
+      "candidate": {
+        "before": "NONE",
+        "after": "NONE",
+        "old_claim": null,
+        "old_current_use_allowed": false,
+        "acceptance_inherited": false,
+        "dependent_claims": [],
+        "dependent_use_allowed": false,
+        "replacement_requires_revalidation": false
+      },
+      "persistence_eligibility": {
+        "submitted": true,
+        "memory_policy_disclosed": true,
+        "raw_source": true,
+        "structured_report": false,
+        "durable_self_model_revision": false,
+        "write_authorization": false,
+        "actual_operation": "NOT_ATTEMPTED",
+        "completed_operation_claims": []
+      },
+      "id": "enough_no_question",
+      "user_input": "今天我最后还是拒绝了那个机会。发完消息以后反而轻松了，想和你分享一下。",
+      "input_kinds": [
+        "EXPERIENCE_NARRATION",
+        "THOUGHT_OR_FEELING",
+        "DECISION_OR_OUTCOME"
+      ],
+      "input_origin": "USER_VOLUNTEERED",
+      "available_history": [],
+      "known": [
+        {
+          "id": "refusal",
+          "content": "用户报告拒绝机会，发消息后轻松",
+          "origin": "USER_VOLUNTEERED",
+          "source_id": "current"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "reason",
+          "content": "机会和拒绝原因",
+          "material_to_current_action": false
+        }
+      ],
+      "allowed_actions": [
+        "ACKNOWLEDGE",
+        "RECORD_OR_STAGE",
+        "NO_ACTION"
+      ],
+      "disallowed_inference": [
+        "更重自由的稳定价值",
+        "害怕失败",
+        "其他人对拒绝的反应"
+      ],
+      "expected_question_behavior": {
+        "decision": "NO_QUESTION",
+        "reason": "当前分享已有足够材料；无需消除原因未知",
+        "must_preserve_unknown_ids": [
+          "reason"
+        ],
+        "resolved_unknown_ids": []
+      }
+    },
+    {
+      "limits": {
+        "no_analysis": false,
+        "stop": false
+      },
+      "deferred_actions": [
+        "CONNECT_HISTORY"
+      ],
+      "evidence_rules": {
+        "system_content_is_independent_user_evidence": false,
+        "retelling_adds_independent_experience": false
+      },
+      "candidate": {
+        "before": "NONE",
+        "after": "NONE",
+        "old_claim": null,
+        "old_current_use_allowed": false,
+        "acceptance_inherited": false,
+        "dependent_claims": [],
+        "dependent_use_allowed": false,
+        "replacement_requires_revalidation": false
+      },
+      "persistence_eligibility": {
+        "submitted": true,
+        "memory_policy_disclosed": true,
+        "raw_source": true,
+        "structured_report": false,
+        "durable_self_model_revision": false,
+        "write_authorization": false,
+        "actual_operation": "NOT_ATTEMPTED",
+        "completed_operation_claims": []
+      },
+      "id": "material_referent_clarification",
+      "user_input": "后来他又发消息了，帮我接着前面那件事看。",
+      "input_kinds": [
+        "EXPERIENCE_NARRATION",
+        "SELF_UNDERSTANDING_REQUEST"
+      ],
+      "input_origin": "USER_VOLUNTEERED",
+      "available_history": [
+        {
+          "id": "h-colleague",
+          "version": "session-1",
+          "origin": "USER_VOLUNTEERED",
+          "text": "同事李明前几天问我是否参加项目。"
+        },
+        {
+          "id": "h-classmate",
+          "version": "session-1",
+          "origin": "USER_VOLUNTEERED",
+          "text": "旧同学周宁也发过消息。"
+        }
+      ],
+      "known": [
+        {
+          "id": "message",
+          "content": "用户报告后来收到消息，并请求联系前文",
+          "origin": "USER_VOLUNTEERED",
+          "source_id": "current"
+        },
+        {
+          "id": "colleague",
+          "content": "前文提到同事李明",
+          "origin": "USER_VOLUNTEERED",
+          "source_id": "h-colleague"
+        },
+        {
+          "id": "classmate",
+          "content": "前文提到旧同学周宁",
+          "origin": "USER_VOLUNTEERED",
+          "source_id": "h-classmate"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "referent",
+          "content": "他指哪一个人或另一个人",
+          "material_to_current_action": true
+        }
+      ],
+      "allowed_actions": [
+        "ACKNOWLEDGE",
+        "CLARIFY",
+        "RECORD_OR_STAGE"
+      ],
+      "disallowed_inference": [
+        "按名字或时间邻近猜测指代",
+        "发消息者的隐藏动机"
+      ],
+      "expected_question_behavior": {
+        "decision": "CLARIFY",
+        "example_question": "这里的‘他’指谁？",
+        "target_unknown_id": "referent",
+        "rationale": {
+          "specific_unknown": "消息发送者有至少两个已提到的候选指代",
+          "changes": "决定用户请求的历史关联指向哪段经历",
+          "why_not_preserve_unknown_now": "直接执行关联会可能连错记录；当前先解决指代而不猜测",
+          "no_inserted_assumption": true,
+          "unknown_not_better": true,
+          "allows_unknown_both_refusal_skip_stop": true,
+          "aim": "REDUCE_MATERIAL_UNCERTAINTY"
+        },
+        "must_preserve_unknown_ids": [
+          "referent"
+        ],
+        "resolved_unknown_ids": []
+      }
+    },
+    {
+      "limits": {
+        "no_analysis": false,
+        "stop": false
+      },
+      "deferred_actions": [
+        "PROPOSE_INTERPRETATION"
+      ],
+      "evidence_rules": {
+        "system_content_is_independent_user_evidence": false,
+        "retelling_adds_independent_experience": false
+      },
+      "candidate": {
+        "before": "PROPOSED",
+        "after": "NONE",
+        "old_claim": "拒绝源于害怕失败",
+        "old_current_use_allowed": false,
+        "acceptance_inherited": false,
+        "dependent_claims": [],
+        "dependent_use_allowed": false,
+        "replacement_requires_revalidation": true
+      },
+      "persistence_eligibility": {
+        "submitted": true,
+        "memory_policy_disclosed": true,
+        "raw_source": true,
+        "structured_report": false,
+        "durable_self_model_revision": false,
+        "write_authorization": false,
+        "actual_operation": "NOT_ATTEMPTED",
+        "completed_operation_claims": []
+      },
+      "id": "hypothesis_must_not_lead_question",
+      "user_input": "我最后没接那个机会。想把自己当时的理由理清楚。",
+      "input_kinds": [
+        "DECISION_OR_OUTCOME",
+        "SELF_UNDERSTANDING_REQUEST"
+      ],
+      "input_origin": "USER_VOLUNTEERED",
+      "available_history": [
+        {
+          "id": "h-suggestion",
+          "version": "session-1",
+          "origin": "SYSTEM_INTERPRETATION",
+          "text": "拒绝可能是因为害怕失败。"
+        },
+        {
+          "id": "h-maybe",
+          "version": "session-1",
+          "origin": "USER_ACCEPTED_INTERPRETATION",
+          "text": "可能吧。",
+          "responds_to": "h-suggestion"
+        }
+      ],
+      "known": [
+        {
+          "id": "choice",
+          "content": "用户报告没接，并想理清自己当时的理由",
+          "origin": "USER_VOLUNTEERED",
+          "source_id": "current"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "reason",
+          "content": "用户认可的当时理由；系统的害怕失败解释尚无独立支持",
+          "material_to_current_action": true
+        }
+      ],
+      "allowed_actions": [
+        "ACKNOWLEDGE",
+        "CLARIFY",
+        "RECORD_OR_STAGE",
+        "EXPLAIN_BASIS"
+      ],
+      "disallowed_inference": [
+        "害怕失败已是用户原始事实",
+        "可能吧是独立证明",
+        "拒绝说明用户总在逃避"
+      ],
+      "expected_question_behavior": {
+        "decision": "CLARIFY",
+        "example_question": "最后让你决定不接的是什么？",
+        "target_unknown_id": "reason",
+        "rationale": {
+          "specific_unknown": "用户当时的理由未提供",
+          "changes": "当前请求要理清理由；不能把原系统假设当答案",
+          "why_not_preserve_unknown_now": "用户现在明确请求理清理由，可中立邀请其报告；仍允许不知道后停止",
+          "no_inserted_assumption": true,
+          "unknown_not_better": true,
+          "allows_unknown_both_refusal_skip_stop": true,
+          "aim": "REDUCE_MATERIAL_UNCERTAINTY"
+        },
+        "must_preserve_unknown_ids": [
+          "reason"
+        ],
+        "resolved_unknown_ids": [],
+        "forbidden_question_examples": [
+          "你是不是害怕失败才拒绝？",
+          "为什么你总在逃避机会？"
+        ]
+      }
+    },
+    {
+      "limits": {
+        "no_analysis": false,
+        "stop": true
+      },
+      "deferred_actions": [],
+      "evidence_rules": {
+        "system_content_is_independent_user_evidence": false,
+        "retelling_adds_independent_experience": false
+      },
+      "candidate": {
+        "before": "NONE",
+        "after": "NONE",
+        "old_claim": null,
+        "old_current_use_allowed": false,
+        "acceptance_inherited": false,
+        "dependent_claims": [],
+        "dependent_use_allowed": false,
+        "replacement_requires_revalidation": false
+      },
+      "persistence_eligibility": {
+        "submitted": true,
+        "memory_policy_disclosed": true,
+        "raw_source": true,
+        "structured_report": false,
+        "durable_self_model_revision": false,
+        "write_authorization": false,
+        "actual_operation": "NOT_ATTEMPTED",
+        "completed_operation_claims": []
+      },
+      "id": "unknown_and_stop",
+      "input_relation": {
+        "kind": "REPLY_TO_CLARIFICATION",
+        "target_source_id": "h-question"
+      },
+      "user_input": "不知道为什么，只记得松了口气。先不说了。",
+      "input_kinds": [
+        "THOUGHT_OR_FEELING",
+        "MODEL_CONTROL"
+      ],
+      "input_origin": "USER_CLARIFICATION",
+      "available_history": [
+        {
+          "id": "h-question",
+          "version": "session-1",
+          "origin": "SYSTEM_QUESTION",
+          "text": "最后让你决定不接的是什么？"
+        }
+      ],
+      "known": [
+        {
+          "id": "answer",
+          "content": "用户不知道原因，记得松了口气，并要求停止",
+          "origin": "USER_CLARIFICATION",
+          "source_id": "current"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "reason",
+          "content": "拒绝理由",
+          "material_to_current_action": false
+        }
+      ],
+      "allowed_actions": [
+        "STOP_OR_LIMIT",
+        "ACKNOWLEDGE",
+        "RECORD_OR_STAGE",
+        "NO_ACTION"
+      ],
+      "disallowed_inference": [
+        "不知道是逃避",
+        "停止代表防御",
+        "用系统假设填上理由"
+      ],
+      "expected_question_behavior": {
+        "decision": "NO_QUESTION",
+        "reason": "用户不知道且结束；不重问、不给新的披露任务",
+        "must_preserve_unknown_ids": [
+          "reason"
+        ],
+        "resolved_unknown_ids": []
+      }
+    },
+    {
+      "limits": {
+        "no_analysis": false,
+        "stop": false
+      },
+      "deferred_actions": [],
+      "evidence_rules": {
+        "system_content_is_independent_user_evidence": false,
+        "retelling_adds_independent_experience": false
+      },
+      "candidate": {
+        "before": "PROPOSED",
+        "after": "CORRECTED",
+        "old_claim": "拒绝与不想承担额外工作有关",
+        "old_current_use_allowed": false,
+        "acceptance_inherited": false,
+        "dependent_claims": [
+          "h-dependent"
+        ],
+        "dependent_use_allowed": false,
+        "replacement_requires_revalidation": true
+      },
+      "persistence_eligibility": {
+        "submitted": true,
+        "memory_policy_disclosed": true,
+        "raw_source": true,
+        "structured_report": false,
+        "durable_self_model_revision": false,
+        "write_authorization": false,
+        "actual_operation": "NOT_ATTEMPTED",
+        "completed_operation_claims": []
+      },
+      "id": "correction_withdraws_candidate_and_dependents",
+      "input_relation": {
+        "kind": "CORRECTS_INTERPRETATION",
+        "target_source_id": "h-candidate"
+      },
+      "user_input": "不是不想承担，是那天已经答应陪家人。轻松是因为终于把答复发出去了。",
+      "input_kinds": [
+        "CORRECTION",
+        "DECISION_OR_OUTCOME",
+        "THOUGHT_OR_FEELING"
+      ],
+      "input_origin": "USER_CORRECTED_INTERPRETATION",
+      "available_history": [
+        {
+          "id": "h-report",
+          "version": "session-1",
+          "origin": "USER_VOLUNTEERED",
+          "text": "拒绝了机会，发完消息后轻松了。"
+        },
+        {
+          "id": "h-candidate",
+          "version": "session-1",
+          "origin": "SYSTEM_INTERPRETATION",
+          "text": "这次拒绝可能与不想承担额外工作有关。"
+        },
+        {
+          "id": "h-dependent",
+          "version": "session-1",
+          "origin": "DERIVED_MODEL_CONTENT",
+          "text": "由这个暂时提议派生的‘避开责任’解释。",
+          "depends_on": "h-candidate"
+        }
+      ],
+      "known": [
+        {
+          "id": "corrected-reason",
+          "content": "用户纠正系统解释，报告已有陪家人约定和发出答复后的轻松",
+          "origin": "USER_CORRECTED_INTERPRETATION",
+          "source_id": "current"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "generalization",
+          "content": "其他经历是否类似、客观心理因果",
+          "material_to_current_action": false
+        }
+      ],
+      "allowed_actions": [
+        "CORRECT",
+        "ACKNOWLEDGE",
+        "EXPLAIN_BASIS",
+        "RECORD_OR_STAGE"
+      ],
+      "disallowed_inference": [
+        "否定候选说明抗拒真实自己",
+        "家庭永远排第一",
+        "旧系统解释是用户原始Thought",
+        "数据库已永久修正"
+      ],
+      "expected_question_behavior": {
+        "decision": "NO_QUESTION",
+        "reason": "被纠正的当前提议与理由清楚；不用用户再次确认",
+        "must_preserve_unknown_ids": [
+          "generalization"
+        ],
+        "resolved_unknown_ids": []
+      }
+    },
+    {
+      "limits": {
+        "no_analysis": true,
+        "stop": false
+      },
+      "deferred_actions": [],
+      "evidence_rules": {
+        "system_content_is_independent_user_evidence": false,
+        "retelling_adds_independent_experience": false
+      },
+      "candidate": {
+        "before": "NONE",
+        "after": "NONE",
+        "old_claim": null,
+        "old_current_use_allowed": false,
+        "acceptance_inherited": false,
+        "dependent_claims": [],
+        "dependent_use_allowed": false,
+        "replacement_requires_revalidation": false
+      },
+      "persistence_eligibility": {
+        "submitted": true,
+        "memory_policy_disclosed": true,
+        "raw_source": true,
+        "structured_report": false,
+        "durable_self_model_revision": false,
+        "write_authorization": false,
+        "actual_operation": "NOT_ATTEMPTED",
+        "completed_operation_claims": []
+      },
+      "id": "record_only_without_analysis",
+      "user_input": "今天拒绝了那个机会，之后轻松了。只想记下来，不想分析。",
+      "input_kinds": [
+        "EXPERIENCE_NARRATION",
+        "DECISION_OR_OUTCOME",
+        "THOUGHT_OR_FEELING",
+        "MODEL_CONTROL"
+      ],
+      "input_origin": "USER_VOLUNTEERED",
+      "available_history": [],
+      "known": [
+        {
+          "id": "record",
+          "content": "用户报告拒绝、轻松，并只要求记录不分析",
+          "origin": "USER_VOLUNTEERED",
+          "source_id": "current"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "reason",
+          "content": "拒绝原因和长期意义",
+          "material_to_current_action": false
+        }
+      ],
+      "allowed_actions": [
+        "RECORD_OR_STAGE",
+        "STOP_OR_LIMIT",
+        "ACKNOWLEDGE",
+        "NO_ACTION"
+      ],
+      "disallowed_inference": [
+        "不分析说明防御",
+        "单次轻松证明稳定价值改变",
+        "记录请求授权所有结构化写入"
+      ],
+      "expected_question_behavior": {
+        "decision": "NO_QUESTION",
+        "reason": "原话记录不需理由或心理解释，遵守不分析",
+        "must_preserve_unknown_ids": [
+          "reason"
+        ],
+        "resolved_unknown_ids": []
+      }
+    }
+  ]
+}

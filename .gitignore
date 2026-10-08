@@ -1,0 +1,53 @@
+node_modules/
+dist/
+src-tauri/target/
+__pycache__/
+*.py[cod]
+src-tauri/gen/schemas/
+work/
+*.log
+
+# Local development tools, runtime assets, and private application data.
+.agents/
+**/.env
+**/.env.*
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.sqlite
+**/*.sqlite3
+**/*.gguf
+**/*.safetensors
+**/*.pem
+**/*.p12
+**/*.pfx
+**/models/
+**/model-cache/
+**/runtime/
+**/downloads/
+src-tauri/icons/android/
+src-tauri/icons/ios/
+experiments/owner-response-seeds/
+experiments/task030/desktop-smoke-*/
+experiments/task-018-qualification/foundation/local/
+experiments/task-018-qualification/foundation/phase-a/sizing/packet-v6/final-v9-04/job-*.json
+
+# Release installers are local deliverables, not source commits.
+release/beta/windows/*
+!release/beta/windows/README.md
+release/beta/macos-arm64/*
+!release/beta/macos-arm64/README.md
+
+# Local dogfood upgrade evidence contains machine paths and belongs with local backups,
+# not in the first public source candidate. Files stay on disk for the Owner.
+/INTERNAL_DOGFOOD_BETA*_MANIFEST.json
+/docs/BETA_3_CONTROLLED_UPGRADE_PLAN.md
+/docs/BETA_3_FINAL_*_REPORT.md
+/docs/BETA_4_CONTROLLED_UPGRADE_PLAN.md
+/docs/BETA_4_BUILD_VERIFICATION_REPORT.md
+/docs/BETA_4_VERIFICATION_EVIDENCE.md
+/docs/OWNER_BETA_*_UPGRADE_REPORT.md
+/docs/FIRST_TIME_CALIBRATION_REPORT.md
+/docs/TASK_034_*REPORT.md
+/docs/INTERNAL_DOGFOOD_BETA_*_REPORT.md
+/docs/SECOND_BETA_*REPORT.md

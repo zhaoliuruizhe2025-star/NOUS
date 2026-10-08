@@ -1,0 +1,16 @@
+{
+  "productName": "NOUS Dev",
+  "identifier": "com.nous.desktop",
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "NOUS Dev",
+      "width": 1120,
+      "height": 780,
+      "backgroundColor": "#e5eae9",
+      "minWidth": 620,
+      "minHeight": 460,
+      "resizable": true
+    }]
+  }
+}

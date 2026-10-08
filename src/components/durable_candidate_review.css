@@ -1,0 +1,12 @@
+.durable-review { max-width: 48rem; margin: 0 auto; }
+.durable-candidate { border: 1px solid var(--border-color, #d5d9d5); border-radius: 12px; margin: 1.5rem 0; padding: 1.5rem; }
+.durable-candidate h2 { margin-top: 0; }
+.durable-candidate h3 { font-size: 1rem; margin-top: 1.8rem; }
+.durable-candidate blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid #98aaa2; white-space: pre-wrap; }
+.durable-candidate__state { color: var(--muted-color, #526359); font-size: .9rem; }
+.durable-candidate__actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.durable-candidate form label { display: block; margin: 1rem 0; }
+.durable-candidate textarea, .durable-candidate select { display: block; width: 100%; margin-top: .5rem; }
+.durable-candidate textarea { min-height: 5rem; }
+.durable-candidate pre { max-height: 20rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+.durable-candidate summary { cursor: pointer; padding: .8rem 0; }

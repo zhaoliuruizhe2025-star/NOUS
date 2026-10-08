@@ -1,0 +1,18 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.icns binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.db binary
+*.zip binary
+/experiments/thought-recurrence-natural-v2/fixtures.json text eol=lf
+/experiments/thought-recurrence-natural-v2/reviewer-1.json text eol=lf
+/experiments/thought-recurrence/runtime-fixtures.json text eol=lf
+/experiments/thought-recurrence/expected.json text eol=lf
+/experiments/task-018-qualification/semantic-output.schema.json text eol=lf
+/experiments/task-018-qualification/qualification-manifest.json text eol=lf

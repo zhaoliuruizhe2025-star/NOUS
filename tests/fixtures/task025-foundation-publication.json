@@ -1,0 +1,468 @@
+{
+  "expectedRevision": 0,
+  "operation": {
+    "type": "publish",
+    "nodes": [
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:RAW_SOURCE:1",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "bus-route-changed",
+          "reportedTime": {
+            "isoDate": "2026-10-04",
+            "excerpt": "2026-10-04"
+          },
+          "raw": {
+            "id": "current",
+            "text": "2026-10-04，公交临时改道，我就没去跑步。我发现计划一变，我就容易停下来。",
+            "submittedAtMs": 1791072000000
+          }
+        },
+        "dependencies": [],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:2",
+        "kind": "SEMANTIC_PROPOSAL",
+        "payload": {
+          "sourceId": "current",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "CONTROLLED_ENGINEERING_FIXTURE_NOT_LLM",
+            "version": 1
+          },
+          "wire": {
+            "sourceTurnId": "current",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "sufficientForCurrentPurpose": true,
+            "items": [
+              {
+                "id": "relevance",
+                "kind": "reflection",
+                "perspective": "user",
+                "modality": "reported",
+                "meaning": "我发现计划一变，我就容易停下来。",
+                "support": {
+                  "sourceTurnId": "current",
+                  "excerpt": "我发现计划一变，我就容易停下来。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:RAW_SOURCE:1"
+        ],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:RAW_SOURCE:3",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "raw": {
+            "id": "prior",
+            "text": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。",
+            "submittedAtMs": 1791072000000
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "park-route-closed",
+          "reportedTime": {
+            "isoDate": "2026-09-10",
+            "excerpt": "2026-09-10"
+          }
+        },
+        "dependencies": [],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:4",
+        "kind": "SEMANTIC_PROPOSAL",
+        "payload": {
+          "sourceId": "prior",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "CONTROLLED_ENGINEERING_FIXTURE_NOT_LLM",
+            "version": 1
+          },
+          "wire": {
+            "sourceTurnId": "prior",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "sufficientForCurrentPurpose": true,
+            "items": [
+              {
+                "id": "report",
+                "kind": "event",
+                "perspective": "user",
+                "modality": "reported",
+                "meaning": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。",
+                "support": {
+                  "sourceTurnId": "prior",
+                  "excerpt": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:RAW_SOURCE:3"
+        ],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:GROUNDING:5",
+        "kind": "GROUNDING",
+        "payload": {
+          "frame": {
+            "claim": "我发现计划一变，我就容易停下来。",
+            "context": "一般锻炼计划受到路线变化影响",
+            "scope": "POSSIBLE_RECURRING_PATTERN",
+            "relevanceItemId": "relevance",
+            "goal": "检查这几次锻炼计划改变后的反应是否有关",
+            "explicitlyRequested": true,
+            "historyAllowed": true,
+            "excludedSourceIds": []
+          },
+          "comparisons": [
+            {
+              "sourceId": "current",
+              "itemIds": [
+                "relevance"
+              ],
+              "role": "SUPPORTING",
+              "aspect": "RESPONSE",
+              "reason": "用户报告锻炼计划受扰后没有继续；比较限于这些具体锻炼经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "reviewedBy": "CONTROLLED_ENGINEERING_FIXTURE"
+            },
+            {
+              "sourceId": "prior",
+              "itemIds": [
+                "report"
+              ],
+              "role": "SUPPORTING",
+              "aspect": "RESPONSE",
+              "reason": "用户报告锻炼计划受扰后没有继续；比较限于这些具体锻炼经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "reviewedBy": "CONTROLLED_ENGINEERING_FIXTURE"
+            }
+          ]
+        },
+        "dependencies": [
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:2",
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:4"
+        ],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:CONNECTION:6",
+        "kind": "CONNECTION",
+        "payload": {
+          "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:CONNECTION:6",
+          "disposition": "POTENTIALLY_RELEVANT_HISTORY",
+          "currentSourceId": "current",
+          "historicalSourceId": "prior",
+          "aspect": "RESPONSE",
+          "whyRelevant": "用户报告锻炼计划受扰后没有继续；比较限于这些具体锻炼经历。",
+          "interpretationOrigin": "CONTROLLED_ENGINEERING_FIXTURE",
+          "evidenceRole": "SUPPORTING",
+          "context": "SAME_REVIEWED_CONTEXT",
+          "source": {
+            "sourceId": "prior",
+            "raw": {
+              "id": "prior",
+              "text": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。",
+              "submittedAtMs": 1791072000000
+            },
+            "origin": "USER_VOLUNTEERED",
+            "episodeId": "park-route-closed",
+            "reportedTime": {
+              "isoDate": "2026-09-10",
+              "excerpt": "2026-09-10"
+            },
+            "semanticNodeId": "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:4",
+            "providerIdentity": {
+              "provider": "CONTROLLED_ENGINEERING_FIXTURE_NOT_LLM",
+              "version": 1
+            },
+            "items": [
+              {
+                "id": "report",
+                "kind": "event",
+                "perspective": "user",
+                "modality": "reported",
+                "meaning": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。",
+                "support": {
+                  "sourceTurnId": "prior",
+                  "excerpt": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:GROUNDING:5",
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:4"
+        ],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:EVIDENCE_SET:7",
+        "kind": "EVIDENCE_SET",
+        "payload": {
+          "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:EVIDENCE_SET:7",
+          "claim": "我发现计划一变，我就容易停下来。",
+          "frame": {
+            "claim": "我发现计划一变，我就容易停下来。",
+            "context": "一般锻炼计划受到路线变化影响",
+            "scope": "POSSIBLE_RECURRING_PATTERN",
+            "relevanceItemId": "relevance",
+            "goal": "检查这几次锻炼计划改变后的反应是否有关",
+            "explicitlyRequested": true,
+            "historyAllowed": true,
+            "excludedSourceIds": []
+          },
+          "currentSourceId": "current",
+          "examinedSourceIds": [
+            "current",
+            "prior"
+          ],
+          "entries": [
+            {
+              "role": "SUPPORTING",
+              "source": {
+                "sourceId": "current",
+                "origin": "USER_VOLUNTEERED",
+                "episodeId": "bus-route-changed",
+                "reportedTime": {
+                  "isoDate": "2026-10-04",
+                  "excerpt": "2026-10-04"
+                },
+                "raw": {
+                  "id": "current",
+                  "text": "2026-10-04，公交临时改道，我就没去跑步。我发现计划一变，我就容易停下来。",
+                  "submittedAtMs": 1791072000000
+                },
+                "semanticNodeId": "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:2",
+                "providerIdentity": {
+                  "provider": "CONTROLLED_ENGINEERING_FIXTURE_NOT_LLM",
+                  "version": 1
+                },
+                "items": [
+                  {
+                    "id": "relevance",
+                    "kind": "reflection",
+                    "perspective": "user",
+                    "modality": "reported",
+                    "meaning": "我发现计划一变，我就容易停下来。",
+                    "support": {
+                      "sourceTurnId": "current",
+                      "excerpt": "我发现计划一变，我就容易停下来。"
+                    }
+                  }
+                ]
+              },
+              "rationale": "用户报告锻炼计划受扰后没有继续；比较限于这些具体锻炼经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "independentSupportEligible": true
+            },
+            {
+              "role": "SUPPORTING",
+              "source": {
+                "sourceId": "prior",
+                "raw": {
+                  "id": "prior",
+                  "text": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。",
+                  "submittedAtMs": 1791072000000
+                },
+                "origin": "USER_VOLUNTEERED",
+                "episodeId": "park-route-closed",
+                "reportedTime": {
+                  "isoDate": "2026-09-10",
+                  "excerpt": "2026-09-10"
+                },
+                "semanticNodeId": "06f4fec4-368d-4220-9195-5b7c42eab2e1:SEMANTIC_PROPOSAL:4",
+                "providerIdentity": {
+                  "provider": "CONTROLLED_ENGINEERING_FIXTURE_NOT_LLM",
+                  "version": 1
+                },
+                "items": [
+                  {
+                    "id": "report",
+                    "kind": "event",
+                    "perspective": "user",
+                    "modality": "reported",
+                    "meaning": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。",
+                    "support": {
+                      "sourceTurnId": "prior",
+                      "excerpt": "2026-09-10，跑步的路线封了，那天我也没继续安排锻炼。"
+                    }
+                  }
+                ]
+              },
+              "rationale": "用户报告锻炼计划受扰后没有继续；比较限于这些具体锻炼经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "independentSupportEligible": true
+            }
+          ],
+          "selectedScopeComplete": true,
+          "authority": "UNCONFIRMED"
+        },
+        "dependencies": [
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:GROUNDING:5",
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:CONNECTION:6"
+        ],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:REASONING_PROPOSAL:8",
+        "kind": "REASONING_PROPOSAL",
+        "payload": {
+          "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:REASONING_PROPOSAL:8",
+          "authority": "REASONING_PROPOSAL",
+          "mechanism": "CONTROLLED_BOUNDED_RECURRENCE_V1",
+          "evidenceSetId": "06f4fec4-368d-4220-9195-5b7c42eab2e1:EVIDENCE_SET:7",
+          "outcome": "CANDIDATE_PROPOSED",
+          "steps": [
+            {
+              "rule": "REPORTED_NOT_VERIFIED",
+              "evidenceSourceIds": [
+                "current",
+                "prior"
+              ],
+              "observation": "Attributed source reports, not objectively verified facts."
+            },
+            {
+              "rule": "INDEPENDENCE_NOT_RECORD_COUNT",
+              "evidenceSourceIds": [
+                "current",
+                "prior"
+              ],
+              "observation": "Retellings, clarification and endorsements do not add independent episodes."
+            },
+            {
+              "rule": "CONTEXT_SCOPE",
+              "evidenceSourceIds": [],
+              "observation": "Context differences cannot be silently transferred into a pattern."
+            },
+            {
+              "rule": "COUNTEREVIDENCE_CHECK",
+              "evidenceSourceIds": [],
+              "observation": "Any selected contrary report prevents this first recurrence mechanism from generalizing."
+            },
+            {
+              "rule": "CORRECTION_CHECK",
+              "evidenceSourceIds": [],
+              "observation": "Unreconciled user correction withdraws prior reliance; it is not another supporting episode."
+            },
+            {
+              "rule": "TIME_CHECK",
+              "evidenceSourceIds": [
+                "prior",
+                "current"
+              ],
+              "observation": "Only explicitly reported dates were ordered; order is not causation."
+            },
+            {
+              "rule": "CLAIM_CEILING",
+              "evidenceSourceIds": [
+                "current",
+                "prior"
+              ],
+              "observation": "Tentative recurrence within these explicitly identified episodes and reviewed context only."
+            }
+          ],
+          "unknowns": [],
+          "alternatives": [
+            "CONTEXT_LIMITED_NOT_IDENTITY",
+            "REPORTED_RECURRENCE_NOT_CAUSATION",
+            "UNEXAMINED_HISTORY_MAY_DIFFER"
+          ],
+          "eligibleSupportingSourceIds": [
+            "current",
+            "prior"
+          ],
+          "temporalOrder": [
+            {
+              "sourceId": "prior",
+              "reportedDate": "2026-09-10"
+            },
+            {
+              "sourceId": "current",
+              "reportedDate": "2026-10-04"
+            }
+          ],
+          "temporalOrderComplete": true,
+          "selfModelWriteAuthorized": false
+        },
+        "dependencies": [
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:EVIDENCE_SET:7"
+        ],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "06f4fec4-368d-4220-9195-5b7c42eab2e1:CANDIDATE:9",
+        "kind": "CANDIDATE",
+        "payload": {
+          "candidateId": "06f4fec4-368d-4220-9195-5b7c42eab2e1:CANDIDATE:9",
+          "proposer": "SYSTEM",
+          "statement": "我发现计划一变，我就容易停下来。",
+          "statementKind": "RECURRENT_USER_REPORT_WITHIN_SELECTED_SCOPE",
+          "scope": {
+            "kind": "POSSIBLE_RECURRING_PATTERN",
+            "context": "一般锻炼计划受到路线变化影响",
+            "selectedSourceIds": [
+              "current",
+              "prior"
+            ],
+            "reportedDates": [
+              {
+                "sourceId": "prior",
+                "reportedDate": "2026-09-10"
+              },
+              {
+                "sourceId": "current",
+                "reportedDate": "2026-10-04"
+              }
+            ]
+          },
+          "supportingEvidence": [
+            "current",
+            "prior"
+          ],
+          "counterevidence": [],
+          "contextDifferences": [],
+          "unknowns": [],
+          "epistemicStatus": "TENTATIVE_SELECTED_EXPERIENCES_ONLY",
+          "createdAt": 1791150000000,
+          "userReviewStatus": "PENDING",
+          "reasoningProposalId": "06f4fec4-368d-4220-9195-5b7c42eab2e1:REASONING_PROPOSAL:8",
+          "selfModelWriteAuthorized": false
+        },
+        "dependencies": [
+          "06f4fec4-368d-4220-9195-5b7c42eab2e1:REASONING_PROPOSAL:8"
+        ],
+        "auditLinks": [],
+        "createdAt": 1791150000000,
+        "validity": "CURRENT"
+      }
+    ],
+    "candidateNodeId": "06f4fec4-368d-4220-9195-5b7c42eab2e1:CANDIDATE:9"
+  }
+}

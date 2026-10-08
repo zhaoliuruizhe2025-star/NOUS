@@ -1,0 +1,27 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Locale } from '../i18n';
+import { loadRawUserTurns } from '../app/raw_user_turn';
+import { nativeCandidateStore, latestCandidateVersions, evidenceForCandidate } from '../app/durable_candidate';
+import { nativeSelfModelStore, currentPropositionVersions } from '../app/self_model';
+export function PeriodSynthesis({locale,excludedIds=[]}:{locale:Locale;excludedIds?:string[]}){
+ const zh=locale==='zh-CN';const [period,setPeriod]=useState<'week'|'month'>('week');const [result,setResult]=useState<{count:number;connections:string[];support:string[];contrary:string[];changes:string[];unknown:string}|null>(null);const [busy,setBusy]=useState(false),[error,setError]=useState(false);
+ const generation=useRef({value:0});
+ useEffect(()=>{const state=generation.current;const clear=()=>{state.value++;setResult(null);setBusy(false)};window.addEventListener('nous-data-changed',clear);window.addEventListener('nous-candidate-changed',clear);window.addEventListener('focus',clear);return()=>{state.value++;window.removeEventListener('nous-data-changed',clear);window.removeEventListener('nous-candidate-changed',clear);window.removeEventListener('focus',clear)}},[]);
+ async function synthesize(){
+  const request=++generation.current.value;
+  setBusy(true);setError(false);
+  try{
+   const [turns,candidates]=await Promise.all([loadRawUserTurns(),nativeCandidateStore.load()]);
+   const model=await nativeSelfModelStore.load();
+   const cutoff=Date.now()-(period==='week'?7:30)*86400000;
+   const excluded=new Set(excludedIds);const ids=new Set(turns.filter(t=>t.submittedAtMs>=cutoff&&!excluded.has(t.id)).map(t=>t.id));
+   const connections:string[]=[],support:string[]=[],contrary:string[]=[];
+   for(const v of latestCandidateVersions(candidates))if(v.validity==='CURRENT'&&['PENDING','ACCEPTED','DEFERRED'].includes(v.lifecycle)&&v.content){const set=evidenceForCandidate(candidates,v);if(set?.entries.some(e=>ids.has(e.source.sourceId))){connections.push(v.content.statement);for(const e of set.entries)if(ids.has(e.source.sourceId)){if(e.role==='SUPPORTING')support.push(e.source.raw.text);if(e.role==='COUNTEREVIDENCE')contrary.push(e.source.raw.text)}}}
+   for(const v of currentPropositionVersions(model))if(v.lifecycleStatus==='ACTIVE'&&v.statement&&model.authorizations.some(a=>a.resultingVersionId===v.versionId&&a.id===v.authorizationId)&&v.evidence.some(e=>e.valid&&ids.has(e.sourceId))){if(!connections.includes(v.statement))connections.push(v.statement);for(const e of v.evidence)if(e.valid&&e.excerpt&&ids.has(e.sourceId)){if(e.role==='SUPPORTING')support.push(e.excerpt);if(e.role==='COUNTEREVIDENCE')contrary.push(e.excerpt)}}
+   if(request!==generation.current.value)return;
+   const changes=model.events.filter(e=>e.timestamp>=cutoff&&['AUTHORIZED_REVISION','DEPENDENCY_CORRECTION','SOURCE_DELETED_EVIDENCE_RECOMPUTED'].includes(e.eventType)).map(e=>new Date(e.timestamp).toLocaleDateString(locale)+' · '+(e.eventType==='AUTHORIZED_REVISION'?(zh?'你授权了一次长期理解修订':'You authorized a long-term revision'):(zh?'来源发生变化，相关理解已重新检查':'A source changed; affected understanding was rechecked')));
+   setResult({count:ids.size,changes,connections:connections.slice(0,4),support:support.slice(0,3),contrary:contrary.slice(0,3),unknown:zh?'这里只呈现已经保存的内容；没有记录过的联系，NOUS不会替你猜测。':'This view shows what has already been saved. NOUS does not guess at connections that have not been recorded.'});
+  }catch{if(request===generation.current.value){setResult(null);setError(true)}}finally{if(request===generation.current.value)setBusy(false)}
+ }
+ return <section className="period-synthesis"><h2>{zh?'回看一段时间':'Look back over time'}</h2><p>{zh?'看看这段时间保存了什么，以及哪些理解已经得到你的确认。这里不会自动改写长期理解。':'See what you saved in this period and which understandings you have already confirmed. This view does not change long-term understanding.'}</p><div className="period-synthesis__actions"><label>{zh?'时间范围':'Period'} <select value={period} onChange={e=>{generation.current.value++;setBusy(false);setPeriod(e.target.value as 'week'|'month');setResult(null)}}><option value="week">{zh?'这一周':'This week'}</option><option value="month">{zh?'这个月':'This month'}</option></select></label><button disabled={busy} onClick={()=>void synthesize()}>{busy?(zh?'整理中…':'Reviewing…'):(zh?'开始回看':'Review')}</button></div>{error&&<p role="alert">{zh?'回看暂时无法完成。经历仍安全保留。':'Review could not complete. Your experiences remain saved.'}</p>}{result&&<div className="period-synthesis__result"><p>{zh?`这一段时间有 ${result.count} 条已保存经历。`:`${result.count} saved experiences in this period.`}</p><h3>{zh?'已有的联系或理解':'Existing connections or understandings'}</h3>{result.connections.length?<ul>{result.connections.map((x,i)=><li key={i}>{x}</li>)}</ul>:<p>{zh?'目前没有已建立的联系。':'No established connection yet.'}</p>}{result.changes.length>0&&<><h3>{zh?'已记录的变化':'Recorded changes'}</h3><ul>{result.changes.map((x,i)=><li key={i}>{x}</li>)}</ul></>}{(result.support.length>0||result.contrary.length>0)&&<details><summary>{zh?'查看相关经历':'See related experiences'}</summary>{result.support.length>0&&<><h4>{zh?'支持这些理解的经历':'Experiences supporting these understandings'}</h4><ul>{result.support.map((x,i)=><li key={i}>{x}</li>)}</ul></>}{result.contrary.length>0&&<><h4>{zh?'呈现不同情况的经历':'Experiences showing a different situation'}</h4><ul>{result.contrary.map((x,i)=><li key={i}>{x}</li>)}</ul></>}</details>}<p>{result.unknown}</p></div>}</section>
+}
