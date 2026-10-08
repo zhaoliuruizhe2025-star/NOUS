@@ -235,7 +235,7 @@ fn extract_metal(archive: &Path, directory: &Path, setup: &LocalAiSetup) -> Resu
     for item in tar.entries().map_err(|_| "RUNTIME_ARCHIVE_INVALID")? {
         setup.cancelled()?;
         let mut entry = item.map_err(|_| "RUNTIME_ARCHIVE_INVALID")?;
-        let path = entry.path().map_err(|_| "RUNTIME_ARCHIVE_INVALID")?;
+        let path = entry.path().map_err(|_| "RUNTIME_ARCHIVE_INVALID")?.into_owned();
         let parts: Vec<_> = path.components().collect();
         if parts.len() == 1 && path == Path::new("llama-b11146") { continue; }
         if parts.len() != 2 || parts[0].as_os_str() != "llama-b11146" { return Err("RUNTIME_ARCHIVE_INVALID".into()); }
