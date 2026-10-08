@@ -45,7 +45,7 @@ pub(super) fn run() -> Result<(), Box<dyn Error>> {
     let directory = fresh_directory(&root)?;
     let database = directory.join("nous-preview.db");
     let pool = tauri::async_runtime::block_on(fresh_pool(&database))?;
-    let mut context = tauri::generate_context!();
+    let mut context = super::app_context();
     context.config_mut().identifier = if setup_test { "com.nous.local-ai-setup-preview" } else { "com.nous.first-experience-preview" }.into();
     context.config_mut().plugins.0.clear();
     for window in &mut context.config_mut().app.windows {

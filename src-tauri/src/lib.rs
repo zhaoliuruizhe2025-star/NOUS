@@ -90,6 +90,14 @@ fn migrations() -> Vec<Migration> {
     ]
 }
 
+// Generate one context per binary. Mac test binaries must not embed Info.plist.
+fn app_context() -> tauri::Context<tauri::Wry> {
+    #[cfg(test)]
+    { tauri::generate_context!(test = true) }
+    #[cfg(not(test))]
+    { tauri::generate_context!() }
+}
+
 #[cfg(feature = "desktop-smoke")]
 mod desktop_smoke;
 #[cfg(feature = "desktop-smoke")]
@@ -190,7 +198,7 @@ pub fn run() {
             persistence::install_shared_sqlite_pool(app)?;
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(app_context())
         .expect("error while building NOUS")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {

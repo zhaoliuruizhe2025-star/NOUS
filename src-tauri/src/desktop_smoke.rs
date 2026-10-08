@@ -69,7 +69,7 @@ pub(super) fn run()->Result<()> {
   for migration in super::migrations(){sqlx::raw_sql(migration.sql).execute(&pool).await?;}
   Ok::<_,sqlx::Error>(pool)
  })?;
- let mut context=tauri::generate_context!();context.config_mut().identifier="com.nous.task030-disposable".into();context.config_mut().plugins.0.clear();context.config_mut().build.dev_url=None;
+ let mut context=super::app_context();context.config_mut().identifier="com.nous.task030-disposable".into();context.config_mut().plugins.0.clear();context.config_mut().build.dev_url=None;
  for w in &mut context.config_mut().app.windows{w.create=false;w.data_directory=Some(bound.directory.join("webview"));}
  super::application_builder().plugin(tauri_plugin_dialog::init()).manage(SharedSqlitePool::from_desktop_smoke_pool(pool)).manage(bound).setup(|app|{
   let config=app.config().app.windows.first().ok_or("window")?;

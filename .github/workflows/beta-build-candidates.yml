@@ -62,7 +62,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=1
       - run: npm run tauri:build -- --bundles app,dmg --target aarch64-apple-darwin
       - name: Name candidate and record SHA256
         shell: bash
