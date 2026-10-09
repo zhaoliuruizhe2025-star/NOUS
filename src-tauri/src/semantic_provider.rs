@@ -24,6 +24,7 @@ const RUNTIME_SHA: &str = "7b886298b688509ced3e92b420edd57dd3d665da72c1fc207d7a5
 const METAL_RUNTIME_SHA: &str = "41df13c126456f8e5fab2057c86a790067a85ea1dfd8fbc0071cc45fbba56262";
 fn runtime_sha() -> &'static str { if cfg!(target_os = "macos") { METAL_RUNTIME_SHA } else { RUNTIME_SHA } }
 fn runtime_name() -> &'static str { if cfg!(target_os = "macos") { "llama-server" } else { "llama-server.exe" } }
+fn supported_local_semantic_platform() -> bool { cfg!(any(target_os = "windows", target_os = "macos")) }
 const TEMPLATE_SHA: &str = "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82";
 const SYSTEM: &str = include_str!("../../src/app/semantic_provider_assets/runtime_system.txt");
 const SCHEMA: &str = include_str!("../../src/app/semantic_provider_assets/generation_schema.json");
@@ -235,13 +236,13 @@ impl LocalSemanticProvider {
         Snapshot {
             status: s.status,
             configured: s.assets.is_some(),
-            available: cfg!(any(target_os = "windows", target_os = "macos")),
+            available: supported_local_semantic_platform(),
             identity: s.identity.clone(),
         }
     }
     pub(crate) fn configure(&self, exe: PathBuf, model: PathBuf) -> Result<Snapshot, String> {
-        if !cfg!(any(target_os = "windows", target_os = "macos")) {
-            return Err("MAC_LOCAL_SEMANTIC_PROVIDER_NOT_YET_VALIDATED".into());
+        if !supported_local_semantic_platform() {
+            return Err("LOCAL_SEMANTIC_PROVIDER_PLATFORM_UNSUPPORTED".into());
         }
         if !exe.is_file()
             || !model.is_file()
@@ -788,8 +789,8 @@ pub(crate) fn cancel_semantic_proposal(
 pub(crate) async fn select_semantic_provider_assets(
     app: tauri::AppHandle,
 ) -> Result<Snapshot, String> {
-    if !cfg!(target_os = "windows") {
-        return Err("MAC_LOCAL_SEMANTIC_PROVIDER_NOT_YET_VALIDATED".into());
+    if !supported_local_semantic_platform() {
+        return Err("LOCAL_SEMANTIC_PROVIDER_PLATFORM_UNSUPPORTED".into());
     }
     #[cfg(feature = "desktop-smoke")]
     if let Some(bound)=app.try_state::<crate::desktop_smoke::BoundSmoke>() {
@@ -797,12 +798,13 @@ pub(crate) async fn select_semantic_provider_assets(
         return app.state::<LocalSemanticProvider>().configure(exe,model);
     }
     tauri::async_runtime::spawn_blocking(move || {
-        let exe = app
-            .dialog()
-            .file()
-            .set_title("Select local llama-server.exe · experimental")
-            .add_filter("llama.cpp runtime", &["exe"])
-            .blocking_pick_file()
+        let runtime_picker = app.dialog().file().set_title(if cfg!(target_os = "macos") {
+            "Select local llama-server · experimental"
+        } else {
+            "Select local llama-server.exe · experimental"
+        });
+        #[cfg(windows)] let runtime_picker = runtime_picker.add_filter("llama.cpp runtime", &["exe"]);
+        let exe = runtime_picker.blocking_pick_file()
             .ok_or("CANCELLED")?
             .into_path()
             .map_err(|_| "Invalid runtime path")?;
@@ -822,8 +824,8 @@ pub(crate) async fn select_semantic_provider_assets(
 }
 #[tauri::command]
 pub(crate) async fn request_semantic_proposal(request: Request, app: tauri::AppHandle) -> Response {
-    if !cfg!(target_os = "windows") {
-        return Response::failure("UNAVAILABLE", "MAC_LOCAL_SEMANTIC_PROVIDER_NOT_YET_VALIDATED");
+    if !supported_local_semantic_platform() {
+        return Response::failure("UNAVAILABLE", "LOCAL_SEMANTIC_PROVIDER_PLATFORM_UNSUPPORTED");
     }
     // Native source ownership is authoritative; never infer from fabricated UI prose.
     let database = app.state::<crate::persistence::SharedSqlitePool>();
@@ -883,6 +885,82 @@ mod tests {
         let snapshot = LocalSemanticProvider::default().snapshot();
         assert_eq!(snapshot.available, cfg!(any(target_os = "windows", target_os = "macos")));
         assert!(!snapshot.configured);
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_metal_placement_requires_actual_runtime_evidence() {
+        assert_eq!(runtime_name(), "llama-server");
+        assert!(supported_local_semantic_platform());
+        assert!(placement_evidence("Metal device\noffloaded 49/49 layers to GPU\nn_ctx = 4096").is_some());
+        assert!(placement_evidence("Metal device\noffloaded 0/49 layers to GPU\nn_ctx = 4096").is_none());
+        assert!(placement_evidence("Metal device\noffloaded 49/49 layers to GPU\nn_ctx = 2048").is_none());
+    }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_semantic_worker_reaches_authenticated_loopback_client() {
+        use std::io::{BufRead, BufReader};
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = thread::spawn(move || {
+            for path in ["/v1/chat/completions/input_tokens", "/v1/chat/completions"] {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                let mut stream = loop {
+                    match listener.accept() {
+                        Ok((stream, _)) => break stream,
+                        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < deadline => thread::sleep(Duration::from_millis(10)),
+                        Err(error) => panic!("synthetic local server did not receive request: {error}"),
+                    }
+                };
+                stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut request_line = String::new();
+                reader.read_line(&mut request_line).unwrap();
+                assert!(request_line.starts_with(&format!("POST {path} HTTP/")), "{request_line}");
+                let mut authorized = false;
+                let mut body_length = 0usize;
+                loop {
+                    let mut line = String::new();
+                    reader.read_line(&mut line).unwrap();
+                    if line == "\r\n" { break; }
+                    let lower = line.to_ascii_lowercase();
+                    authorized |= lower.trim() == "authorization: bearer synthetic-test-key";
+                    if let Some(length) = lower.strip_prefix("content-length:") { body_length = length.trim().parse().unwrap(); }
+                }
+                assert!(authorized);
+                let mut body = vec![0u8; body_length];
+                reader.read_exact(&mut body).unwrap();
+                let input: Value = serde_json::from_slice(&body).unwrap();
+                assert_eq!(input["messages"][1]["role"], "user");
+                let response = if path.ends_with("input_tokens") {
+                    json!({"input_tokens":128}).to_string()
+                } else {
+                    assert!(input["max_tokens"].as_u64().is_some());
+                    json!({"choices":[{"message":{"content":"{\"sourceTurnId\":\"synthetic-source\",\"recommendedInteractionAction\":\"NO_QUESTION\"}"},"finish_reason":"stop"}]}).to_string()
+                };
+                write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{response}", response.len()).unwrap();
+                stream.flush().unwrap();
+            }
+        });
+        let p = LocalSemanticProvider::default();
+        {
+            // Synthetic local HTTP only: production loading still checks pinned files, template and GPU placement.
+            let mut state = p.inner.lock().unwrap();
+            state.assets = Some(Assets { exe: PathBuf::from("synthetic-runtime"), model: PathBuf::from("synthetic-model") });
+            state.child = Some(Command::new("/bin/sleep").arg("15").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap());
+            state.base = format!("http://127.0.0.1:{port}");
+            state.key = "synthetic-test-key".into();
+            state.identity = Some(json!({"provider":"SYNTHETIC_HTTP_TEST_NOT_GEMMA"}));
+        }
+        let request: Request = serde_json::from_value(json!({"requestId":"macos-dispatch","source":{"id":"synthetic-source","text":"synthetic current turn","submittedAtMs":1},"context":{"revision":"r","purpose":"record","controls":["NO_MORE_QUESTIONS"]}})).unwrap();
+        let response = p.run(request);
+        p.shutdown();
+        server.join().unwrap();
+        assert_eq!(response.status, "READY", "{:?}", response.diagnostic);
+        assert!(response.request_submitted);
+        assert_eq!(response.identity.unwrap()["provider"], "SYNTHETIC_HTTP_TEST_NOT_GEMMA");
+        assert!(response.provider_input.is_some());
+        assert!(response.raw_output.unwrap().contains("NO_QUESTION"));
     }
     #[test]
     fn placement_requires_actual_log_not_flags() {
