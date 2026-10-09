@@ -4,21 +4,21 @@
   "identifier": "com.nous.beta",
   "license": "Apache-2.0",
   "experimentalBeta": true,
-  "sourceCandidateStatus": "WINDOWS_NATIVE_PREVIEW_VERIFIED_INSTALL_PENDING_MAC_NATIVE_PENDING",
+  "sourceCandidateStatus": "API_KEY_FILE_SECURITY_FIX_REBUILD_PENDING",
   "publicReleaseTitle": "NOUS Beta",
   "publicArtifactNames": {
     "windows": "NOUS-Beta-Windows-x64-Setup.exe",
     "macos_arm64": "NOUS-Beta-macOS-arm64.dmg"
   },
   "windows": {
-    "status": "BETA5_CANDIDATE_BUILT_NOT_INSTALLED",
-    "artifact": "release/beta/windows/NOUS-Beta-Windows-x64-Setup.exe",
-    "sha256": "6DF5D7408437E0C0E3A2769971F1EB23E17BDF05210F843B09533E36909BD52E",
-    "bytes": 4361731,
+    "status": "SECURITY_FIX_REBUILD_PENDING",
+    "artifact": null,
+    "sha256": null,
+    "bytes": null,
     "architecture": "x86_64",
     "installerType": "NSIS",
     "buildHost": "Windows 11 x86_64",
-    "builtFromCurrentSourceCandidate": true,
+    "builtFromCurrentSourceCandidate": false,
     "publicArtifact": false,
     "ownerDogfoodVersion": "0.1.0-beta.4",
     "appData": "%APPDATA%\\com.nous.beta\\nous.db",
@@ -37,14 +37,14 @@
     "installedForOwner": true
   },
   "macos_arm64": {
-    "status": "WORKFLOW_PREPARED_NATIVE_BUILD_PENDING",
+    "status": "ADHOC_PRIVATE_TEST_VERIFIED_SECURITY_FIX_REBUILD_PENDING",
     "architecture": "arm64",
-    "nativeBuildTested": false,
+    "nativeBuildTested": true,
     "artifact": null,
     "sha256": null,
-    "providerState": "METAL_SOURCE_PATH_UNVALIDATED",
-    "codeSigning": null,
-    "notarization": null,
+    "providerState": "OWNER_REPORTED_M4_PRO_24GB_METAL_49_OF_49_RESTART_AND_EXIT_CLEANUP",
+    "codeSigning": "AD_HOC_PRIVATE_TEST_ONLY",
+    "notarization": "NOT_NOTARIZED",
     "modelBundled": false
   }
 }

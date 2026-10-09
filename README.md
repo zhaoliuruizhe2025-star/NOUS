@@ -8,10 +8,10 @@ A local-first system for building and revising a model of yourself from your own
 
 | Platform | Status | Use |
 | --- | --- | --- |
-| Windows x64 | Internal beta.4 installed; NOUS Beta candidate uses internal version 0.1.0-beta.5 | One-click setup reached READY in an isolated native debug preview with 49/49 CUDA offload. The new installer has not been installed or upgrade-tested. |
-| macOS Apple Silicon | Build workflow prepared; native use pending | Follow [MAC_BUILD_HANDOFF.md](MAC_BUILD_HANDOFF.md). Metal provider, signing, Gatekeeper, and native installation remain unverified. |
+| Windows x64 | Internal beta.4 installed; NOUS Beta candidate uses internal version 0.1.0-beta.5 | One-click setup reached READY in an isolated native preview with 49/49 CUDA offload on RTX 5080 16 GB. The matching installer still needs isolated installation and upgrade validation. |
+| macOS Apple Silicon | Ad-hoc-signed arm64 DMG for private testing | Owner reported successful installation and local Gemma inference with Metal 49/49 on M4 Pro 24 GB. The DMG is not Developer ID signed or notarized; see [MAC_BUILD_HANDOFF.md](MAC_BUILD_HANDOFF.md). |
 
-The core app works without a model, CUDA, an account, or a cloud service. Recording, Today, Self, review, settings, export, and deletion remain local. Automatic Understanding is optional and experimental. The beta.5 Windows source offers an explicitly confirmed download of pinned Gemma and llama.cpp CUDA assets, then verifies them before enabling the local provider; the existing manual configuration remains available. Neither weights nor runtime are bundled. The first untouched semantic-provider qualification result remains **LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED**. A Mac Metal source path exists but has no native validation, signed runtime, or public DMG yet. See [local AI assets and licenses](docs/LOCAL_AI_ASSETS.md).
+The core app works without a model, CUDA, an account, or a cloud service. Recording, Today, Self, review, settings, export, and deletion remain local. Optional **Local Understanding** downloads pinned Gemma and a platform-specific llama.cpp runtime only after consent; neither is bundled. Existing manual configuration remains available. This experimental provider only extracts limited current-source meaning. The first untouched semantic-provider qualification result remains **LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED**. Native success on the two devices above does not establish support or performance on other GPUs. See [local AI assets and licenses](docs/LOCAL_AI_ASSETS.md).
 
 ## Development
 
@@ -41,7 +41,7 @@ Native release packaging:
 npm run tauri:build
 ```
 
-On Windows the platform configuration selects an NSIS installer. On an Apple Silicon Mac it selects an app bundle and DMG; no Mac artifact is claimed until a real Mac build and test. The candidate workflow is manual and uploads unsigned artifacts only; it does not publish a GitHub Release. Public artifact names are `NOUS-Beta-Windows-x64-Setup.exe` and `NOUS-Beta-macOS-arm64.dmg`. `NOUS Beta` is the public name; `0.1.0-beta.5` remains the unique internal upgrade version. See the [Windows guide](WINDOWS_BETA.md), [release manifest](BETA_RELEASE_MANIFEST.json), and [Mac handoff](MAC_BUILD_HANDOFF.md).
+On Windows the platform configuration selects an NSIS installer. On Apple Silicon it selects an arm64 app and DMG. The candidate workflow is manual and does not publish a GitHub Release. Candidate artifact names are `NOUS-Beta-Windows-x64-Setup.exe` and `NOUS-Beta-macOS-arm64.dmg`. The Mac candidate is ad-hoc signed for private testing, without Developer ID signing or notarization. `NOUS Beta` is the public name; `0.1.0-beta.5` remains the unique internal upgrade version. See the [Windows guide](WINDOWS_BETA.md), [release manifest](BETA_RELEASE_MANIFEST.json), and [Mac handoff](MAC_BUILD_HANDOFF.md).
 
 ## How it works
 
@@ -56,7 +56,7 @@ Each step may stop without a question, Candidate, or Self Model update. Source m
 
 The installed Beta stores `nous.db` in the OS application configuration directory for `com.nous.beta`; on Windows this is normally `%APPDATA%\com.nous.beta\nous.db`. The development app uses `com.nous.desktop`. Uninstalling the app does not delete the user's database. Exports and backups are separate user-controlled files. See [PRIVACY.md](PRIVACY.md) and the [Windows Beta guide](WINDOWS_BETA.md).
 
-The current release manifest is [BETA_RELEASE_MANIFEST.json](BETA_RELEASE_MANIFEST.json). It identifies the installed internal Windows package separately from this source candidate. There is no automatic updater or bundled model. macOS remains `NATIVE_BUILD_PENDING`.
+The current release manifest is [BETA_RELEASE_MANIFEST.json](BETA_RELEASE_MANIFEST.json). It identifies the installed internal Windows package separately from release candidates. There is no automatic updater or bundled model. A CI build and Owner's private Mac test do not make an ad-hoc-signed DMG a notarized public installer.
 
 ## Contributing and security
 

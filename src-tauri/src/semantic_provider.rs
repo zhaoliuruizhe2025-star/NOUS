@@ -4,19 +4,17 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::hash_map::RandomState,
-    fs::File,
-    hash::BuildHasher,
-    io::Read,
+    fs::{self, File, OpenOptions},
+    io::{Read, Write},
     net::TcpListener,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
     },
     thread,
-    time::{Duration, Instant, SystemTime},
+    time::{Duration, Instant},
 };
 use tauri::{Manager, State};
 use tauri_plugin_dialog::DialogExt;
@@ -53,10 +51,53 @@ struct Assets {
     exe: PathBuf,
     model: PathBuf,
 }
+struct ApiKeyFile(PathBuf);
+impl Drop for ApiKeyFile {
+    fn drop(&mut self) { let _ = fs::remove_file(&self.0); }
+}
+
+fn create_api_key_file(directory: &Path, key: &str) -> Result<ApiKeyFile, (&'static str, String)> {
+    let fail = || ("UNAVAILABLE", "Private local credential file could not be prepared".to_owned());
+    fs::create_dir_all(directory.parent().ok_or_else(fail)?).map_err(|_| fail())?;
+    #[cfg(unix)] {
+        use std::os::unix::fs::DirBuilderExt;
+        if let Err(error) = fs::DirBuilder::new().mode(0o700).create(directory) {
+            if error.kind() != std::io::ErrorKind::AlreadyExists { return Err(fail()); }
+        }
+    }
+    #[cfg(not(unix))] fs::create_dir_all(directory).map_err(|_| fail())?;
+    let metadata = fs::symlink_metadata(directory).map_err(|_| fail())?;
+    if !metadata.is_dir() || metadata.file_type().is_symlink() { return Err(fail()); }
+    #[cfg(windows)] {
+        use std::os::windows::fs::MetadataExt;
+        if metadata.file_attributes() & 0x400 != 0 { return Err(fail()); }
+    }
+    #[cfg(unix)] {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(directory, fs::Permissions::from_mode(0o700)).map_err(|_| fail())?;
+    }
+    let mut nonce = [0u8; 16];
+    getrandom::fill(&mut nonce).map_err(|_| fail())?;
+    let filename = format!("key-{}.txt", nonce.iter().map(|b| format!("{b:02x}")).collect::<String>());
+    let path = directory.join(filename);
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)] {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options.open(&path).map_err(|_| fail())?;
+    let guard = ApiKeyFile(path);
+    file.write_all(key.as_bytes()).and_then(|_| file.write_all(b"\n"))
+        .and_then(|_| file.flush()).map_err(|_| fail())?;
+    Ok(guard)
+}
 struct Inner {
     assets: Option<Assets>,
     keep_ready: bool,
     child: Option<Child>,
+    secret_dir: Option<PathBuf>,
+    key_file: Option<ApiKeyFile>,
     base: String,
     key: String,
     status: &'static str,
@@ -72,6 +113,8 @@ impl Default for Inner {
             assets: None,
             keep_ready: false,
             child: None,
+            secret_dir: None,
+            key_file: None,
             base: String::new(),
             key: String::new(),
             status: "NOT_CONFIGURED",
@@ -160,12 +203,16 @@ fn stop(inner: &mut Inner, status: &'static str) {
         let _ = child.kill();
         let _ = child.wait();
     }
+    inner.key_file.take(); // Remove only after the owned server has exited.
     inner.base.clear();
     inner.key.clear();
     inner.logs = Arc::new(Mutex::new(String::new()));
     inner.status = status;
 }
 impl LocalSemanticProvider {
+    pub(crate) fn set_secret_dir(&self, path: PathBuf) {
+        self.inner.lock().unwrap().secret_dir = Some(path);
+    }
     #[cfg(feature = "desktop-smoke")]
     pub(crate) fn smoke_diagnostics(&self) -> Value {
         let s=self.inner.lock().unwrap();
@@ -307,17 +354,19 @@ impl LocalSemanticProvider {
                 .local_addr()
                 .unwrap()
                 .port();
-            let key = format!(
-                "{:016x}{:016x}",
-                RandomState::new().hash_one(SystemTime::now()),
-                RandomState::new().hash_one(Instant::now())
-            );
+            let mut key_bytes = [0u8; 32];
+            getrandom::fill(&mut key_bytes)
+                .map_err(|_| fail("UNAVAILABLE", "Local credential generation failed"))?;
+            let key = key_bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            let secret_dir = self.inner.lock().unwrap().secret_dir.clone()
+                .ok_or_else(|| fail("UNAVAILABLE", "Local credential directory unavailable"))?;
+            let key_file = create_api_key_file(&secret_dir, &key)?;
             let base = format!("http://127.0.0.1:{port}");
             let logs = Arc::new(Mutex::new(String::new()));
             let mut command = Command::new(&assets.exe);
             command
                 .current_dir(assets.exe.parent().unwrap())
-                .args(server_args(&assets.model, port, &key))
+                .args(server_args(&assets.model, port, &key_file.0))
                 .stdin(Stdio::null())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped());
@@ -373,6 +422,7 @@ impl LocalSemanticProvider {
                 });
             }
             s.child = Some(child);
+            s.key_file = Some(key_file);
             s.base = base.clone();
             s.key = key.clone();
             s.logs = logs.clone();
@@ -641,7 +691,7 @@ fn source_excerpts(text:&str)->Vec<String>{
     }
     spans.sort();spans.dedup();spans
 }
-fn server_args(model: &std::path::Path, port: u16, key: &str) -> Vec<String> {
+fn server_args(model: &std::path::Path, port: u16, key_file: &Path) -> Vec<String> {
     let fixed = [
         "--offline",
         "--no-webui",
@@ -685,8 +735,8 @@ fn server_args(model: &std::path::Path, port: u16, key: &str) -> Vec<String> {
         "127.0.0.1".into(),
         "--port".into(),
         port.to_string(),
-        "--api-key".into(),
-        key.into(),
+        "--api-key-file".into(),
+        key_file.to_string_lossy().into_owned(),
     ];
     args.extend(fixed.map(str::to_owned));
     args
@@ -852,10 +902,29 @@ mod tests {
     }
     #[test]
     fn lifecycle_flags_are_loopback_offline_and_not_gpu_brand_specific() {
-        let args = server_args(std::path::Path::new("selected.gguf"), 32123, "private");
+        let args = server_args(std::path::Path::new("selected.gguf"), 32123, Path::new("private-key-file"));
         assert!(args.windows(2).any(|a| a == ["--host", "127.0.0.1"]));
+        assert!(args.windows(2).any(|a| a == ["--api-key-file", "private-key-file"]));
+        assert!(!args.iter().any(|a| a == "--api-key" || a == "private-secret"));
         assert!(args.contains(&"--offline".into()));
         assert!(!args.iter().any(|a| a.contains("5080")));
+    }
+    #[test]
+    fn temporary_api_key_file_is_private_and_removed_after_use() {
+        let mut nonce = [0u8; 8];
+        getrandom::fill(&mut nonce).unwrap();
+        let directory = std::env::temp_dir().join(format!("nous-key-test-{}-{}", std::process::id(), nonce.iter().map(|b| format!("{b:02x}")).collect::<String>()));
+        let guard = create_api_key_file(&directory, "private-secret").unwrap();
+        assert_eq!(fs::read_to_string(&guard.0).unwrap(), "private-secret\n");
+        #[cfg(unix)] {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&directory).unwrap().permissions().mode() & 0o777, 0o700);
+            assert_eq!(fs::metadata(&guard.0).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        let path = guard.0.clone();
+        drop(guard);
+        assert!(!path.exists());
+        fs::remove_dir(directory).unwrap();
     }
     #[test]
     fn context_does_not_leak_declines_gold_or_history() {

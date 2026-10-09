@@ -1,48 +1,19 @@
-# NOUS Apple Silicon native build handoff
+# NOUS Beta on Apple Silicon
 
-**Status: Apple Silicon source path and build workflow prepared on Windows; `MAC_NATIVE_BUILD_PENDING`.** No `.app`, DMG, Metal placement, Gatekeeper behavior, or native Mac UX has been verified. The source now separates the Metal `llama-server` archive and profile from Windows CUDA assets and requires observed full Metal offload before READY. Whether that exact runtime starts under macOS signing and Gatekeeper rules is unknown. Core use requires no model. The manually dispatched `beta-build-candidates.yml` workflow prepares an **unsigned, unnotarized candidate** only; a CI artifact is not an install or Metal validation result.
+The private-test arm64 DMG was built on a GitHub macOS runner. CI checked the original app and the app inside the mounted DMG with `codesign --verify --deep --strict`. The Owner reports that NOUS starts on an M4 Pro with 24 GB unified memory, downloads the pinned Gemma model, reaches Metal 49/49, restores its configuration after restart, and cleans up the owned runtime on exit. That is evidence for this device, not a compatibility or performance promise for other Macs.
 
-## Start from a public GitHub clone
+## Install and use
 
-Use an Apple Silicon Mac (M1 or newer) with a current supported macOS release. The packaged app's minimum macOS version has not yet been verified. Ensure free space for Node and Rust builds. Install Xcode Command Line Tools (`xcode-select --install`), a supported Node.js/npm release, Rust via rustup, and the [Tauri macOS prerequisites](https://v2.tauri.app/start/prerequisites/). Do not install CUDA. On an Apple Silicon Terminal, `uname -m` should print `arm64`; do not treat a Rosetta build as native evidence.
+After a release is approved, download `NOUS-Beta-macOS-arm64.dmg` from the authorized release, compare its SHA256 with that release's checksum, open the DMG, and drag **NOUS Beta** to Applications. No Node.js, Rust, Xcode, or Codex is needed to run the packaged app. NOUS Core works without a model. In Settings, optional Local Understanding asks before downloading the GGUF and official macOS arm64 llama.cpp runtime. Windows CUDA executables are never selected on macOS. The model and runtime are stored separately from the personal SQLite database and are not included in the DMG.
 
-After the Owner publishes the repository, copy its HTTPS clone command from GitHub. Then, inside the cloned `NOUS` directory:
+## macOS distribution security
 
-```sh
-npm install
-npm run tauri:dev
-```
+The current DMG uses **ad-hoc signing**. This verifies internal code/resource consistency; it does **not** identify an Apple-registered developer and the app is **not notarized**. Gatekeeper may require the Owner to approve this private test in System Settings → Privacy & Security. Do not disable Gatekeeper, remove quarantine attributes, or re-sign the app to mask an invalid package. A public Mac installer intended to open normally needs Developer ID Application signing and Apple notarization; this is a separate release gate. See [Tauri signing](https://v2.tauri.app/distribute/sign/macos/) and [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 
-The development app uses identifier `com.nous.desktop`. It has its own Application Support/app configuration directory. The installed Beta uses `com.nous.beta`. Confirm the resolved directory on the Mac; Tauri SQL stores `nous.db` under `app_config_dir`, normally `~/Library/Application Support/com.nous.desktop` for dev and `~/Library/Application Support/com.nous.beta` for Beta. Do not use a real personal database for migration tests.
+For that gate, the Owner must separately obtain Apple Developer Program access and a Developer ID Application certificate. CI then needs protected certificate/notarization credentials, a signing build, verification of every nested executable and resource, notarization submission, ticket stapling, and a fresh Gatekeeper install check on a Mac. No certificate or Apple credential is present in this repository or current CI. Do not put them in a commit, log, artifact, or plaintext workflow variable.
 
-On a Mac built from this source, Settings offers a clearly marked **unvalidated Apple Silicon Metal attempt**: it uses the same pinned Gemma GGUF and an official b11146 macOS arm64 archive, both checked by size and SHA256. It refuses Intel/low-memory devices and does not execute a Windows `.exe` or CUDA DLL. Do not call the flow supported until a native test confirms downloading, dynamic libraries, placement, app signing/Gatekeeper behavior, restart, and cleanup. Gemma weights and llama.cpp are not included in the source or packages. If macOS blocks the downloaded runtime, keep using Core; do not bypass system security to claim success.
+## Build from source
 
-After dev testing, run:
+On an Apple Silicon Mac with the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/), clone the eventual public source repository and run `npm ci`, `npm run typecheck`, `npm test`, and `npm run tauri:build`. This source path needs development tools; the packaged DMG above does not. The development app uses `com.nous.desktop` and the installed Beta uses `com.nous.beta`.
 
-```sh
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run tauri:check
-cargo test --manifest-path src-tauri/Cargo.toml --lib
-npm run tauri:build
-```
-
-`npm run tauri:build` uses the macOS platform configuration for `.app` and `.dmg`. Inspect the actual output architecture (`arm64`) and artifacts. For a local unsigned test, open the resulting `.app` only after evaluating macOS Gatekeeper prompts yourself; do not bypass system security automatically. Downloaded executable code requires separate signature and Gatekeeper design before one-click Metal can be shipped. Do not publish a DMG or claim signing/notarization until they are verified. Future installed use is Applications → NOUS Beta.
-
-## First native test record
-
-Use an isolated synthetic account or empty Beta data directory. Record pass/fail, macOS version, hardware, command output, actual database path, and screenshots only when they contain no private data:
-
-1. Clone the public repository and perform a clean dependency install.
-2. Launch `tauri:dev`; inspect Welcome, all four story questions, the first portrait, Home, and Living Self. Use synthetic answers.
-3. Save one synthetic experience, close, reopen, and verify persistence.
-4. Inspect Today, the text and 3D Self views, review, and Settings with synthetic data. Drag, zoom, focus a node, and inspect its source; confirm that lines exist only for actual reported/authorized relationships.
-5. Confirm the Application Support path, empty first-run state, and dev/Beta isolation.
-6. Check Retina rendering, trackpad use, light/dark modes, reduced motion, and continuous transitions.
-7. Confirm that Core recording/export/deletion still work without a model. With explicit test consent and isolated data, attempt the Metal setup; capture its exact result and full-offload evidence or failure.
-8. Build `.app`/DMG on the Mac; verify architecture, signing state, Gatekeeper behavior, install/relaunch, and data retention without mislabeling unsigned builds.
-9. Run a real local Metal semantic-provider smoke and record actual placement, restart, exit cleanup, and failure fallback. The Windows CUDA result and Windows compilation of Mac-gated source are not Mac evidence.
-
-Keep all real personal data and local model files out of the repository. Update the release manifest only with observed native evidence. A GitHub Actions source check is not a substitute for these tests.
+The local provider binds to `127.0.0.1`, uses a temporary credential file in NOUS-managed app cache, and stops its child process on exit. Same-user processes may still read local files or memory; the temporary credential is a local isolation measure, not a defense against malware running as that user. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).

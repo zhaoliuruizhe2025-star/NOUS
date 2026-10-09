@@ -65,6 +65,8 @@ pub(super) fn run() -> Result<(), Box<dyn Error>> {
         .plugin(tauri_plugin_dialog::init())
         .manage(SharedSqlitePool::from_preview_pool(pool))
         .setup(move |app| {
+            app.state::<crate::semantic_provider::LocalSemanticProvider>()
+                .set_secret_dir(directory.join("provider-secrets"));
             let config = app.config().app.windows.first().ok_or("window unavailable")?;
             let script = format!("Object.defineProperty(window, '__NOUS_PREVIEW__', {{value:true,writable:false}});{}", if reduced { "localStorage.setItem('nous:reduce-motion','1');" } else { "" });
             let window = tauri::WebviewWindowBuilder::from_config(app, config)?

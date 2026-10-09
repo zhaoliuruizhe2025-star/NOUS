@@ -196,6 +196,9 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             persistence::install_shared_sqlite_pool(app)?;
+            use tauri::Manager;
+            app.state::<semantic_provider::LocalSemanticProvider>()
+                .set_secret_dir(app.path().app_cache_dir()?.join("local-provider-secrets"));
             Ok(())
         })
         .build(app_context())

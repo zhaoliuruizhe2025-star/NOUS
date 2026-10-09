@@ -1,6 +1,6 @@
 # Windows Beta installation and data
 
-The Owner's installed package remains internal `0.1.0-beta.4`. This repository targets an **uninstalled, unpublished** `0.1.0-beta.5` candidate. The public name is **NOUS Beta**; the unique internal version supports upgrades. Do not mistake the retained beta.4 installer for this new source. Once the candidate has passed installation review, ordinary installed use needs no Node, Rust, repository, or development server.
+The Owner's installed package remains internal `0.1.0-beta.4`. This repository targets an unpublished `0.1.0-beta.5` candidate. The public name is **NOUS Beta**; the unique internal version supports upgrades. Do not mistake the retained beta.4 installer or an older beta.5 build for a candidate with the current security fix. Ordinary installed use needs no Node, Rust, repository, or development server.
 
 Version `0.1.0-beta.5` retains app identifier `com.nous.beta`. Tauri SQL stores `nous.db` under the app configuration directory, normally `%APPDATA%\com.nous.beta\nous.db`. This is separate from development identifier `com.nous.desktop` and the isolated First Experience Preview. Experiences, first answers, retrieval data, review state, long-term understanding, and feedback remain in local SQLite. Some interface state may also reside in WebView storage.
 
@@ -8,4 +8,4 @@ No Gemma weights or llama.cpp binaries are bundled. Recording, Today, Self, revi
 
 Uninstalling NOUS removes application files but intentionally does not delete user data. Reinstall or upgrade should reopen the same Beta database. To delete everything, first export what you wish to keep, close NOUS, then manually remove `%APPDATA%\com.nous.beta` and separately created exports/backups. Never delete the development directory or another application's data by mistake. There is no automatic updater; install a later release manually when one exists.
 
-Code signing and actual install/relaunch/uninstall evidence must be recorded in `BETA_RELEASE_MANIFEST.json` before public distribution. An unsigned installer may show Windows SmartScreen or Unknown Publisher; do not disable Windows security automatically.
+The standard GitHub Windows runner can exercise current-user NSIS install, uninstall, and reinstall with a synthetic data sentinel. That proves installer behavior on the runner, not interactive desktop UX, Gemma download/CUDA, or a synthetic beta.4-to-beta.5 migration. Those gaps must remain explicit in `BETA_RELEASE_MANIFEST.json`. An unsigned installer may show Windows SmartScreen or Unknown Publisher; do not disable Windows security automatically. The Owner's beta.4 must not be overwritten without a separately approved controlled upgrade.

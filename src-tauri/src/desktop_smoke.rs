@@ -72,6 +72,7 @@ pub(super) fn run()->Result<()> {
  let mut context=super::app_context();context.config_mut().identifier="com.nous.task030-disposable".into();context.config_mut().plugins.0.clear();context.config_mut().build.dev_url=None;
  for w in &mut context.config_mut().app.windows{w.create=false;w.data_directory=Some(bound.directory.join("webview"));}
  super::application_builder().plugin(tauri_plugin_dialog::init()).manage(SharedSqlitePool::from_desktop_smoke_pool(pool)).manage(bound).setup(|app|{
+  app.state::<LocalSemanticProvider>().set_secret_dir(app.state::<BoundSmoke>().directory.join("provider-secrets"));
   let config=app.config().app.windows.first().ok_or("window")?;
   tauri::WebviewWindowBuilder::from_config(app,config)?.initialization_script(include_str!("../../experiments/task030/desktop_smoke.js")).build()?;Ok(())
  }).build(context)?.run(|app,event|{if matches!(event,tauri::RunEvent::Exit){let provider=app.state::<LocalSemanticProvider>();provider.shutdown();let bound=app.state::<BoundSmoke>();let _=bound.write("shutdown.json",&provider.smoke_diagnostics());}});

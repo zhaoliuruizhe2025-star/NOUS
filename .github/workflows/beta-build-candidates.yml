@@ -10,6 +10,7 @@ on:
         options:
           - all
           - macos-arm64
+          - windows-x64
 permissions:
   contents: read
 concurrency:
@@ -17,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows:
-    if: ${{ inputs.target == 'all' }}
+    if: ${{ inputs.target == 'all' || inputs.target == 'windows-x64' }}
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -40,11 +41,45 @@ jobs:
           New-Item -ItemType Directory -Force candidate | Out-Null
           Copy-Item -LiteralPath $source.FullName -Destination candidate/NOUS-Beta-Windows-x64-Setup.exe
           (Get-FileHash candidate/NOUS-Beta-Windows-x64-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant() + '  NOUS-Beta-Windows-x64-Setup.exe' | Set-Content candidate/SHA256SUMS.txt
+      - name: Isolated runner NSIS install, uninstall, and reinstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = (Resolve-Path 'candidate/NOUS-Beta-Windows-x64-Setup.exe').Path
+          $installDir = Join-Path $env:RUNNER_TEMP 'NOUS-Beta-Install'
+          $exe = Join-Path $installDir 'nous.exe'
+          $uninstaller = Join-Path $installDir 'uninstall.exe'
+          $dataDir = Join-Path $env:APPDATA 'com.nous.beta'
+          $sentinel = Join-Path $dataDir 'ci-install-sentinel.txt'
+          $install = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$installDir") -Wait -PassThru -WindowStyle Hidden
+          if ($install.ExitCode -ne 0 -or !(Test-Path -LiteralPath $exe) -or !(Test-Path -LiteralPath $uninstaller)) { throw 'NSIS first install failed' }
+          $entry = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NOUS Beta' -ErrorAction Stop
+          if ($entry.DisplayVersion -ne '0.1.0-beta.5') { throw 'Installed version mismatch' }
+          $launch = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 5
+          $launchState = if ($launch.HasExited) { "exited:$($launch.ExitCode)" } else { 'process-started-headless-GUI-not-verified' }
+          if (!$launch.HasExited) { Stop-Process -Id $launch.Id -Force; $launch.WaitForExit() }
+          New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
+          Set-Content -LiteralPath $sentinel -Value 'synthetic-ci-only'
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait -PassThru -WindowStyle Hidden
+          if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $exe) -or !(Test-Path -LiteralPath $sentinel)) { throw 'Uninstall or synthetic data retention failed' }
+          $reinstall = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$installDir") -Wait -PassThru -WindowStyle Hidden
+          if ($reinstall.ExitCode -ne 0 -or !(Test-Path -LiteralPath $exe) -or !(Test-Path -LiteralPath $sentinel)) { throw 'NSIS reinstall or synthetic data retention failed' }
+          @(
+            'Standard GitHub Windows runner; current-user install; synthetic sentinel only.'
+            'NSIS first install, uninstall, reinstall, version, and data retention: PASS.'
+            "Native process launch observation: $launchState"
+            'Interactive GUI, Gemma download/CUDA, and beta.4-to-beta.5 migration: NOT VERIFIED by this check.'
+          ) | Set-Content candidate/WINDOWS_INSTALL_VALIDATION.txt
+          Remove-Item -LiteralPath $sentinel -Force
+          $cleanup = Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait -PassThru -WindowStyle Hidden
+          if ($cleanup.ExitCode -ne 0) { throw 'Runner cleanup uninstall failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: NOUS-Beta-Windows-x64-unsigned-candidate
           path: candidate/*
   macos-arm64:
+    if: ${{ inputs.target == 'all' || inputs.target == 'macos-arm64' }}
     runs-on: macos-15
     timeout-minutes: 30
     steps:
