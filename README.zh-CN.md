@@ -11,9 +11,15 @@ NOUS 是一款本地优先的桌面应用，帮助你从自己的真实经历出
 | 平台 | 当前状态 |
 | --- | --- |
 | Windows x64 | Owner 正在使用内部 beta.4；NOUS Beta 候选的内部版本为 `0.1.0-beta.5`。RTX 5080 16 GB 上曾验证 CUDA 49/49 层加载。候选安装包通过了 CI 无交互首装与重装检查；安装后的交互操作和 beta.4 升级仍待隔离验证。 |
-| macOS Apple Silicon | 当前有 Ad-hoc 签名的 arm64 私有测试 DMG。Owner 在 M4 Pro 24 GB 上报告 Gemma Metal 49/49 层加载及四次有效的当前来源语义响应；其中一个过去到现在的时间标签错误，定向修复仍待 Mac 实机复测。DMG 尚无 Apple Developer ID 签名和公证。 |
+| macOS Apple Silicon | 当前有 Ad-hoc 签名的 arm64 私有测试 DMG。Owner 已在 M4 Pro 24 GB 上验收修复后的原生链路：Gemma Metal 49/49、自动恢复、真实语义请求与验证，以及过去／现在的正确归属。Candidate 的接受／拒绝尚未实测。DMG 尚无 Apple Developer ID 签名和公证。 |
 
 **NOUS Core 无需大型模型**，可以在本机记录、查看、修订和删除内容。可选的“本地理解”只会在你同意后下载固定版本的 Gemma 模型和对应平台的 llama.cpp 运行程序；安装包不包含这些文件。该实验性模型只处理当前来源中明确表达的内容，不负责自动决定长期 Self Model。现有首次正式资格评估结论仍是 `LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED`。上述两台设备的验证不能推及其他显卡或性能。参见[本地模型文件与许可](docs/LOCAL_AI_ASSETS.md)。
+
+当前代码没有开发者账户、云端同步或远程读取本地经历的服务；经历只发往用户设备上的模型进程，不会随模型文件下载发送给托管方。语义理解仍可能出错。更小的语言模型与 Embedding 检索只是后续研发方向，**不是本 Beta 已有功能**。
+
+## 在 Windows 上安装 NOUS Beta
+
+获得公开发布批准后，从 [NOUS 官方 GitHub Releases](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) 下载 `NOUS-Beta-Windows-x64-Setup.exe`，核对该 Release 的 SHA256，再运行安装程序。从桌面或开始菜单打开 NOUS Beta，即可先使用无需模型的 Core。若想启用本地理解，进入 **Settings／设置 → 本地理解 → 设置本地理解**，查看设备检查和下载大小后自行确认；也可以跳过。模型与运行程序校验通过后才会启用。数据保留与升级说明见 [Windows 安装指南](WINDOWS_BETA.md)。这里的链接不表示候选版本已经公开发布。
 
 ## macOS 首次启动与安全提示 / macOS First Launch
 

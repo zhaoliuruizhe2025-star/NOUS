@@ -11,9 +11,15 @@ A local-first system for building and revising a model of yourself from your own
 | Platform | Status | Use |
 | --- | --- | --- |
 | Windows x64 | Internal beta.4 installed; NOUS Beta candidate uses internal version 0.1.0-beta.5 | One-click setup reached READY in an isolated native preview with 49/49 CUDA offload on RTX 5080 16 GB. The candidate passed headless first-install and reinstall checks; interactive installed use and beta.4 upgrade still need isolated validation. |
-| macOS Apple Silicon | Ad-hoc-signed arm64 DMG for private testing | Owner reported Gemma Metal 49/49 loading and four valid current-source semantic responses on M4 Pro 24 GB. One past-to-present time label was wrong; the focused repair awaits native retest. The DMG is not Developer ID signed or notarized; see [MAC_BUILD_HANDOFF.md](MAC_BUILD_HANDOFF.md). |
+| macOS Apple Silicon | Ad-hoc-signed arm64 DMG for private testing | Owner accepted the repaired native path on M4 Pro 24 GB: Gemma Metal 49/49, automatic recovery, real semantic requests and validation, and correct past/current attribution. Candidate accept/reject remains untested. The DMG is not Developer ID signed or notarized; see [MAC_BUILD_HANDOFF.md](MAC_BUILD_HANDOFF.md). |
 
 The core app works without a model, CUDA, an account, or a cloud service. Recording, Today, Self, review, settings, export, and deletion remain local. Optional **Local Understanding** downloads pinned Gemma and a platform-specific llama.cpp runtime only after consent; neither is bundled. Existing manual configuration remains available. This experimental provider only extracts limited current-source meaning. The first untouched semantic-provider qualification result remains **LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED**. Native success on the two devices above does not establish support or performance on other GPUs. See [local AI assets and licenses](docs/LOCAL_AI_ASSETS.md).
+
+NOUS has no developer account, cloud sync, or remote-reading service for your local experiences; the current code sends them only to the model process on your own device, not to the asset-download hosts. Semantic understanding can still be wrong. A smaller language model and embedding-based retrieval are research directions, **not features of this Beta**.
+
+## Install NOUS Beta on Windows
+
+After public-release approval, download `NOUS-Beta-Windows-x64-Setup.exe` from the [official NOUS GitHub Releases](https://github.com/zhaoliuruizhe2025-star/NOUS/releases), compare its SHA256 with that release's checksum, and run the installer. Open NOUS Beta from the desktop or Start menu. You can begin recording in Core immediately. To add optional local AI, open **Settings → Local understanding → Set up local understanding**, review the hardware and download estimate, then approve the download. A compatible model and runtime are verified before they can run; you can skip this step. See the [Windows installation guide](WINDOWS_BETA.md) for data retention and upgrade details. The release link is not a claim that this candidate is public yet.
 
 ## macOS First Launch and Security
 
