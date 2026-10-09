@@ -1,5 +1,7 @@
 # NOUS
 
+[简体中文](README.zh-CN.md)
+
 A local-first system for building and revising a model of yourself from your own lived experience.
 
 **Status: Experimental Beta.** The Self Model is yours to inspect, correct, and delete. NOUS records your words first, connects relevant local history when useful, and offers optional, reviewable interpretations. A model proposal never becomes durable self-knowledge by itself. NOUS is not a diagnostic or therapy tool.
@@ -8,10 +10,21 @@ A local-first system for building and revising a model of yourself from your own
 
 | Platform | Status | Use |
 | --- | --- | --- |
-| Windows x64 | Internal beta.4 installed; NOUS Beta candidate uses internal version 0.1.0-beta.5 | One-click setup reached READY in an isolated native preview with 49/49 CUDA offload on RTX 5080 16 GB. The matching installer still needs isolated installation and upgrade validation. |
+| Windows x64 | Internal beta.4 installed; NOUS Beta candidate uses internal version 0.1.0-beta.5 | One-click setup reached READY in an isolated native preview with 49/49 CUDA offload on RTX 5080 16 GB. The candidate passed headless first-install and reinstall checks; interactive installed use and beta.4 upgrade still need isolated validation. |
 | macOS Apple Silicon | Ad-hoc-signed arm64 DMG for private testing | Owner reported successful installation and Gemma Metal 49/49 loading on M4 Pro 24 GB. Full app semantic processing is awaiting retest with the gate-repair candidate. The DMG is not Developer ID signed or notarized; see [MAC_BUILD_HANDOFF.md](MAC_BUILD_HANDOFF.md). |
 
 The core app works without a model, CUDA, an account, or a cloud service. Recording, Today, Self, review, settings, export, and deletion remain local. Optional **Local Understanding** downloads pinned Gemma and a platform-specific llama.cpp runtime only after consent; neither is bundled. Existing manual configuration remains available. This experimental provider only extracts limited current-source meaning. The first untouched semantic-provider qualification result remains **LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED**. Native success on the two devices above does not establish support or performance on other GPUs. See [local AI assets and licenses](docs/LOCAL_AI_ASSETS.md).
+
+## macOS First Launch and Security
+
+**Temporary guidance for the current NOUS Beta DMG:** it is ad-hoc signed, without Apple Developer ID signing or notarization. Apple has not certified NOUS. These steps do not replace future Developer ID signing and notarization.
+
+1. Once a public release is approved, obtain `NOUS-Beta-macOS-arm64.dmg` only from the [official NOUS GitHub Releases](https://github.com/zhaoliuruizhe2025-star/NOUS/releases). Check the repository owner and compare the **full SHA256** of your downloaded DMG with the checksum published for that exact release. In Terminal, `shasum -a 256 ~/Downloads/NOUS-Beta-macOS-arm64.dmg` computes the checksum; this command only reads the file. If the checksum or source cannot be confirmed, do not open it.
+2. Open the DMG and drag **NOUS Beta** into **Applications**. Try to open the copied app normally.
+3. If macOS says **“Apple cannot check it for malicious software”** or the developer **cannot be verified**, and you are satisfied with the source and checksum, you may choose the user-controlled exception described by Apple: **System Settings → Privacy & Security → Open Anyway**, then confirm **Open** when prompted. You can also decline and wait for a Developer ID signed, notarized release.
+4. If macOS instead says the app **“is damaged”**, **“will damage your computer”**, or reports a code-signature/resource integrity error, **stop**. This is not the unidentified-developer warning. Verify the checksum, download a fresh copy from the official source if appropriate, and report the problem. Do not use a security exception to force it open.
+
+[Apple’s official instructions and real, non-personal screenshots](https://support.apple.com/en-us/102445) show the warning and **Open Anyway** screen. They are Apple examples, not screenshots of NOUS. See the [detailed Mac installation guide](MAC_BUILD_HANDOFF.md). Do not disable Gatekeeper or SIP, remove quarantine, or run terminal bypass commands.
 
 ## Development
 
