@@ -1,6 +1,6 @@
 # NOUS Beta on Apple Silicon
 
-The private-test arm64 DMG was built on a GitHub macOS runner. CI checked the original app and the app inside the mounted DMG with `codesign --verify --deep --strict`. The Owner reports that NOUS starts on an M4 Pro with 24 GB unified memory, downloads the pinned Gemma model, reaches Metal 49/49, restores its configuration after restart, and cleans up the owned runtime on exit. That is evidence for this device, not a compatibility or performance promise for other Macs.
+The private-test arm64 DMG was built on a GitHub macOS runner. CI checked the original app and the app inside the mounted DMG with `codesign --verify --deep --strict`. The Owner reports that the previous candidate starts on an M4 Pro with 24 GB unified memory, downloads the pinned Gemma model, reaches Metal 49/49, restores its configuration after restart, and cleans up the owned runtime on exit. The rebuilt DMG with the temporary-key-file fix passed CI but has not yet been retested on that Mac. These results are not a compatibility or performance promise for other Macs.
 
 ## Install and use
 

@@ -7,10 +7,12 @@ This is a release gate, not a claim that a public release exists. Internal techn
 - [x] Record exact model/runtime sources, hashes, and license links in `docs/LOCAL_AI_ASSETS.md`.
 - [x] State that Core needs no model and Local Understanding is optional and experimentally qualified.
 - [x] Bind the local provider to loopback, require a per-start key, avoid plaintext key arguments, and clean up the owned process.
-- [ ] Rebuild Windows and Mac packages from the current security-fix commit; record SHA256 and architecture for each.
+- [x] Rebuild Windows and Mac packages from security-fix commit `900988e` in [private CI run 37885825244](https://github.com/zhaoliuruizhe2025-star/NOUS-beta-staging/actions/runs/37885825244); record SHA256 and architecture in `BETA_RELEASE_MANIFEST.json`. The Mac app and DMG-mounted app passed strict code-signature verification.
 - [ ] Verify Windows NSIS first install, restart, uninstall/reinstall, and synthetic beta.4 upgrade in an isolated environment. A headless CI process launch is not GUI evidence.
 - [ ] Verify the matching Windows installer’s one-click Gemma setup and CUDA READY on an isolated installed desktop. The existing native preview is separate evidence.
 - [ ] Decide whether a public Mac binary should wait for Developer ID signing and notarization. The current ad-hoc DMG requires an Apple security exception and is for private testing.
 - [ ] Approve the final release notes, checksums, and supported-hardware wording before any visibility change or public Release.
+
+The current standard Windows runner passed current-user NSIS first install, headless process start, uninstall, reinstall, and synthetic data-sentinel retention. It did not exercise an interactive desktop, installed one-click Gemma setup, or beta.4-to-beta.5 database migration. The rebuilt ad-hoc Mac DMG has not yet been retested on the Owner's M4 Pro after the API-key-file change.
 
 Only Windows RTX 5080 16 GB and Owner-tested Apple M4 Pro 24 GB have real Gemma placement evidence. Neither result qualifies other GPU models. The first untouched Semantic Provider qualification remains `LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED`. No model/runtime is bundled with the app.
