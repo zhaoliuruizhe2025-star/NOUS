@@ -12,6 +12,7 @@ This is a release gate, not a claim that a public release exists. Internal techn
 - [ ] Verify Windows NSIS first install, restart, uninstall/reinstall, and synthetic beta.4 upgrade in an isolated environment. A headless CI process launch is not GUI evidence.
 - [ ] Verify the matching Windows installer’s one-click Gemma setup and CUDA READY on an isolated installed desktop. The existing native preview is separate evidence.
 - [ ] Decide whether a public Mac binary should wait for Developer ID signing and notarization. The current ad-hoc DMG requires an Apple security exception and is for private testing.
+- [ ] On the isolated M4 Pro account, retry the saved time-change source with the new candidate. Confirm a real request, valid result, past/current scopes, replacement without duplicate nodes, and unchanged raw source and Self Model authorization. The earlier four valid calls contained one real temporal error; CI alone does not close it.
 - [ ] At publication, confirm the official GitHub Release source, exact DMG filename, and published SHA256 match the downloadable artifact before relying on the first-launch instructions. These temporary instructions do not mean Apple has certified NOUS.
 - [ ] Approve the final release notes, checksums, and supported-hardware wording before any visibility change or public Release.
 

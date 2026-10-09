@@ -11,7 +11,7 @@ NOUS 是一款本地优先的桌面应用，帮助你从自己的真实经历出
 | 平台 | 当前状态 |
 | --- | --- |
 | Windows x64 | Owner 正在使用内部 beta.4；NOUS Beta 候选的内部版本为 `0.1.0-beta.5`。RTX 5080 16 GB 上曾验证 CUDA 49/49 层加载。候选安装包通过了 CI 无交互首装与重装检查；安装后的交互操作和 beta.4 升级仍待隔离验证。 |
-| macOS Apple Silicon | 当前有 Ad-hoc 签名的 arm64 私有测试 DMG。Owner 在 M4 Pro 24 GB 上验证过应用启动及 Gemma Metal 49/49 层加载；最新语义门控修复仍待 Mac 实机复测。DMG 尚无 Apple Developer ID 签名和公证。 |
+| macOS Apple Silicon | 当前有 Ad-hoc 签名的 arm64 私有测试 DMG。Owner 在 M4 Pro 24 GB 上报告 Gemma Metal 49/49 层加载及四次有效的当前来源语义响应；其中一个过去到现在的时间标签错误，定向修复仍待 Mac 实机复测。DMG 尚无 Apple Developer ID 签名和公证。 |
 
 **NOUS Core 无需大型模型**，可以在本机记录、查看、修订和删除内容。可选的“本地理解”只会在你同意后下载固定版本的 Gemma 模型和对应平台的 llama.cpp 运行程序；安装包不包含这些文件。该实验性模型只处理当前来源中明确表达的内容，不负责自动决定长期 Self Model。现有首次正式资格评估结论仍是 `LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED`。上述两台设备的验证不能推及其他显卡或性能。参见[本地模型文件与许可](docs/LOCAL_AI_ASSETS.md)。
 
