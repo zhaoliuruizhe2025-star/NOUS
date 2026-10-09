@@ -1,6 +1,6 @@
 # NOUS Beta publication checklist
 
-This is a release gate, not a claim that a public release exists. Internal technical version: `0.1.0-beta.5`; public product name: **NOUS Beta**.
+This checklist records the pre-publication evidence and remaining coverage limits for the Owner-authorized first public release. Internal technical version: `0.1.0-beta.5`; public product name: **NOUS beta**.
 
 - [x] Publish only the independent source-snapshot history; never merge or mirror the private research repository.
 - [x] Keep personal data, model weights, runtimes, local caches, credentials, and build logs out of the source tree.
@@ -12,13 +12,13 @@ This is a release gate, not a claim that a public release exists. Internal techn
 - [x] Verify current-user Windows NSIS first install, installed executable and registry version, headless process launch, uninstall/reinstall, and synthetic sentinel retention on the independent CI runner.
 - [ ] Verify interactive Windows desktop use, installed one-click Gemma setup/restart, and a true synthetic beta.4 installer → beta.5 upgrade. A headless CI process launch is not GUI evidence.
 - [ ] Verify the matching Windows installer’s one-click Gemma setup and CUDA READY on an isolated installed desktop. The existing native preview is separate evidence.
-- [ ] Decide whether a public Mac binary should wait for Developer ID signing and notarization. The current ad-hoc DMG requires an Apple security exception and is for private testing.
+- [x] Owner authorized the experimental public Mac DMG with conspicuous ad-hoc-signing and notarization warnings. This does not make it Apple-trusted.
 - [x] Owner accepted the repaired native path in the isolated M4 Pro account: real request, valid Adapter/Contract result, 2024=`past`, the original-record present=`current`, source-linked revision, and unchanged Self Model authorization. Candidate accept/reject is not yet covered.
 - [ ] At publication, confirm the official GitHub Release source, exact DMG filename, and published SHA256 match the downloadable artifact before relying on the first-launch instructions. These temporary instructions do not mean Apple has certified NOUS.
-- [ ] Approve the final release notes, checksums, and supported-hardware wording before any visibility change or public Release.
+- [x] Owner authorized public release with both platforms. Exact checksums and evidence limits remain visible in the release notes and manifest.
 
 The final Windows candidate passed current-user NSIS first install, headless process start, uninstall, reinstall, and synthetic data-sentinel retention on a standard GitHub runner. It did not exercise an interactive desktop, installed one-click Gemma setup, or beta.4-to-beta.5 database migration. The [private Mac CI run 37893065294](https://github.com/zhaoliuruizhe2025-star/NOUS-beta-staging/actions/runs/37893065294) passed native tests, ARM64 build, and strict signing checks; the Owner subsequently accepted the temporal repair on M4 Pro. Candidate accept/reject remains untested there.
 
 Only Windows RTX 5080 16 GB and Owner-tested Apple M4 Pro 24 GB have real Gemma placement evidence. Neither result qualifies other GPU models. The first untouched Semantic Provider qualification remains `LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED`. No model/runtime is bundled with the app.
 
-The concise [final publication gate](docs/BETA_5_FINAL_RELEASE_GATE.md) distinguishes actual installer operations from remaining interactive and upgrade checks and recommends a Windows-first sequence. It is not public-release authorization.
+The earlier [final publication gate](docs/BETA_5_FINAL_RELEASE_GATE.md) distinguished actual installer operations from remaining interactive and upgrade checks. Its Windows-first recommendation predates the Owner's explicit authorization to publish both packages with limitations disclosed.

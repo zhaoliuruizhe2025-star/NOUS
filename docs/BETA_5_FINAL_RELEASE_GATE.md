@@ -1,6 +1,6 @@
 # NOUS Beta final publication gate — 2026-10-09
 
-**Engineering status: remaining installation coverage; no public release has been authorized.** The Owner's installed Windows beta.4 and private database were not opened, replaced, or modified in this gate. The internal version remains `0.1.0-beta.5`, identifier `com.nous.beta`, and user-visible name NOUS Beta.
+**Historical pre-publication gate.** This assessment predates the Owner's subsequent explicit authorization to publish both Windows and experimental macOS packages. Its installation-coverage limits remain valid; its earlier lack-of-authorization and Windows-first recommendation are superseded. The Owner's installed Windows beta.4 and private database were not opened, replaced, or modified in this gate. The internal version remains `0.1.0-beta.5`, identifier `com.nous.beta`, and user-visible name NOUS Beta.
 
 The independent private staging source contains the local API-key-file repair, guarded macOS semantic dispatch, and saved-time temporal repair. The Windows build commit `eeb2010` differs from the Mac build commit `8a55823` only in release documents; product code is identical. The original research Git history was not pushed. A focused scan of reachable staging history found no database, model weight, Owner-response path, or common credential marker; no scan is a guarantee against every possible disclosure.
 

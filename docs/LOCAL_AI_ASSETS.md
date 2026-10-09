@@ -1,6 +1,6 @@
 # Local AI asset identity and distribution boundary
 
-This document describes the **beta.5 source candidate**, not a published or Owner-installed release. Core use needs no model. After explicit consent, the Windows setup downloads the exact assets below over HTTPS. Downloads contain no experience, belief, or Self Model data. Files live under the user's NOUS-managed local asset directory, separate from the `com.nous.beta` SQLite database. The model and runtime are not part of the installer or Git repository.
+This document describes the **NOUS beta 0.1.0-beta.5 Release**. It does not mean the Owner's separate dogfood beta.4 has been upgraded. Core use needs no model. After explicit consent, setup downloads the exact platform-specific assets below over HTTPS. Downloads contain no experience, belief, or Self Model data. Files live under the user's NOUS-managed local asset directory, separate from the `com.nous.beta` SQLite database. The model and runtime are not part of the installer or Git repository.
 
 | Asset | Pinned source | Bytes | SHA256 |
 | --- | --- | ---: | --- |

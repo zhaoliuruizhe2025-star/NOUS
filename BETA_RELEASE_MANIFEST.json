@@ -4,9 +4,10 @@
   "identifier": "com.nous.beta",
   "license": "Apache-2.0",
   "experimentalBeta": true,
-  "sourceCandidateStatus": "MAC_TEMPORAL_NATIVE_ACCEPTED_WINDOWS_FINAL_INSTALLER_CI_PASSED_GUI_AND_UPGRADE_PENDING",
+  "sourceCandidateStatus": "PUBLICATION_AUTHORIZED_MAC_TEMPORAL_NATIVE_ACCEPTED_WINDOWS_INSTALLER_CI_PASSED_GUI_AND_UPGRADE_PENDING",
   "latestCodeCommit": "8a5582332de9fa6db32abf4a3a200a459f44f15d",
   "publicReleaseTitle": "NOUS Beta",
+  "publicReleaseTag": "v0.1.0-beta.5",
   "publicArtifactNames": {
     "windows": "NOUS-Beta-Windows-x64-Setup.exe",
     "macos_arm64": "NOUS-Beta-macOS-arm64.dmg"
@@ -22,7 +23,7 @@
     "installerType": "NSIS",
     "buildHost": "GITHUB_WINDOWS_2022_X86_64_RUNNER",
     "builtFromCurrentSourceCandidate": true,
-    "publicArtifact": false,
+    "publicArtifact": true,
     "ownerDogfoodVersion": "0.1.0-beta.4",
     "appData": "%APPDATA%\\com.nous.beta\\nous.db",
     "codeSigning": "WINDOWS_CODE_SIGNING_NOT_CONFIGURED",
