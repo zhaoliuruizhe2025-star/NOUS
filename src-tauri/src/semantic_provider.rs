@@ -1,5 +1,6 @@
 //! Owned local worker. Device profiles live in model_profile; no transcript DB or shell access here.
 use reqwest::blocking::Client;
+use chrono::{Local, TimeZone, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -658,6 +659,13 @@ fn payload(r: &Request) -> Value {
     if let Some(goal) = &r.context.goal {
         context["goal"] = json!(goal);
     }
+    // Relative expressions refer to the saved source, not the inference/retry day.
+    // The original capture zone was not stored. Current device local time is a
+    // reading aid only; zone-dependent calendar boundaries must remain unknown.
+    context["sourceSubmittedAtMs"] = json!(r.source.submitted_at_ms);
+    context["sourceSubmittedAtUtc"] = json!(Utc.timestamp_millis_opt(r.source.submitted_at_ms).single().map(|t| t.to_rfc3339()));
+    context["sourceSubmittedAtDeviceLocal"] = json!(Local.timestamp_millis_opt(r.source.submitted_at_ms).single().map(|t| t.to_rfc3339()));
+    context["deviceLocalTimeCaveat"] = json!("Original capture timezone was not stored; this is the device timezone at analysis. Do not infer a calendar-day relation from it when the zone matters.");
     let mut schema:Value=serde_json::from_str(SCHEMA).unwrap();
     for branch in schema["$defs"]["items"]["items"]["oneOf"].as_array_mut().unwrap(){
         let required=branch["required"].as_array_mut().unwrap();
@@ -873,6 +881,16 @@ mod tests {
         assert_eq!(branches.len(),2);assert!(!branches.iter().any(|b|b["properties"]["recommendedInteractionAction"]["const"]=="CLARIFY"));
         assert!(branches.iter().any(|b|b["properties"]["recommendedInteractionAction"]["const"]=="STOP_OR_LIMIT"));
         r.context.controls=vec!["ALLOW_CLARIFICATION".into()];assert_eq!(payload(&r)["response_format"]["json_schema"]["schema"]["oneOf"].as_array().unwrap().len(),3);
+    }
+    #[test]
+    fn temporal_reference_uses_saved_time_not_retry_time(){
+        let r:Request=serde_json::from_value(json!({"requestId":"r","source":{"id":"s","text":"以前我相信旧观点。现在我相信新观点。","submittedAtMs":1790899200000_i64},"context":{"revision":"r","purpose":"record","controls":["NO_MORE_QUESTIONS"]}})).unwrap();
+        let p=payload(&r);
+        let visible:Value=serde_json::from_str(p["messages"][1]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(visible["model_visible_context"]["sourceSubmittedAtMs"],1790899200000_i64);
+        assert!(visible["model_visible_context"]["sourceSubmittedAtUtc"].as_str().unwrap().starts_with("2026-10"));
+        assert!(visible["model_visible_context"]["sourceSubmittedAtDeviceLocal"].as_str().unwrap().contains("2026"));
+        assert_eq!(visible["user_message"],r.source.text);
     }
     #[test]
     fn generation_source_choices_are_exact_and_keep_negation_context(){

@@ -54,6 +54,18 @@ function groundedStopBasis(wire: WireV3, source: RawUserTurn): boolean {
   if (basis.directive === 'NO_ANALYSIS') return noAnalysis.test(excerpt) || english.test(excerpt) && /analy[sz]e|explain|ask/iu.test(excerpt);
   return stop.test(excerpt) || selfStop.test(excerpt) || english.test(excerpt) && /reply|respond|continue/iu.test(excerpt);
 }
+/** Refuse only a direct, attributed present stance mislabeled as future.
+ * A date alone, a present plan about a later event, or a past quotation is not
+ * proof of this contradiction. The original proposal remains available in the
+ * transient trace; the adapter never silently changes its temporal label. */
+function conflictsWithExplicitPresentStance(item: NonNullable<WireV3['items']>[number]): boolean {
+  if (item.temporalScope !== 'future' || item.perspective !== 'user' || item.modality !== 'reported' ||
+      !['opinion', 'explicitBelief', 'preference', 'value', 'selfDescription', 'thought'].includes(item.kind)) return false;
+  const excerpt = item.support.excerpt.trim();
+  if (/(?:当时|那时|过去|以前)我(?:说|曾说|写|写下)|\b(?:at the time|back then) I (?:said|wrote)\b/iu.test(excerpt)) return false;
+  return /(?:^|[，,；;。.!?]\s*)(?:我\s*(?:现在|目前|如今)|(?:现在|目前|如今)\s*我)\s*(?:越来越|更|已经|仍然|一直)?\s*(?:相信|认为|觉得|接受|认同|坚持|重视|主张)/u.test(excerpt) ||
+    /(?:^|[,;.!?]\s*)(?:I\s+(?:now|currently)|(?:now|currently)\s+I)\s+(?:believe|think|hold|accept|value|endorse)\b/iu.test(excerpt);
+}
 /** No semantic repair: only bind identities and exact excerpts to Task020. */
 export function adaptSemanticWire(value: unknown, source: RawUserTurn, options: { requireGroundedStop?: boolean } = {}): AdaptedProposal {
   const errors = validateWireV3(value); if (errors.length) throw new Error(errors.join('; '));
@@ -67,6 +79,7 @@ export function adaptSemanticWire(value: unknown, source: RawUserTurn, options: 
     if (item.kind === 'explicitBelief' && (item.perspective !== 'user' || item.modality !== 'reported' || item.endorsement !== 'explicit' || !item.temporalScope)) throw new Error('Explicit belief requires user endorsement and time');
     if (item.perspective === 'quotedThirdParty' && item.endorsement === 'explicit') throw new Error('Third-party quote cannot be user-endorsed');
 const start = source.text.indexOf(item.support.excerpt); if (item.support.sourceTurnId !== source.id || start < 0) throw new Error('Unsupported source/excerpt'); if (source.text.indexOf(item.support.excerpt, start + 1) !== -1) alignmentAmbiguityItemIds.push(item.id);
+    if (conflictsWithExplicitPresentStance(item)) throw new Error('Temporal scope conflicts with an explicit current stance');
     const role = ['tentative', 'negated', 'feared'].includes(item.modality) ? 'USER_STATED_INTERPRETATION' : item.perspective === 'quotedThirdParty' ? 'USER_STATED_FACT' : roles[item.kind];
     return { id: item.id, role, span: { start, end: start + item.support.excerpt.length, quote: item.support.excerpt } };
 });
