@@ -12,7 +12,7 @@ pub(crate) use database_backup::{create_database_backup_to_path, ArtifactError, 
 pub(crate) use portable_export::{export_user_data_to_path, PortableExportError};
 pub(crate) use raw_user_turn::{
     delete_raw_user_turn, load_raw_user_turns, submit_raw_user_turn, RawUserTurnError,
-    SubmitRawUserTurnInput,
+    SubmitRawUserTurnInput, BOOTSTRAP_SUBJECT_DISPLAY_NAME, BOOTSTRAP_SUBJECT_ID,
 };
 
 pub(crate) use structured_capture::{

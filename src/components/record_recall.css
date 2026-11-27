@@ -1,0 +1,48 @@
+.record-recall {
+  margin-block-end: 1rem;
+}
+
+.record-recall label {
+  display: block;
+  margin-block-end: 0.3rem;
+}
+
+.record-recall__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.record-recall__actions input {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0.45rem;
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.record-recall__results {
+  list-style: none;
+  padding: 0;
+}
+
+.record-recall__results li + li {
+  margin-block-start: 0.35rem;
+}
+
+.space-layer button.record-recall__hit {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  text-align: start;
+  margin: 0;
+}
+
+.record-recall-wording,
+.record-recall__hit span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

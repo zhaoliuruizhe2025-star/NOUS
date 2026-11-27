@@ -1047,3 +1047,6 @@ fn schema7_upgrade_is_additive_preserves_sources_and_initializes_empty_workspace
         );
     });
 }
+
+#[path = "task073_governance_tests.rs"]
+mod task073;

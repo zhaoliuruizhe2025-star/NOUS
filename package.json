@@ -12,10 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
-    "tauri:preview": "tauri dev --config src-tauri/tauri.preview.conf.json -- -- --first-experience-preview",
     "tauri:check": "cargo check --manifest-path src-tauri/Cargo.toml",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build --config src-tauri/tauri.v1-release.conf.json"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

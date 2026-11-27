@@ -139,6 +139,11 @@ export function assessEvidence(p: ReasoningProposition | undefined, comparison: 
     a.role = 'CONTEXT_DIFFERENCE'; a.fit = 'PARTIAL'; a.reason = 'EXPLICIT_ADDITIONAL_CONTEXT_DIFFERS';
     a.itemIds = validItems(h).map(i => i.id); a.usable = true; return a;
   }
+  // General choice-state inference is unqualified (Task045). Keep the original
+  // closed whole-excerpt rules; other decisions need explicit USER comparison.
+  if (p.target.kind === 'decision' && !['decision:accept:extra-work-opportunity','decision:decline:extra-work-opportunity'].includes(p.target.key)) {
+    a.reason = 'GENERAL_DECISION_STATUS_REQUIRES_USER_REVIEW'; return a;
+  }
   const items = validItems(h).filter(i => i.kind === p.target.kind);
   const match = items.filter(i => sourceKey(i) === p.target.key);
   const counter = items.filter(i => opposed(sourceKey(i), p.target.key));

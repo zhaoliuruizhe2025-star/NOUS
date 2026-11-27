@@ -52,6 +52,12 @@ const CUDA: Asset = Asset { url: CUDA_URL, file: "cudart-llama-bin-win-cuda-13.4
 
 fn asset_root(app: &AppHandle) -> Result<PathBuf, String> {
     // Model/runtime storage is independent of the com.nous.beta SQLite directory.
+    #[cfg(feature="isolated-qa")]
+    if app.config().identifier == "com.nous.isolated-qa" {
+        let session = app.try_state::<crate::qa_isolation::SessionDirectory>()
+            .ok_or("QA_ASSET_SESSION_REQUIRED")?;
+        return Ok(session.0.join("local-ai"));
+    }
     #[cfg(debug_assertions)]
     if app.config().identifier == "com.nous.local-ai-setup-preview" {
         return Ok(PathBuf::from(env!("CARGO_MANIFEST_DIR"))

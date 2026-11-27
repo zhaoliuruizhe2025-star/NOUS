@@ -1,0 +1,15 @@
+.mirror-research{max-width:960px;margin:0 auto;padding:clamp(1rem,3vw,2.5rem);color:#e6ecec;line-height:1.6}
+.mirror-research__eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#a8bbbb}
+.mirror-research h2{font-size:clamp(1.35rem,3vw,2rem);font-weight:500}
+.mirror-research__nav,.mirror-research__philosophy nav,.mirror-research__qa{display:flex;gap:.55rem;flex-wrap:wrap;margin:1rem 0}
+.mirror-research button{border:1px solid #66808b;border-radius:999px;background:#1e3038;color:#eef4f3;padding:.45rem .85rem;cursor:pointer}
+.mirror-research button[aria-pressed=true]{border-color:#b8d5e6;background:#2b4954}
+.mirror-research button:disabled{opacity:.48;cursor:not-allowed}
+.mirror-research__sources{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:1rem 0}
+.mirror-research__source,.mirror-research__result,.mirror-research__philosophy,.mirror-research__empty{border:1px solid #46606a;border-radius:1rem;background:#17262e;padding:1rem}
+.mirror-research__source h3,.mirror-research__result h3{font-weight:500;margin:.2rem 0 .65rem}
+.mirror-research blockquote{margin:.7rem 0;padding:.5rem .8rem;border-left:2px solid #8daeb7;color:#fff}
+.mirror-research dl{display:grid;grid-template-columns:minmax(6rem,auto) 1fr;gap:.2rem .8rem}.mirror-research dt{color:#afc6c8}.mirror-research dd{margin:0}
+.mirror-research summary{cursor:pointer}.mirror-research__result small{color:#9eb9c3}
+.mirror-research__philosophy{margin-top:1rem}.mirror-research__philosophy article{border-top:1px solid #47616a;margin-top:1rem}.mirror-research__philosophy a{color:#b9dcf1}
+.mirror-research__qa{display:block}.mirror-research__qa button{margin:.35rem .35rem .2rem 0}

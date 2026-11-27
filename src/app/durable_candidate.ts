@@ -57,6 +57,7 @@ export function revisionProposalEligibility(doc: CandidateWorkspace, v: Candidat
   const reason = doc.nodes.find(n => n.id === content?.reasoningProposalId);
   const reasoning = reason?.payload as ReasoningProposal | undefined;
   if (!content || !evidence || reason?.validity !== 'CURRENT' || doc.nodes.find(n => n.id === evidence?.id)?.validity !== 'CURRENT') reasons.push('EVIDENCE_UNAVAILABLE');
+  if (content?.statementKind === 'PROVISIONAL_MULTI_RECORD_INTERPRETATION') reasons.push('DISCOVERY_REQUIRES_SOURCE_REVIEW');
   if (content?.scope.kind !== 'POSSIBLE_RECURRING_PATTERN' || !content.scope.context.trim()) reasons.push('SCOPE_UNCLEAR_OR_ISOLATED');
   const supporting = evidence?.entries.filter(e => e.role === 'SUPPORTING' && e.independentSupportEligible && e.source.origin === 'USER_VOLUNTEERED' && !e.source.elicitedBy && e.source.episodeId && doc.nodes.find(n => n.id === e.source.semanticNodeId)?.validity === 'CURRENT') ?? [];
   if (new Set(supporting.map(e => e.source.episodeId)).size < 2) reasons.push('INSUFFICIENT_INDEPENDENT_EVIDENCE');

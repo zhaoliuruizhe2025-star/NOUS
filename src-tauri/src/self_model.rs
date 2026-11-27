@@ -9,6 +9,8 @@ use serde_json::Value;
 use sqlx::{Connection, Sqlite, Transaction};
 use std::collections::HashSet;
 use tauri::State;
+#[path = "self_model_synthesis.rs"]
+mod synthesis;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -133,6 +135,7 @@ pub(crate) struct Workspace {
     deny_unknown_fields
 )]
 pub(crate) enum Operation {
+    ProposeSynthesis { component_version_ids: Vec<String> },
     ProposeCandidate {
         candidate_id: String,
         candidate_version: i64,
@@ -279,13 +282,13 @@ pub(crate) async fn snapshot(
             .await?;
     let exists:i64=sqlx::query_scalar("SELECT count(*) FROM sqlite_master WHERE name='self_model_revision_workspace' AND type='table'").fetch_one(&mut **tx).await?;
     if exists == 0 {
-        return if matches!(schema.as_deref(), Some("9" | "10" | "11" | "12" | "13")) {
+        return if matches!(schema.as_deref(), Some("9" | "10" | "11" | "12" | "13" | "14" | "15")) {
             Err(fail("Self Model migration missing"))
         } else {
             Ok(None)
         };
     }
-    if !matches!(schema.as_deref(), Some("9" | "10" | "11" | "12" | "13")) {
+    if !matches!(schema.as_deref(), Some("9" | "10" | "11" | "12" | "13" | "14" | "15")) {
         return Err(fail("Self Model schema mismatch"));
     }
     let row: Option<(i64, String)> =
@@ -455,6 +458,8 @@ fn basis(
         return Err(fail("Accepted current Candidate required"));
     }
     let c = &latest["content"];
+    if candidate_review::discovery::is_discovery(c) { return Err(fail("Provisional discovery requires source review; not a durable proposition")); }
+    if candidate_review::discovery::is_discovery(c) { return Err(fail("Provisional discovery requires source review; not a durable proposition")); }
     candidate_review::support_episodes(cr, c)?;
     let nodes = j["nodes"].as_array().unwrap();
     let reason = nodes
@@ -505,7 +510,7 @@ fn basis(
         let items = s["items"].as_array().ok_or_else(|| fail("Source items"))?;
         if s["sourceId"] == set["currentSourceId"]
             && !items.iter().any(|i| {
-                ["reflection", "thought", "decision", "reason"]
+                ["reflection", "thought", "decision", "reason", "explicitBelief", "opinion", "value"]
                     .contains(&i["kind"].as_str().unwrap_or(""))
             })
         {
@@ -521,6 +526,9 @@ fn basis(
                 "Reported ISO date must be source-linked, not capture time",
             ));
         }
+        // A linked clarification can supply reviewed wording, but is not a new
+        // independent episode. Its RAW_SOURCE parent dependency remains in CR-v1.
+        if s["origin"]=="USER_CLARIFICATION" { continue; }
         evidence.push(Evidence {
             source_id: sid.into(),
             origin: text(s, "origin")?.into(),
@@ -591,6 +599,9 @@ fn propose(
     at: i64,
 ) -> Result<(), PersistenceError> {
     let mut p = match op {
+        Operation::ProposeSynthesis { component_version_ids } => {
+            synthesis::proposal(d, &component_version_ids, at)?
+        },
         Operation::ProposeCandidate {
             candidate_id,
             candidate_version,
@@ -759,7 +770,8 @@ fn decide(
         .clone()
         .ok_or_else(|| fail("Proposal content erased"))?;
     let mut authored_refs = p.authored_source_refs.clone();
-    let direct = p.candidate_id.is_none();
+    if p.assessment == synthesis::ASSESSMENT && !synthesis::fresh(d, &p.dependency_refs) { return Err(fail("Composition changed; review again")); }
+    let direct = p.candidate_id.is_none() && p.assessment != synthesis::ASSESSMENT;
     if action == "EDIT_AND_AUTHORIZE" || (direct && p.revision_type != "RETIRE") {
         if action == "EDIT_AND_AUTHORIZE" {
             statement = edited.ok_or_else(|| fail("Edited text required"))?;
@@ -881,9 +893,10 @@ pub(crate) async fn reconcile_candidate_dependencies(
     let nodes = j["nodes"].as_array().unwrap();
     let mut changed = vec![];
     let mut validity_changed = false;
+    let component_ids: HashSet<_> = d.versions.iter().map(|v| v.version_id.clone()).collect();
     for v in &mut d.versions {
         let bad = v.dependency_refs.iter().any(|id| {
-            !nodes.iter().any(|n| {
+            !component_ids.contains(id) && !nodes.iter().any(|n| {
                 n["id"] == *id
                     && (n["validity"] == "CURRENT" || n["invalidatedBy"] == "SOURCE_DELETED")
             })
@@ -922,7 +935,8 @@ pub(crate) async fn reconcile_candidate_dependencies(
             changed.push(p.id.clone());
         }
     }
-    if !changed.is_empty() || validity_changed {
+    let synthesis_changed = synthesis::reconcile(&mut d, at);
+    if !changed.is_empty() || validity_changed || synthesis_changed {
         d.revision += 1;
         event(
             &mut d,
@@ -945,20 +959,34 @@ pub(crate) async fn purge_source(
     let Some(mut d) = snapshot(tx).await? else {
         return Ok(());
     };
+    let clarifications = candidate_review::deleted_clarification_dependencies(tx, sid).await?;
+    let clarification_loss = |refs: &[String], candidates: &[String], statement: Option<&str>| {
+        let mut hit = false;
+        let mut copied = false;
+        for (dependencies, excerpts) in &clarifications {
+            if refs.iter().chain(candidates).any(|id| dependencies.contains(id)) {
+                hit = true;
+                copied |= statement.is_some_and(|words| excerpts.iter().any(|excerpt| words.contains(excerpt)));
+            }
+        }
+        (hit, copied)
+    };
     let at = now();
     let mut affected = vec![];
     let mut proposal_changed = false;
     // A statement bound to the deleted source is unsafe even if other evidence survives.
     // A separately user-authored description is an independent source, not authorization.
-    let mut unsafe_entries = HashSet::new();
+    let mut unsafe_versions = HashSet::new();
     let mut erased_proposals = HashSet::new();
     for p in &mut d.proposals {
-        let hit = p.evidence.iter().any(|e| e.source_id == sid);
+        let (clarification_hit, copied_clarification) =
+            clarification_loss(&p.dependency_refs, p.candidate_id.as_slice(), p.statement.as_deref());
+        let hit = clarification_hit || p.evidence.iter().any(|e| e.source_id == sid);
         if !hit {
             continue;
         }
         proposal_changed = true;
-        let statement_tied = p.evidence.iter().any(|e| {
+        let statement_tied = copied_clarification || p.evidence.iter().any(|e| {
             e.source_id == sid
                 && e.excerpt
                     .as_ref()
@@ -978,10 +1006,12 @@ pub(crate) async fn purge_source(
         p.status = "INVALIDATED".into();
     }
     for v in &mut d.versions {
-        if !v.evidence.iter().any(|e| e.source_id == sid) {
+        let (clarification_hit, copied_clarification) =
+            clarification_loss(&v.dependency_refs, &v.source_candidate_refs, v.statement.as_deref());
+        if !clarification_hit && !v.evidence.iter().any(|e| e.source_id == sid) {
             continue;
         }
-        let tied = v.evidence.iter().any(|e| {
+        let tied = copied_clarification || v.evidence.iter().any(|e| {
             e.source_id == sid
                 && e.excerpt
                     .as_ref()
@@ -995,11 +1025,11 @@ pub(crate) async fn purge_source(
         v.updated_at = at;
         affected.push(v.entry_id.clone());
         if tied && v.authored_source_refs.is_empty() {
-            unsafe_entries.insert(v.entry_id.clone());
+            unsafe_versions.insert(v.version_id.clone());
         }
     }
     for v in &mut d.versions {
-        if unsafe_entries.contains(&v.entry_id) {
+        if unsafe_versions.contains(&v.version_id) {
             v.statement = None;
             v.scope = String::new();
             v.evidence.iter_mut().for_each(|e| e.excerpt = None);
@@ -1218,6 +1248,7 @@ pub(crate) async fn apply(
         }
         op => propose(&mut d, &cr, op, at)?,
     }
+    synthesis::reconcile(&mut d, at);
     store(&mut tx, &d).await?;
     tx.commit().await?;
     Ok(d)

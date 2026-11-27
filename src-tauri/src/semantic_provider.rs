@@ -23,6 +23,19 @@ use tauri_plugin_dialog::DialogExt;
 const MODEL_SHA: &str = "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b";
 const RUNTIME_SHA: &str = "7b886298b688509ced3e92b420edd57dd3d665da72c1fc207d7a537be5870352";
 const METAL_RUNTIME_SHA: &str = "41df13c126456f8e5fab2057c86a790067a85ea1dfd8fbc0071cc45fbba56262";
+
+// The request category is supplied by the two fixed call sites. Keep the
+// destination origin and transport peer, never the URL path, key or body.
+fn loopback_response_evidence(response: &reqwest::blocking::Response, category: &'static str) -> Value {
+    json!({
+        "processId": std::process::id(),
+        "destinationOrigin": response.url().origin().ascii_serialization(),
+        "peerSocket": response.remote_addr().map(|peer| peer.to_string()),
+        "category": category,
+        "responseObservedAtMs": Utc::now().timestamp_millis(),
+        "carriedCurrentSource": true,
+    })
+}
 fn runtime_sha() -> &'static str { if cfg!(target_os = "macos") { METAL_RUNTIME_SHA } else { RUNTIME_SHA } }
 fn runtime_name() -> &'static str { if cfg!(target_os = "macos") { "llama-server" } else { "llama-server.exe" } }
 fn supported_local_semantic_platform() -> bool { cfg!(any(target_os = "windows", target_os = "macos")) }
@@ -165,6 +178,8 @@ pub(crate) struct Request {
     request_id: String,
     source: Source,
     context: Context,
+    #[serde(skip)]
+    clarification_context: Option<Value>,
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -172,6 +187,7 @@ pub(crate) struct Response {
     status: &'static str,
     raw_output: Option<String>,
     raw_http_response: Option<String>,
+    semantic_safety: Option<Value>,
     provider_input: Option<Value>,
     request_submitted: bool,
     identity: Option<Value>,
@@ -183,6 +199,7 @@ impl Response {
             status,
             raw_output: None,
             raw_http_response: None,
+            semantic_safety: None,
             provider_input: None,
             request_submitted: false,
             identity: None,
@@ -194,7 +211,7 @@ impl Response {
     fn smoke_clarification(source:&Source)->Self{
         let excerpt="我没去参加那场活动";
         let output=json!({"sourceTurnId":source.id,"recommendedInteractionAction":"CLARIFY","items":[{"id":"item0","kind":"event","perspective":"user","modality":"reported","meaning":excerpt,"support":{"sourceTurnId":source.id,"excerpt":excerpt}}],"unknowns":[{"kind":"UNCERTAIN_REFERENCE","description":"那场活动具体指哪一次","canSafelyRemain":false}],"sufficientForCurrentPurpose":false,"clarification":{"targetUnknownIndex":0,"materialImpact":{"description":"活动指代影响当前经历的理解","changesCurrentUnderstanding":true},"proposedQuestion":"你说的‘那场活动’是哪一场？","questionBasis":{"itemIds":["item0"],"description":"用户想厘清没去参加的活动"},"introducedAssumptions":[],"unknownCanRemain":false,"userMayDecline":true}}).to_string();
-        Self{status:"READY",raw_output:Some(output),raw_http_response:None,provider_input:None,request_submitted:false,identity:Some(json!({"provider":"TASK030_ENGINEERING_CLARIFICATION_FIXTURE_NOT_GEMMA"})),diagnostic:Some("ENGINEERING_FIXTURE_NOT_GEMMA".into())}
+        Self{status:"READY",raw_output:Some(output),raw_http_response:None,semantic_safety:None,provider_input:None,request_submitted:false,identity:Some(json!({"provider":"TASK030_ENGINEERING_CLARIFICATION_FIXTURE_NOT_GEMMA"})),diagnostic:Some("ENGINEERING_FIXTURE_NOT_GEMMA".into())}
     }
 }
 fn stop(inner: &mut Inner, status: &'static str) {
@@ -301,13 +318,20 @@ impl LocalSemanticProvider {
             s.active = Some((request.request_id.clone(), flag.clone()));
         }
         let dispatched = AtomicBool::new(false);
-        let mut response = match self.perform(&request, &flag, &dispatched, start) {
+        let mut observed_responses = Vec::with_capacity(2);
+        let mut response = match self.perform(&request, &flag, &dispatched, start, &mut observed_responses) {
             Ok(r) => r,
             Err((status, reason)) => Response::failure(status, &reason),
         };
         let mut s = self.inner.lock().unwrap();
         if flag.load(Ordering::SeqCst) {
             response = Response::failure("CANCELLED", "Request cancelled; no result published");
+        }
+        let mut actual_identity = s.identity.clone();
+        if let Some(identity) = actual_identity.as_mut().and_then(Value::as_object_mut) {
+            if !observed_responses.is_empty() {
+                identity.insert("observedLoopbackResponses".into(), json!(observed_responses));
+            }
         }
         if response.status != "READY" {
             stop(&mut s, response.status);
@@ -317,7 +341,7 @@ impl LocalSemanticProvider {
         }
         if response.provider_input.is_none(){response.provider_input = Some(payload(&request));}
         response.request_submitted = dispatched.load(Ordering::SeqCst);
-        response.identity = s.identity.clone();
+        response.identity = actual_identity;
         s.active = None;
         response
     }
@@ -513,6 +537,7 @@ impl LocalSemanticProvider {
         flag: &AtomicBool,
         dispatched: &AtomicBool,
         start: Instant,
+        observed_responses: &mut Vec<Value>,
     ) -> Result<Response, (&'static str, String)> {
         let fail = |s, r: &str| (s, r.to_owned());
         self.ensure_loaded(flag, start)?;
@@ -524,27 +549,29 @@ impl LocalSemanticProvider {
             (s.base.clone(), s.key.clone())
         };
         let mut payload = payload(request);
-        let tokens: Value = client
+        let token_response = client
             .post(format!("{base}/v1/chat/completions/input_tokens"))
             .bearer_auth(&key)
             .json(&payload)
             .send()
-            .and_then(|r| r.error_for_status())
+            .map_err(|_| fail("UNAVAILABLE", "Exact input token evidence unavailable"))?;
+        observed_responses.push(loopback_response_evidence(&token_response, "input_token_count"));
+        let tokens: Value = token_response.error_for_status()
             .and_then(|r| r.json())
             .map_err(|_| fail("UNAVAILABLE", "Exact input token evidence unavailable"))?;
-        let Some(output_budget)=tokens["input_tokens"].as_u64().and_then(output_budget) else {
+        let Some(first_output_budget)=tokens["input_tokens"].as_u64().and_then(output_budget) else {
             return Err(fail(
                 "UNAVAILABLE",
                 "Exact current turn exceeds context budget; no truncation or generation",
             ));
         };
-        payload["max_tokens"]=json!(output_budget);
+        payload["max_tokens"]=json!(first_output_budget);
         check(flag, start)?;
         let budget = TOTAL.saturating_sub(start.elapsed());
         dispatched.store(true, Ordering::SeqCst);
         let response = client
             .post(format!("{base}/v1/chat/completions"))
-            .bearer_auth(key)
+            .bearer_auth(&key)
             .timeout(budget)
             .json(&payload)
             .send()
@@ -558,6 +585,7 @@ impl LocalSemanticProvider {
                     "Local inference transport failed",
                 )
             })?;
+        observed_responses.push(loopback_response_evidence(&response, "semantic_completion"));
         let success = response.status().is_success();
         let mut body = String::new();
         response
@@ -577,7 +605,7 @@ impl LocalSemanticProvider {
             .as_ref()
             .and_then(|v| v["choices"][0]["finish_reason"].as_str())
             == Some("stop");
-        Ok(Response {
+        let mut result=Response {
             status: if success && complete && output.is_some() {
                 "READY"
             } else {
@@ -585,6 +613,7 @@ impl LocalSemanticProvider {
             },
             raw_output: output,
             raw_http_response: Some(body),
+            semantic_safety: None,
             provider_input: Some(payload),
             request_submitted: true,
             identity: None,
@@ -593,7 +622,22 @@ impl LocalSemanticProvider {
             } else {
                 Some("Non-success or incomplete model response; no publication".into())
             },
-        })
+        };
+        if result.status=="READY" {
+            let wire:Value=serde_json::from_str(result.raw_output.as_deref().unwrap_or("")).unwrap_or(Value::Null);
+            if crate::historical_retrieval::validate_wire(&wire,&request.source.id,&request.source.text).is_err(){
+                result.status="INVALID_RESULT";result.diagnostic=Some("SAFETY_INVALID_SOURCE_WIRE".into());return Ok(result);
+            }
+            if crate::semantic_safety::stance_conflict(&request.source.text, &wire) {
+                result.status = "INVALID_RESULT";
+                result.diagnostic = Some("SAFETY_SOURCE_STANCE_CONFLICT".into());
+                return Ok(result);
+            }
+            if let Err(reason)=crate::semantic_safety::source_constraints(&wire){result.status="INVALID_RESULT";result.diagnostic=Some(reason);return Ok(result);}
+            result.semantic_safety=Some(json!({"policy":"CURRENT_SOURCE_RESTRICTIONS_V1","authority":"UNCONFIRMED_NOT_EVIDENCE","automaticGeneralDecisionQualified":false,"explicitUserReviewRequired":true}));
+
+        }
+        Ok(result)
     }
 }
 fn check(flag: &AtomicBool, start: Instant) -> Result<(), (&'static str, String)> {
@@ -656,6 +700,11 @@ fn valid_request(r: &Request) -> bool {
 }
 fn payload(r: &Request) -> Value {
     let mut context = json!({"purpose":r.context.purpose});
+    // A language hint, never a cognitive classifier. Weight Han characters by
+    // words rather than comparing them one-for-one with Latin letters.
+    let han=r.source.text.chars().filter(|c|('\u{4e00}'..='\u{9fff}').contains(c)).count();
+    let latin=r.source.text.chars().filter(|c|c.is_ascii_alphabetic()).count();
+    context["sourceLanguage"]=json!(if han>0&&han*4>=latin {"Simplified Chinese (zh-CN)"}else{"English (en)"});
     if let Some(goal) = &r.context.goal {
         context["goal"] = json!(goal);
     }
@@ -666,6 +715,7 @@ fn payload(r: &Request) -> Value {
     context["sourceSubmittedAtUtc"] = json!(Utc.timestamp_millis_opt(r.source.submitted_at_ms).single().map(|t| t.to_rfc3339()));
     context["sourceSubmittedAtDeviceLocal"] = json!(Local.timestamp_millis_opt(r.source.submitted_at_ms).single().map(|t| t.to_rfc3339()));
     context["deviceLocalTimeCaveat"] = json!("Original capture timezone was not stored; this is the device timezone at analysis. Do not infer a calendar-day relation from it when the zone matters.");
+    if let Some(link)=&r.clarification_context {context["clarificationContext"]=json!({"parentSourceId":link["parentSourceId"],"role":"LINK_ONLY_NOT_CURRENT_EVIDENCE","constraint":"Extract only the new answer. The parent text is intentionally unavailable. Unresolved references may remain unknown; do not invent them or treat an answer as authorization."});}
     let mut schema:Value=serde_json::from_str(SCHEMA).unwrap();
     for branch in schema["$defs"]["items"]["items"]["oneOf"].as_array_mut().unwrap(){
         let required=branch["required"].as_array_mut().unwrap();
@@ -673,6 +723,8 @@ fn payload(r: &Request) -> Value {
         branch["properties"]["support"]["properties"]["sourceTurnId"]=json!({"const":r.source.id});
         branch["properties"]["support"]["properties"]["excerpt"]=json!({"enum":source_excerpts(&r.source.text)});
     }
+    schema["$defs"]["reportedRelations"]["items"]["properties"]["support"]["properties"]["sourceTurnId"]=json!({"const":r.source.id});
+    schema["$defs"]["reportedRelations"]["items"]["properties"]["support"]["properties"]["excerpt"]=json!({"enum":source_excerpts(&r.source.text)});
     if r.context.controls.iter().any(|c|c=="NO_MORE_QUESTIONS") {
         // Apply trusted user controls before generation as well as after it. A model
         // must not be offered a clarification branch the user has already forbidden.
@@ -831,7 +883,7 @@ pub(crate) async fn select_semantic_provider_assets(
     .map_err(|_| "File selection failed".to_owned())?
 }
 #[tauri::command]
-pub(crate) async fn request_semantic_proposal(request: Request, app: tauri::AppHandle) -> Response {
+pub(crate) async fn request_semantic_proposal(mut request: Request, app: tauri::AppHandle) -> Response {
     if !supported_local_semantic_platform() {
         return Response::failure("UNAVAILABLE", "LOCAL_SEMANTIC_PROVIDER_PLATFORM_UNSUPPORTED");
     }
@@ -851,14 +903,45 @@ pub(crate) async fn request_semantic_proposal(request: Request, app: tauri::AppH
     {
         return Response::failure("UNAVAILABLE", "Stored source mismatch/deleted");
     }
+    match crate::beta_loop::answer_context(database.inner(), &request.source.id).await {
+        Ok(context)=>request.clarification_context=context,
+        Err(_)=>return Response::failure("UNAVAILABLE","Clarification provenance unavailable"),
+    }
+    if request.clarification_context.is_some() {request.context.controls=vec!["NO_MORE_QUESTIONS".into()];}
+    let binding=match crate::semantic_evidence::capture(database.inner(),&request.source.id,&request.source.text,request.source.submitted_at_ms).await {
+        Ok(v)=>v,Err(_)=>return Response::failure("UNAVAILABLE","CURRENT_SOURCE_REVIEW_REQUIRED"),
+    };
+    #[cfg(feature="isolated-qa")]
+    if let Some(session)=app.try_state::<crate::qa_isolation::SessionDirectory>() {
+        // Explicit isolated injection file. No normal/production build has this path.
+        let path=session.0.join("controlled-fixtures.json");
+        if path.is_file() {
+            let data=match fs::read(&path){Ok(v) if v.len()<131072=>v,_=>return Response::failure("UNAVAILABLE","QA fixture unreadable")};
+            let fixtures:Value=match serde_json::from_slice(&data){Ok(v)=>v,Err(_)=>return Response::failure("INVALID_RESULT","QA fixture invalid")};
+            if let Some(wire)=fixtures.get(&request.source.text) {
+                return Response{status:"READY",raw_output:Some(wire.to_string().replace("__SOURCE_ID__",&request.source.id)),raw_http_response:None,semantic_safety:None,provider_input:None,request_submitted:false,identity:Some(json!({"provider":"TASK050_CONTROLLED_GUI_NOT_GEMMA","sourceBinding":binding})),diagnostic:Some("CONTROLLED_ISOLATED_INJECTION".into())};
+            }
+            return Response::failure("UNAVAILABLE","QA controlled scenario missing; no model fallback");
+        }
+    }
     #[cfg(feature = "desktop-smoke")]
     if app.try_state::<crate::desktop_smoke::BoundSmoke>().is_some()
         && request.source.text == "我没去参加那场活动。我想弄清这件事，但还没说是哪场活动。"
     { return Response::smoke_clarification(&request.source); }
+    let source=request.source.clone();
     let state = app.state::<LocalSemanticProvider>().inner().clone();
-    tauri::async_runtime::spawn_blocking(move || state.run(request))
-        .await
-        .unwrap_or_else(|_| Response::failure("FAILED", "Worker task failed"))
+    let mut response=tauri::async_runtime::spawn_blocking(move || state.run(request))
+        .await.unwrap_or_else(|_| Response::failure("FAILED", "Worker task failed"));
+    if response.status=="READY" {
+        if crate::semantic_evidence::capture(database.inner(),&source.id,&source.text,source.submitted_at_ms).await.ok().as_ref()!=Some(&binding) {
+            response.status="INVALID_RESULT";response.diagnostic=Some("SOURCE_CHANGED_DURING_ANALYSIS".into());
+        } else {
+            let identity=response.identity.get_or_insert_with(||json!({}));
+            identity["sourceBinding"]=binding;
+            identity["extractionScope"]=json!("CURRENT_SOURCE_ONLY_NOT_ENTAILMENT_PROOF");
+        }
+    }
+    response
 }
 
 #[cfg(test)]
@@ -1093,4 +1176,38 @@ mod tests {
         );
         assert!(serde_json::from_str::<Value>(response.raw_output.as_ref().unwrap()).is_ok());
     }
+
+    #[test]
+    #[ignore = "Task035 explicitly requested local CUDA semantic regression; synthetic sources only"]
+    fn task035_live_semantic_regression() {
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let cases:Value=serde_json::from_str(include_str!("../../tests/task035-semantic-cases.json")).unwrap();
+        let p=LocalSemanticProvider::default();
+        p.set_secret_dir(root.join("work/task035/provider-secrets"));
+        p.configure(root.join("experiments/task-018-qualification/runtime/bin/llama-b11146-cuda13.4/llama-server.exe"),root.join("experiments/task-018-qualification/runtime/models/C/gemma-4-12b-it-qat-q4_0.gguf")).unwrap();
+        let mut results=vec![];
+        for case in cases["cases"].as_array().unwrap() {
+            let id=format!("task035-{}",case["id"].as_str().unwrap());
+            let r:Request=serde_json::from_value(json!({"requestId":id,"source":{"id":id,"text":case["text"],"submittedAtMs":1791676800000_i64},"context":{"revision":"task035","purpose":"record","goal":case["goal"].as_str().unwrap_or("Understand the explicit statement, preserving uncertainty and endorsement."),"controls":["NO_MORE_QUESTIONS"]}})).unwrap();
+            let response=p.run(r);
+            results.push(json!({"id":case["id"],"expected":case["expected"],"response":response}));
+            fs::write(root.join("work/task035/semantic-live-results.json"),serde_json::to_vec_pretty(&json!({"syntheticOnly":true,"results":results})).unwrap()).unwrap();
+        }
+        p.shutdown();
+        assert!(results.iter().all(|r|r["response"]["status"]=="READY"));
+    }
 }
+
+#[cfg(test)]
+#[path="task050_provider_tests.rs"]
+mod task050_provider_tests;
+
+#[cfg(test)]
+#[path = "../../experiments/cognitive-semantic-v1/production_baseline.rs"]
+mod cognitive_production_baseline;
+
+#[cfg(all(test, windows))]
+#[path = "task104_cuda_tests.rs"]
+mod task104_cuda_tests;
+
+include!("cognitive_v2_provider.inc.rs");

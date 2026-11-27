@@ -14,6 +14,7 @@ pub(crate) struct ModelProfile {
 #[derive(Serialize)]
 #[serde(rename_all="camelCase")]
 pub(crate) struct ProfileView { profile:Option<ModelProfile>, candidate:Option<ModelProfile>, preview:bool, snapshot:Snapshot }
+#[cfg(any(debug_assertions, test))]
 fn candidate_at(root:&Path)->Option<ModelProfile>{
     #[cfg(not(windows))] { let _ = root; return None; }
     #[cfg(windows)] {
@@ -23,16 +24,34 @@ fn candidate_at(root:&Path)->Option<ModelProfile>{
     }
 }
 fn backend() -> &'static str { if cfg!(target_os="macos") { "Metal" } else { "CUDA" } }
+#[cfg(debug_assertions)]
 fn workspace()->PathBuf{PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()}
+fn workspace_candidate() -> Option<ModelProfile> {
+    #[cfg(debug_assertions)]
+    { candidate_at(&workspace()) }
+    #[cfg(not(debug_assertions))]
+    { None }
+}
 fn paths(app:&tauri::AppHandle)->Result<(PathBuf,Option<PathBuf>,bool),String>{
+    #[cfg(feature="isolated-qa")]
+    if app.config().identifier=="com.nous.isolated-qa" {
+        let session=app.try_state::<crate::qa_isolation::SessionDirectory>().ok_or("QA session missing")?;
+        return Ok((session.0.join("model-profile-v1.json"),None,true));
+    }
     let shared=app.path().local_data_dir().map_err(|_|"Profile directory unavailable")?.join("NOUS").join("local-model-profile-v1.json");
     #[cfg(debug_assertions)]
     if app.config().identifier=="com.nous.local-ai-setup-preview" {
         return Ok((workspace().join("work/local-ai-setup-preview/model-profile-v1.json"),None,true));
     }
+    #[cfg(debug_assertions)]
     if app.config().identifier=="com.nous.first-experience-preview" {
         // Preview may read the confirmed device profile; all preview changes stay here.
-        Ok((workspace().join("work/first-experience-preview/model-profile-v1.json"),Some(shared),true))
+        return Ok((workspace().join("work/first-experience-preview/model-profile-v1.json"),Some(shared),true));
+    }
+    if app.config().identifier!="com.nous.beta" {
+        // Each development/validation app owns its settings. It may initially
+        // read the confirmed legacy device assets, but never writes Beta's file.
+        Ok((app.path().app_local_data_dir().map_err(|_|"Profile directory unavailable")?.join("local-model-profile-v1.json"),Some(shared),false))
     }else{Ok((shared,None,false))}
 }
 fn read(path:&Path)->Result<Option<ModelProfile>,String>{
@@ -54,13 +73,13 @@ fn write(path:&Path,profile:&ModelProfile)->Result<(),String>{
 pub(crate) async fn local_model_profile(app:tauri::AppHandle,restore:bool)->Result<ProfileView,String>{
     let profile=load(&app)?;
     if restore {if let Some(p)=&profile { app.state::<LocalSemanticProvider>().configure(p.runtime_path.clone(),p.model_path.clone())?; }}
-    Ok(ProfileView{profile,candidate:candidate_at(&workspace()),preview:paths(&app)?.2,snapshot:app.state::<LocalSemanticProvider>().snapshot()})
+    Ok(ProfileView{profile,candidate:workspace_candidate(),preview:paths(&app)?.2,snapshot:app.state::<LocalSemanticProvider>().snapshot()})
 }
 #[tauri::command]
 pub(crate) async fn pick_local_model_file(app:tauri::AppHandle,kind:String)->Result<Option<PathBuf>,String>{
     if kind!="runtime"&&kind!="model"{return Err("Invalid file role".into())}
     tauri::async_runtime::spawn_blocking(move||{
-        let known=load(&app)?.or_else(||candidate_at(&workspace()));
+        let known=load(&app)?.or_else(workspace_candidate);
         let runtime=kind=="runtime";
         let mut picker=app.dialog().file().set_title(if runtime{if cfg!(target_os="macos") {"选择 llama-server · 本地模型运行程序"} else {"选择 llama-server.exe · 本地模型运行程序（不是 NOUS.exe）"}}else{"选择 Gemma GGUF · 模型权重"});
         if !runtime { picker=picker.add_filter("GGUF model", &["gguf"]); }

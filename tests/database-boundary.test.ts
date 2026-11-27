@@ -37,7 +37,7 @@ describe("frontend database security boundary", () => {
       'invoke<DatabaseStatusResponse>("database_status")',
     );
     expect(databaseSource).not.toMatch(/invoke[^;]*,\s*\{/);
-    expect(databaseSource).toContain("status.schemaVersion !== 13");
+    expect(databaseSource).toContain("status.schemaVersion !== 15");
   });
 
   it("grants the frontend no SQL load, select, or execute capability", () => {

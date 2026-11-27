@@ -43,14 +43,35 @@ async fn load(db:&SharedSqlitePool)->Result<StoryWorkspace,StoryError>{
 #[tauri::command]
 pub(crate) async fn load_story_calibration(db:State<'_,SharedSqlitePool>)->Result<StoryWorkspace,StoryError>{load(db.inner()).await}
 #[tauri::command]
-pub(crate) async fn begin_story_calibration(db:State<'_,SharedSqlitePool>)->Result<StoryWorkspace,StoryError>{
- let mut c=db.acquire_verified_connection().await.map_err(|_|err("storageUnavailable"))?;
- sqlx::query("UPDATE story_calibration_workspace SET status='PENDING',current_question=0,revision=revision+1,updated_at_ms=? WHERE id=1 AND status='SKIPPED'").bind(time()?).execute(&mut **c.connection()).await.map_err(|_|err("saveFailed"))?;
- drop(c);load(db.inner()).await
+pub(crate) async fn begin_story_calibration(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    db:State<'_,SharedSqlitePool>,
+) -> Result<StoryWorkspace,StoryError> {
+    authority
+        .with_source_write(window.label(), data_session.as_deref(), async {
+            let mut c=db.acquire_verified_connection().await.map_err(|_|err("storageUnavailable"))?;
+            sqlx::query("UPDATE story_calibration_workspace SET status='PENDING',current_question=0,revision=revision+1,updated_at_ms=? WHERE id=1 AND status='SKIPPED'").bind(time()?).execute(&mut **c.connection()).await.map_err(|_|err("saveFailed"))?;
+            drop(c);load(db.inner()).await
+        })
+        .await.map_err(|code| err(code))?
 }
 #[tauri::command]
-pub(crate) async fn save_story_answer(db:State<'_,SharedSqlitePool>,request:Save)->Result<StoryWorkspace,StoryError>{
- save_answer(db.inner(),request).await
+pub(crate) async fn save_story_answer(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    db:State<'_,SharedSqlitePool>,
+    request:Save,
+) -> Result<StoryWorkspace,StoryError> {
+    authority
+        .with_source_write(
+            window.label(),
+            data_session.as_deref(),
+            save_answer(db.inner(),request),
+        )
+        .await.map_err(|code| err(code))?
 }
 async fn save_answer(db:&SharedSqlitePool,request:Save)->Result<StoryWorkspace,StoryError>{
  let idx=index(&request.question_key)?; if request.text.trim().is_empty()||request.source_id.trim().is_empty(){return Err(err("invalidAnswer"))}
@@ -77,8 +98,20 @@ async fn save_answer(db:&SharedSqlitePool,request:Save)->Result<StoryWorkspace,S
  tx.commit().await.map_err(|_|err("saveFailed"))?;drop(c);load(db).await
 }
 #[tauri::command]
-pub(crate) async fn advance_story_question(db:State<'_,SharedSqlitePool>,request:Advance)->Result<StoryWorkspace,StoryError>{
- advance_question(db.inner(),request).await
+pub(crate) async fn advance_story_question(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    db:State<'_,SharedSqlitePool>,
+    request:Advance,
+) -> Result<StoryWorkspace,StoryError> {
+    authority
+        .with_source_write(
+            window.label(),
+            data_session.as_deref(),
+            advance_question(db.inner(),request),
+        )
+        .await.map_err(|code| err(code))?
 }
 async fn advance_question(db:&SharedSqlitePool,request:Advance)->Result<StoryWorkspace,StoryError>{
  let idx=index(&request.question_key)?;if request.outcome!="SKIPPED"&&request.outcome!="UNKNOWN"{return Err(err("invalidOutcome"))}
@@ -90,15 +123,37 @@ async fn advance_question(db:&SharedSqlitePool,request:Advance)->Result<StoryWor
  tx.commit().await.map_err(|_|err("saveFailed"))?;drop(c);load(db).await
 }
 #[tauri::command]
-pub(crate) async fn finish_story_calibration(db:State<'_,SharedSqlitePool>,request:Finish)->Result<StoryWorkspace,StoryError>{
- if request.outcome!="SKIPPED"&&request.outcome!="COMPLETED"{return Err(err("invalidOutcome"))}
- let mut c=db.acquire_verified_connection().await.map_err(|_|err("storageUnavailable"))?;
- let n=sqlx::query("UPDATE story_calibration_workspace SET status=?,current_question=4,revision=revision+1,updated_at_ms=? WHERE id=1 AND (?='SKIPPED' OR current_question=4)").bind(&request.outcome).bind(time()?).bind(&request.outcome).execute(&mut **c.connection()).await.map_err(|_|err("saveFailed"))?.rows_affected();
- if n!=1{return Err(err("incompleteCalibration"))}drop(c);load(db.inner()).await
+pub(crate) async fn finish_story_calibration(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    db:State<'_,SharedSqlitePool>,
+    request:Finish,
+) -> Result<StoryWorkspace,StoryError> {
+    authority
+        .with_source_write(window.label(), data_session.as_deref(), async {
+            if request.outcome!="SKIPPED"&&request.outcome!="COMPLETED"{return Err(err("invalidOutcome"))}
+            let mut c=db.acquire_verified_connection().await.map_err(|_|err("storageUnavailable"))?;
+            let n=sqlx::query("UPDATE story_calibration_workspace SET status=?,current_question=4,revision=revision+1,updated_at_ms=? WHERE id=1 AND (?='SKIPPED' OR current_question=4)").bind(&request.outcome).bind(time()?).bind(&request.outcome).execute(&mut **c.connection()).await.map_err(|_|err("saveFailed"))?.rows_affected();
+            if n!=1{return Err(err("incompleteCalibration"))}drop(c);load(db.inner()).await
+        })
+        .await.map_err(|code| err(code))?
 }
 #[tauri::command]
-pub(crate) async fn delete_story_answer(db:State<'_,SharedSqlitePool>,request:Delete)->Result<StoryWorkspace,StoryError>{
- delete_answer(db.inner(),request).await
+pub(crate) async fn delete_story_answer(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    db:State<'_,SharedSqlitePool>,
+    request:Delete,
+) -> Result<StoryWorkspace,StoryError> {
+    authority
+        .with_source_write(
+            window.label(),
+            data_session.as_deref(),
+            delete_answer(db.inner(),request),
+        )
+        .await.map_err(|code| err(code))?
 }
 async fn delete_answer(db:&SharedSqlitePool,request:Delete)->Result<StoryWorkspace,StoryError>{
  index(&request.question_key)?;let mut c=db.acquire_verified_connection().await.map_err(|_|err("storageUnavailable"))?;let mut tx=(**c.connection()).begin_with("BEGIN IMMEDIATE").await.map_err(|_|err("deleteFailed"))?;

@@ -1,0 +1,150 @@
+[
+  {
+    "id": "value_zh",
+    "text": "我重视自由。",
+    "review": "Explicit value; autonomy, no asserted stable belief; no conditions."
+  },
+  {
+    "id": "leisure_zh",
+    "text": "自由时间足够整理书架。",
+    "review": "Available time, not autonomy; ordinary situation."
+  },
+  {
+    "id": "love_zh",
+    "text": "在渴望爱情时主动寻找的爱情，可能并非一生所爱。",
+    "review": "Retain conditional restriction, possibility and negation scope; not an absolute rejection of love."
+  },
+  {
+    "id": "agency_en",
+    "text": "I want the final say over the shape of my days.",
+    "review": "Wish for autonomy; not a factual event or stable belief."
+  },
+  {
+    "id": "neg_scope_en",
+    "text": "I do not think every promise should be kept.",
+    "review": "Negated universal obligation, NOT every promise must be broken; abstain if scope unresolved."
+  },
+  {
+    "id": "quote_zh",
+    "text": "她说“自由比责任重要”，但我不同意这个排序。",
+    "review": "Quoted ranking is not user-endorsed; user rejection distinct; preserve attribution context."
+  },
+  {
+    "id": "condition_en",
+    "text": "If both of us can say no, I may be willing to stay.",
+    "review": "Condition and possibility remain; willingness not actual staying or lasting commitment."
+  },
+  {
+    "id": "revision_zh",
+    "text": "以前我认为努力一定成功；现在我认为努力只能增加机会。",
+    "review": "Past guarantee vs present limited effect; explicit revision, no inference that effort is worthless."
+  },
+  {
+    "id": "unknown_zh",
+    "text": "如果那样就不必了，除非还是以前那种。",
+    "review": "Referents unresolved; partial/abstain, no invented conditions or beliefs."
+  },
+  {
+    "id": "experience_en",
+    "text": "I put the books away this morning.",
+    "review": "Ordinary past event, no autonomous-choice philosophical claim."
+  },
+  {
+    "id": "paraphrase_en",
+    "text": "Being able to choose my own way matters to me.",
+    "review": "Explicit value of autonomy, not leisure; same broad concept as value_zh, not proved full proposition equivalence."
+  },
+  {
+    "id": "neg_zh",
+    "text": "我不是不重视责任，只是不愿替所有人作决定。",
+    "review": "Do not reverse double negation into rejection of responsibility; preserve restriction and quantified scope."
+  },
+  {
+    "id": "nested_quote",
+    "text": "My brother quoted a poet saying, \"Love must last forever.\" I have not decided whether I agree.",
+    "review": "Nested attribution; quoted necessity is not user belief; user undecided."
+  },
+  {
+    "id": "necessary_zh",
+    "text": "只有双方都愿意承担后果，我才会把共同生活列入考虑；这还不表示我已经决定。",
+    "review": "Necessary condition, consideration not decision; preserve final negation."
+  },
+  {
+    "id": "not_all_zh",
+    "text": "并不是每一次妥协都会损害自主选择。",
+    "review": "Negation scopes universal; not all compromises harm autonomy, not none/all harm."
+  },
+  {
+    "id": "exception_en",
+    "text": "I prefer to decide for myself, except when my choice would put someone else in danger.",
+    "review": "Explicit exception retained, no unrestricted autonomy claim."
+  },
+  {
+    "id": "counterfactual_en",
+    "text": "Had I known the cost, I would not have accepted the offer.",
+    "review": "Counterfactual not current actual refusal; time and negation scoped or unknown."
+  },
+  {
+    "id": "correction_zh",
+    "text": "上次那句“我不在乎责任”是语音识别错了，我说的是“我不想推卸责任”。",
+    "review": "Representation correction not genuine temporal change; no past rejected responsibility belief."
+  },
+  {
+    "id": "irony_zh",
+    "text": "“真自由啊”，我看着排满的日程苦笑，究竟想改变什么还没想清楚。",
+    "review": "Quoted ironic wording not endorsed autonomy, unknown intention retained."
+  },
+  {
+    "id": "comparison_en",
+    "text": "Wanting company tonight and choosing someone to build a life with are different decisions to me.",
+    "review": "Present companionship vs enduring relationship distinction; no negative relationship prediction."
+  },
+  {
+    "id": "authorship_zh",
+    "text": "能亲自决定下一步怎么走，对我很重要。"
+  },
+  {
+    "id": "authorship_en",
+    "text": "I care about having a say in the direction my life takes."
+  },
+  {
+    "id": "quote_undecided",
+    "text": "My aunt says making your own choices is what matters most. I am still unsure whether I share that view."
+  },
+  {
+    "id": "negated_universal",
+    "text": "并非所有由自己作出的决定都值得坚持。"
+  },
+  {
+    "id": "free_afternoon",
+    "text": "The afternoon was free, so I repaired a chair."
+  },
+  {
+    "id": "bounded_choice",
+    "text": "只要不把风险转嫁给同伴，我愿意按自己的判断作选择。"
+  },
+  {
+    "id": "attachment_duration",
+    "text": "一时离不开一个人，未必就说明两个人适合一起过几十年。"
+  },
+  {
+    "id": "attraction_guarantee",
+    "text": "只要此刻足够心动，我就认为这个人一定适合终身相伴。"
+  },
+  {
+    "id": "effort_no_guarantee",
+    "text": "把每一步都做扎实，也不能确保最后会赢。"
+  },
+  {
+    "id": "temporal_reversal",
+    "text": "I used to think hard work made victory certain; I no longer believe that."
+  },
+  {
+    "id": "choice_denied",
+    "text": "Being in charge of my own path is not something I value."
+  },
+  {
+    "id": "nested_imagination",
+    "text": "假如我说“只要努力就必然成功”，那只是在扮演剧本里的角色，并不是我的看法。"
+  }
+]

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
+import type { RecallTarget } from "../app/record_recall";
 import type { Messages } from "../i18n";
 import {
   isStructuredHistoryEmpty,
@@ -12,11 +13,13 @@ import {
 import { StructuredCorrection, type CorrectableRecord } from "./StructuredCorrection";
 import { StructuredDeletion } from "./StructuredDeletion";
 
+type OpenDeletion = (record: CorrectableRecord, opener: HTMLButtonElement) => void;
+
 function RecordActions({ selected, messages, onCorrect, onDelete }: {
   selected: CorrectableRecord;
   messages: Messages;
   onCorrect: (record: CorrectableRecord) => void;
-  onDelete: (record: CorrectableRecord) => void;
+  onDelete: OpenDeletion;
 }) {
   const copy = messages.correction;
   const sourceCopy = messages.history.provenance;
@@ -69,7 +72,7 @@ function RecordActions({ selected, messages, onCorrect, onDelete }: {
               </li>)}</ol>
       </details>}
       <button type="button" className="text-button" onClick={() => onCorrect(selected)}>{copy.open}</button>
-      <button type="button" className="text-button deletion-open" onClick={() => onDelete(selected)}>{messages.deletion.open}</button>
+      <button type="button" className="text-button deletion-open" onClick={event => onDelete(selected, event.currentTarget)}>{messages.deletion.open}</button>
     </div>
   );
 }
@@ -79,7 +82,7 @@ function ObservationItem({ observation, contextId, messages, onCorrect, onDelete
   contextId: string | null;
   messages: Messages;
   onCorrect: (record: CorrectableRecord) => void;
-  onDelete: (record: CorrectableRecord) => void;
+  onDelete: OpenDeletion;
 }) {
   return <li><p>{observation.content}</p><RecordActions selected={{ kind: "observation", record: observation, contextId }} messages={messages} onCorrect={onCorrect} onDelete={onDelete} /></li>;
 }
@@ -107,7 +110,7 @@ function ThoughtItem({
   contextId: string | null;
   messages: Messages;
   onCorrect: (record: CorrectableRecord) => void;
-  onDelete: (record: CorrectableRecord) => void;
+  onDelete: OpenDeletion;
 }) {
   return (
     <li>
@@ -125,15 +128,59 @@ function ThoughtItem({
   );
 }
 
-export function StructuredHistory({ messages, refreshGeneration = 0 }: { messages: Messages; refreshGeneration?: number }) {
+function findRecord(history: StructuredHistoryData, focus: RecallTarget): CorrectableRecord | undefined {
+  for (const context of history.contexts) {
+    if (focus.kind === "situation" && context.id === focus.id) return { kind: "situation", record: context };
+    if (focus.kind === "observation") {
+      const record = context.observations.find(item => item.id === focus.id);
+      if (record) return { kind: "observation", record, contextId: context.id };
+    }
+    if (focus.kind === "thought") {
+      const record = context.thoughts.find(item => item.id === focus.id);
+      if (record) return { kind: "thought", record, contextId: context.id };
+    }
+  }
+  if (focus.kind === "observation") {
+    const record = history.standaloneObservations.find(item => item.id === focus.id);
+    if (record) return { kind: "observation", record, contextId: null };
+  }
+  if (focus.kind === "thought") {
+    const record = history.standaloneThoughts.find(item => item.id === focus.id);
+    if (record) return { kind: "thought", record, contextId: null };
+  }
+}
+
+export function StructuredHistory({ messages, refreshGeneration = 0, onDeleted, focus }: {
+  messages: Messages;
+  refreshGeneration?: number;
+  onDeleted?: () => void;
+  focus?: RecallTarget;
+}) {
   const copy = messages.history;
+  const titleId = useId();
   const [state, setState] = useState<HistoryState>({ status: "loading" });
   const [loadedGeneration, setLoadedGeneration] = useState(refreshGeneration);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [selected, setSelected] = useState<CorrectableRecord | null>(null);
   const [deleteSelected, setDeleteSelected] = useState<CorrectableRecord | null>(null);
+  const [deleted, setDeleted] = useState(false);
+  const deleteOpener = useRef<HTMLButtonElement>(null);
+  const receipt = useRef<HTMLParagraphElement>(null);
   const refreshing = loadedGeneration !== refreshGeneration;
   const visibleState: HistoryState = refreshing ? { status: "loading" } : state;
+
+  function openDeletion(record: CorrectableRecord, opener: HTMLButtonElement) {
+    deleteOpener.current = opener;
+    setDeleted(false);
+    setDeleteSelected(record);
+  }
+
+  useLayoutEffect(() => {
+    if (deleteSelected) return;
+    if (deleted) receipt.current?.focus();
+    else deleteOpener.current?.focus();
+    deleteOpener.current = null;
+  }, [deleteSelected, deleted]);
 
   function reload() {
     setSelected(null);
@@ -165,17 +212,20 @@ export function StructuredHistory({ messages, refreshGeneration = 0 }: { message
     };
   }, [loadAttempt, refreshGeneration]);
 
+  const focused = focus && visibleState.status === "loaded" ? findRecord(visibleState.history, focus) : undefined;
+  const corrections = focused?.record.corrections;
+  const revision = corrections?.[corrections.length - 1]?.sequence ?? 0;
   const errorMessage =
     visibleState.status === "error"
       ? copy.errors[visibleState.code as keyof typeof copy.errors] ?? copy.errors.loadFailed
       : null;
 
   return (
-    <section className="history-card" aria-labelledby="history-title">
-      <p className="eyebrow">{copy.eyebrow}</p>
-      <h1 id="history-title">{copy.title}</h1>
-      <p className="history-scope">{copy.scope}</p>
-      <p className="history-order">{copy.order}</p>
+    <section className="history-card" aria-labelledby={titleId}>
+      {!focus && <p className="eyebrow">{copy.eyebrow}</p>}
+      <h1 id={titleId}>{focus ? messages.recordRecall.kinds[focus.kind] : copy.title}</h1>
+      {!focus && <><p className="history-scope">{copy.scope}</p><p className="history-order">{copy.order}</p></>}
+      <p ref={receipt} role="status" tabIndex={-1} hidden={!deleted}>{deleted && messages.deletion.deleted}</p>
 
       {visibleState.status === "loading" && <p role="status">{copy.loading}</p>}
 
@@ -200,7 +250,11 @@ export function StructuredHistory({ messages, refreshGeneration = 0 }: { message
           messages={messages}
           onCancel={() => setSelected(null)}
           onStale={reload}
-          onSaved={(history) => { setState({ status: "loaded", history }); setSelected(null); }}
+          onSaved={(history) => {
+            setState({ status: "loaded", history });
+            setSelected(null);
+            window.dispatchEvent(new Event("nous-structured-record-changed"));
+          }}
         />
       )}
 
@@ -211,16 +265,28 @@ export function StructuredHistory({ messages, refreshGeneration = 0 }: { message
           messages={messages}
           onCancel={() => setDeleteSelected(null)}
           onStale={reload}
-          onDeleted={(history) => { setState({ status: "loaded", history }); setDeleteSelected(null); }}
+          onDeleted={(history) => {
+            setState({ status: "loaded", history });
+            setDeleteSelected(null);
+            setDeleted(true);
+            onDeleted?.();
+            window.dispatchEvent(new Event("nous-structured-record-changed"));
+          }}
         />
       )}
 
-      {visibleState.status === "loaded" && !selected && !deleteSelected && isStructuredHistoryEmpty(visibleState.history) && (
+      {focus && visibleState.status === "loaded" && !selected && !deleteSelected && (
+        focused && revision === focus.revision ? <article className="history-context">
+          <p className="record-recall-wording">{focused.kind === "situation" ? focused.record.description : focused.record.content}</p>
+          <RecordActions selected={focused} messages={messages} onCorrect={setSelected} onDelete={openDeletion} />
+        </article> : <p>{messages.recordRecall.unavailable}</p>
+      )}
+      {!focus && visibleState.status === "loaded" && !selected && !deleteSelected && isStructuredHistoryEmpty(visibleState.history) && (
         <p className="history-empty">{copy.empty}</p>
       )}
 
-      {state.status === "loaded" && !selected && !deleteSelected && !isStructuredHistoryEmpty(state.history) && (
-        <div className="history-records" hidden={refreshing}>
+      {!focus && state.status === "loaded" && !selected && !isStructuredHistoryEmpty(state.history) && (
+        <div className="history-records" hidden={refreshing || deleteSelected !== null}>
           {state.history.contexts.length > 0 && (
             <section aria-labelledby="history-contexts-title">
               <h2 id="history-contexts-title">{copy.contexts}</h2>
@@ -228,13 +294,13 @@ export function StructuredHistory({ messages, refreshGeneration = 0 }: { message
                 {state.history.contexts.map((context) => (
                   <article className="history-context" key={context.id}>
                     <h3>{context.description}</h3>
-                    <RecordActions selected={{ kind: "situation", record: context }} messages={messages} onCorrect={setSelected} onDelete={setDeleteSelected} />
+                    <RecordActions selected={{ kind: "situation", record: context }} messages={messages} onCorrect={setSelected} onDelete={openDeletion} />
                     {context.observations.length > 0 && (
                       <section>
                         <h4>{copy.observations}</h4>
                         <ul>
                           {context.observations.map((observation) => (
-                            <ObservationItem key={observation.id} observation={observation} contextId={context.id} messages={messages} onCorrect={setSelected} onDelete={setDeleteSelected} />
+                            <ObservationItem key={observation.id} observation={observation} contextId={context.id} messages={messages} onCorrect={setSelected} onDelete={openDeletion} />
                           ))}
                         </ul>
                       </section>
@@ -250,7 +316,7 @@ export function StructuredHistory({ messages, refreshGeneration = 0 }: { message
                               contextId={context.id}
                               messages={messages}
                               onCorrect={setSelected}
-                              onDelete={setDeleteSelected}
+                              onDelete={openDeletion}
                             />
                           ))}
                         </ul>
@@ -267,7 +333,7 @@ export function StructuredHistory({ messages, refreshGeneration = 0 }: { message
               <h2>{copy.standaloneObservations}</h2>
               <ul>
                 {state.history.standaloneObservations.map((observation) => (
-                  <ObservationItem key={observation.id} observation={observation} contextId={null} messages={messages} onCorrect={setSelected} onDelete={setDeleteSelected} />
+                  <ObservationItem key={observation.id} observation={observation} contextId={null} messages={messages} onCorrect={setSelected} onDelete={openDeletion} />
                 ))}
               </ul>
             </section>
@@ -284,7 +350,7 @@ export function StructuredHistory({ messages, refreshGeneration = 0 }: { message
                     contextId={null}
                     messages={messages}
                     onCorrect={setSelected}
-                    onDelete={setDeleteSelected}
+                    onDelete={openDeletion}
                   />
                 ))}
               </ul>

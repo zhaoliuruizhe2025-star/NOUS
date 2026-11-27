@@ -1,0 +1,903 @@
+{
+  "syntheticOnly": true,
+  "actualCudaExtraction": false,
+  "materials": [
+    {
+      "provenanceLocked": false,
+      "record": {
+        "source": {
+          "raw": {
+            "id": "prior-a",
+            "text": "2026-10-01，我仍然认可努力能降低风险，但不能消除风险。",
+            "submittedAtMs": 1
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "episode-prior-a"
+        },
+        "semantic": {
+          "sourceId": "prior-a",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+          },
+          "wire": {
+            "sourceTurnId": "prior-a",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "prior-a",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "semanticRevision": 1,
+        "rank": 0,
+        "retrievalScore": 0,
+        "signals": [],
+        "lane": "SIMILARITY_OPPORTUNITY"
+      }
+    },
+    {
+      "provenanceLocked": false,
+      "record": {
+        "source": {
+          "raw": {
+            "id": "prior-b",
+            "text": "2026-10-02，我仍然认可努力能降低风险，但不能消除风险。",
+            "submittedAtMs": 2
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "episode-prior-b"
+        },
+        "semantic": {
+          "sourceId": "prior-b",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+          },
+          "wire": {
+            "sourceTurnId": "prior-b",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "prior-b",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "semanticRevision": 1,
+        "rank": 0,
+        "retrievalScore": 0,
+        "signals": [],
+        "lane": "SIMILARITY_OPPORTUNITY"
+      }
+    },
+    {
+      "provenanceLocked": false,
+      "record": {
+        "source": {
+          "raw": {
+            "id": "parent",
+            "text": "最近我好像没有以前那么相信努力了。",
+            "submittedAtMs": 3
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "episode-parent"
+        },
+        "semantic": {
+          "sourceId": "parent",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+          },
+          "wire": {
+            "sourceTurnId": "parent",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "items": [
+              {
+                "id": "stance",
+                "kind": "interpretation",
+                "perspective": "user",
+                "modality": "tentative",
+                "endorsement": "unknown",
+                "temporalScope": "current",
+                "meaning": "对努力的看法尚未确定",
+                "support": {
+                  "sourceTurnId": "parent",
+                  "excerpt": "最近我好像没有以前那么相信努力了。"
+                }
+              }
+            ],
+            "unknowns": [
+              {
+                "kind": "MISSING_MATERIAL_CONTEXT",
+                "description": "长期看法还是当前情境",
+                "canSafelyRemain": false
+              }
+            ],
+            "sufficientForCurrentPurpose": false
+          }
+        },
+        "semanticRevision": 1,
+        "rank": 0,
+        "retrievalScore": 0,
+        "signals": [],
+        "lane": "SIMILARITY_OPPORTUNITY"
+      }
+    },
+    {
+      "provenanceLocked": false,
+      "record": {
+        "source": {
+          "raw": {
+            "id": "clarification-answer:question",
+            "text": "2026-10-04，我仍然认可努力能降低风险，但不能消除风险。",
+            "submittedAtMs": 4
+          },
+          "origin": "USER_CLARIFICATION",
+          "elicitedBy": {
+            "sourceId": "parent",
+            "questionOrProposalId": "question",
+            "neutral": true
+          }
+        },
+        "semantic": {
+          "sourceId": "clarification-answer:question",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+          },
+          "wire": {
+            "sourceTurnId": "clarification-answer:question",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "clarification-answer:question",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "semanticRevision": 1,
+        "rank": 0,
+        "retrievalScore": 0,
+        "signals": [],
+        "lane": "SIMILARITY_OPPORTUNITY"
+      }
+    }
+  ],
+  "review": {
+    "currentSourceId": "clarification-answer:question",
+    "scope": "对努力与风险的个人原则",
+    "explicitlyReviewed": true,
+    "selections": [
+      {
+        "sourceId": "prior-a",
+        "itemId": "belief",
+        "role": "SUPPORTING",
+        "sameContext": true,
+        "rationale": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+        "reportedDate": "2026-10-01"
+      },
+      {
+        "sourceId": "prior-b",
+        "itemId": "belief",
+        "role": "SUPPORTING",
+        "sameContext": true,
+        "rationale": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+        "reportedDate": "2026-10-02"
+      },
+      {
+        "sourceId": "clarification-answer:question",
+        "itemId": "belief",
+        "role": "SUPPORTING",
+        "sameContext": true,
+        "rationale": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+        "reportedDate": "2026-10-04"
+      }
+    ]
+  },
+  "publication": {
+    "type": "publish",
+    "nodes": [
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:1",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "raw": {
+            "id": "prior-a",
+            "text": "2026-10-01，我仍然认可努力能降低风险，但不能消除风险。",
+            "submittedAtMs": 1
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "episode-prior-a",
+          "reportedTime": {
+            "isoDate": "2026-10-01",
+            "excerpt": "2026-10-01"
+          }
+        },
+        "dependencies": [],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:2",
+        "kind": "SEMANTIC_PROPOSAL",
+        "payload": {
+          "sourceId": "prior-a",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+          },
+          "wire": {
+            "sourceTurnId": "prior-a",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "prior-a",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:1"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:3",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "raw": {
+            "id": "prior-b",
+            "text": "2026-10-02，我仍然认可努力能降低风险，但不能消除风险。",
+            "submittedAtMs": 2
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "episode-prior-b",
+          "reportedTime": {
+            "isoDate": "2026-10-02",
+            "excerpt": "2026-10-02"
+          }
+        },
+        "dependencies": [],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:4",
+        "kind": "SEMANTIC_PROPOSAL",
+        "payload": {
+          "sourceId": "prior-b",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+          },
+          "wire": {
+            "sourceTurnId": "prior-b",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "prior-b",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:3"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:5",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "raw": {
+            "id": "parent",
+            "text": "最近我好像没有以前那么相信努力了。",
+            "submittedAtMs": 3
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "episode-parent"
+        },
+        "dependencies": [],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:6",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "raw": {
+            "id": "clarification-answer:question",
+            "text": "2026-10-04，我仍然认可努力能降低风险，但不能消除风险。",
+            "submittedAtMs": 4
+          },
+          "origin": "USER_CLARIFICATION",
+          "elicitedBy": {
+            "sourceId": "parent",
+            "questionOrProposalId": "question",
+            "neutral": true
+          },
+          "reportedTime": {
+            "isoDate": "2026-10-04",
+            "excerpt": "2026-10-04"
+          }
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:5"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:7",
+        "kind": "SEMANTIC_PROPOSAL",
+        "payload": {
+          "sourceId": "clarification-answer:question",
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+          },
+          "wire": {
+            "sourceTurnId": "clarification-answer:question",
+            "recommendedInteractionAction": "NO_QUESTION",
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "clarification-answer:question",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:RAW_SOURCE:6"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:GROUNDING:8",
+        "kind": "GROUNDING",
+        "payload": {
+          "frame": {
+            "claim": "我仍然认可努力能降低风险，但不能消除风险。",
+            "context": "对努力与风险的个人原则",
+            "scope": "POSSIBLE_RECURRING_PATTERN",
+            "relevanceItemId": "belief",
+            "goal": "对努力与风险的个人原则",
+            "explicitlyRequested": true,
+            "historyAllowed": true,
+            "excludedSourceIds": []
+          },
+          "comparisons": [
+            {
+              "sourceId": "prior-a",
+              "itemIds": [
+                "belief"
+              ],
+              "role": "SUPPORTING",
+              "aspect": "RESPONSE",
+              "reason": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "reviewedBy": "USER"
+            },
+            {
+              "sourceId": "prior-b",
+              "itemIds": [
+                "belief"
+              ],
+              "role": "SUPPORTING",
+              "aspect": "RESPONSE",
+              "reason": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "reviewedBy": "USER"
+            },
+            {
+              "sourceId": "clarification-answer:question",
+              "itemIds": [
+                "belief"
+              ],
+              "role": "SUPPORTING",
+              "aspect": "RESPONSE",
+              "reason": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "reviewedBy": "USER"
+            }
+          ]
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:2",
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:4",
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:7"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CONNECTION:9",
+        "kind": "CONNECTION",
+        "payload": {
+          "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CONNECTION:9",
+          "disposition": "POTENTIALLY_RELEVANT_HISTORY",
+          "currentSourceId": "clarification-answer:question",
+          "historicalSourceId": "prior-a",
+          "aspect": "RESPONSE",
+          "whyRelevant": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+          "interpretationOrigin": "USER",
+          "evidenceRole": "SUPPORTING",
+          "context": "SAME_REVIEWED_CONTEXT",
+          "source": {
+            "sourceId": "prior-a",
+            "raw": {
+              "id": "prior-a",
+              "text": "2026-10-01，我仍然认可努力能降低风险，但不能消除风险。",
+              "submittedAtMs": 1
+            },
+            "origin": "USER_VOLUNTEERED",
+            "episodeId": "episode-prior-a",
+            "reportedTime": {
+              "isoDate": "2026-10-01",
+              "excerpt": "2026-10-01"
+            },
+            "semanticNodeId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:2",
+            "providerIdentity": {
+              "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+            },
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "prior-a",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:GROUNDING:8",
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:2"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CONNECTION:10",
+        "kind": "CONNECTION",
+        "payload": {
+          "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CONNECTION:10",
+          "disposition": "POTENTIALLY_RELEVANT_HISTORY",
+          "currentSourceId": "clarification-answer:question",
+          "historicalSourceId": "prior-b",
+          "aspect": "RESPONSE",
+          "whyRelevant": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+          "interpretationOrigin": "USER",
+          "evidenceRole": "SUPPORTING",
+          "context": "SAME_REVIEWED_CONTEXT",
+          "source": {
+            "sourceId": "prior-b",
+            "raw": {
+              "id": "prior-b",
+              "text": "2026-10-02，我仍然认可努力能降低风险，但不能消除风险。",
+              "submittedAtMs": 2
+            },
+            "origin": "USER_VOLUNTEERED",
+            "episodeId": "episode-prior-b",
+            "reportedTime": {
+              "isoDate": "2026-10-02",
+              "excerpt": "2026-10-02"
+            },
+            "semanticNodeId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:4",
+            "providerIdentity": {
+              "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+            },
+            "items": [
+              {
+                "id": "belief",
+                "kind": "explicitBelief",
+                "perspective": "user",
+                "modality": "reported",
+                "temporalScope": "current",
+                "endorsement": "explicit",
+                "meaning": "努力降低风险但不能消除风险",
+                "support": {
+                  "sourceTurnId": "prior-b",
+                  "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:GROUNDING:8",
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:4"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:EVIDENCE_SET:11",
+        "kind": "EVIDENCE_SET",
+        "payload": {
+          "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:EVIDENCE_SET:11",
+          "claim": "我仍然认可努力能降低风险，但不能消除风险。",
+          "frame": {
+            "claim": "我仍然认可努力能降低风险，但不能消除风险。",
+            "context": "对努力与风险的个人原则",
+            "scope": "POSSIBLE_RECURRING_PATTERN",
+            "relevanceItemId": "belief",
+            "goal": "对努力与风险的个人原则",
+            "explicitlyRequested": true,
+            "historyAllowed": true,
+            "excludedSourceIds": []
+          },
+          "currentSourceId": "clarification-answer:question",
+          "examinedSourceIds": [
+            "clarification-answer:question",
+            "prior-a",
+            "prior-b"
+          ],
+          "entries": [
+            {
+              "role": "SUPPORTING",
+              "source": {
+                "sourceId": "prior-a",
+                "raw": {
+                  "id": "prior-a",
+                  "text": "2026-10-01，我仍然认可努力能降低风险，但不能消除风险。",
+                  "submittedAtMs": 1
+                },
+                "origin": "USER_VOLUNTEERED",
+                "episodeId": "episode-prior-a",
+                "reportedTime": {
+                  "isoDate": "2026-10-01",
+                  "excerpt": "2026-10-01"
+                },
+                "semanticNodeId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:2",
+                "providerIdentity": {
+                  "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+                },
+                "items": [
+                  {
+                    "id": "belief",
+                    "kind": "explicitBelief",
+                    "perspective": "user",
+                    "modality": "reported",
+                    "temporalScope": "current",
+                    "endorsement": "explicit",
+                    "meaning": "努力降低风险但不能消除风险",
+                    "support": {
+                      "sourceTurnId": "prior-a",
+                      "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                    }
+                  }
+                ]
+              },
+              "rationale": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "independentSupportEligible": true,
+              "evidenceLineageId": "episode:episode-prior-a"
+            },
+            {
+              "role": "SUPPORTING",
+              "source": {
+                "sourceId": "prior-b",
+                "raw": {
+                  "id": "prior-b",
+                  "text": "2026-10-02，我仍然认可努力能降低风险，但不能消除风险。",
+                  "submittedAtMs": 2
+                },
+                "origin": "USER_VOLUNTEERED",
+                "episodeId": "episode-prior-b",
+                "reportedTime": {
+                  "isoDate": "2026-10-02",
+                  "excerpt": "2026-10-02"
+                },
+                "semanticNodeId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:4",
+                "providerIdentity": {
+                  "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+                },
+                "items": [
+                  {
+                    "id": "belief",
+                    "kind": "explicitBelief",
+                    "perspective": "user",
+                    "modality": "reported",
+                    "temporalScope": "current",
+                    "endorsement": "explicit",
+                    "meaning": "努力降低风险但不能消除风险",
+                    "support": {
+                      "sourceTurnId": "prior-b",
+                      "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                    }
+                  }
+                ]
+              },
+              "rationale": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "independentSupportEligible": true,
+              "evidenceLineageId": "episode:episode-prior-b"
+            },
+            {
+              "role": "SUPPORTING",
+              "source": {
+                "sourceId": "clarification-answer:question",
+                "raw": {
+                  "id": "clarification-answer:question",
+                  "text": "2026-10-04，我仍然认可努力能降低风险，但不能消除风险。",
+                  "submittedAtMs": 4
+                },
+                "origin": "USER_CLARIFICATION",
+                "elicitedBy": {
+                  "sourceId": "parent",
+                  "questionOrProposalId": "question",
+                  "neutral": true
+                },
+                "reportedTime": {
+                  "isoDate": "2026-10-04",
+                  "excerpt": "2026-10-04"
+                },
+                "semanticNodeId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:SEMANTIC_PROPOSAL:7",
+                "providerIdentity": {
+                  "provider": "TASK047_CONTROLLED_NOT_GEMMA"
+                },
+                "items": [
+                  {
+                    "id": "belief",
+                    "kind": "explicitBelief",
+                    "perspective": "user",
+                    "modality": "reported",
+                    "temporalScope": "current",
+                    "endorsement": "explicit",
+                    "meaning": "努力降低风险但不能消除风险",
+                    "support": {
+                      "sourceTurnId": "clarification-answer:question",
+                      "excerpt": "我仍然认可努力能降低风险，但不能消除风险。"
+                    }
+                  }
+                ]
+              },
+              "rationale": "人工逐项核对了本人认同和此处的原则范围。回答不增加独立经历。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "independentSupportEligible": false,
+              "evidenceLineageId": "raw:clarification-answer:question"
+            }
+          ],
+          "selectedScopeComplete": true,
+          "authority": "UNCONFIRMED"
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:GROUNDING:8",
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CONNECTION:9",
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CONNECTION:10"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476391,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:REASONING_PROPOSAL:12",
+        "kind": "REASONING_PROPOSAL",
+        "payload": {
+          "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:REASONING_PROPOSAL:12",
+          "authority": "REASONING_PROPOSAL",
+          "mechanism": "CONTROLLED_BOUNDED_RECURRENCE_V1",
+          "evidenceSetId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:EVIDENCE_SET:11",
+          "outcome": "CANDIDATE_PROPOSED",
+          "steps": [
+            {
+              "rule": "REPORTED_NOT_VERIFIED",
+              "evidenceSourceIds": [
+                "clarification-answer:question",
+                "prior-a",
+                "prior-b"
+              ],
+              "observation": "Attributed source reports, not objectively verified facts."
+            },
+            {
+              "rule": "INDEPENDENCE_NOT_RECORD_COUNT",
+              "evidenceSourceIds": [
+                "prior-a",
+                "prior-b"
+              ],
+              "observation": "Retellings, clarification and endorsements do not add independent episodes."
+            },
+            {
+              "rule": "CONTEXT_SCOPE",
+              "evidenceSourceIds": [],
+              "observation": "Context differences cannot be silently transferred into a pattern."
+            },
+            {
+              "rule": "COUNTEREVIDENCE_CHECK",
+              "evidenceSourceIds": [],
+              "observation": "Any selected contrary report prevents this first recurrence mechanism from generalizing."
+            },
+            {
+              "rule": "CORRECTION_CHECK",
+              "evidenceSourceIds": [],
+              "observation": "Unreconciled user correction withdraws prior reliance; it is not another supporting episode."
+            },
+            {
+              "rule": "TIME_CHECK",
+              "evidenceSourceIds": [
+                "prior-a",
+                "prior-b",
+                "clarification-answer:question"
+              ],
+              "observation": "Only explicitly reported dates were ordered; order is not causation."
+            },
+            {
+              "rule": "CLAIM_CEILING",
+              "evidenceSourceIds": [
+                "prior-a",
+                "prior-b"
+              ],
+              "observation": "Tentative recurrence within these explicitly identified episodes and reviewed context only."
+            }
+          ],
+          "unknowns": [],
+          "alternatives": [
+            "CONTEXT_LIMITED_NOT_IDENTITY",
+            "REPORTED_RECURRENCE_NOT_CAUSATION",
+            "UNEXAMINED_HISTORY_MAY_DIFFER"
+          ],
+          "eligibleSupportingSourceIds": [
+            "prior-a",
+            "prior-b"
+          ],
+          "temporalOrder": [
+            {
+              "sourceId": "prior-a",
+              "reportedDate": "2026-10-01"
+            },
+            {
+              "sourceId": "prior-b",
+              "reportedDate": "2026-10-02"
+            },
+            {
+              "sourceId": "clarification-answer:question",
+              "reportedDate": "2026-10-04"
+            }
+          ],
+          "temporalOrderComplete": true,
+          "selfModelWriteAuthorized": false
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:EVIDENCE_SET:11"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476396,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CANDIDATE:13",
+        "kind": "CANDIDATE",
+        "payload": {
+          "candidateId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CANDIDATE:13",
+          "proposer": "SYSTEM",
+          "statement": "我仍然认可努力能降低风险，但不能消除风险。",
+          "statementKind": "RECURRENT_USER_REPORT_WITHIN_SELECTED_SCOPE",
+          "scope": {
+            "kind": "POSSIBLE_RECURRING_PATTERN",
+            "context": "对努力与风险的个人原则",
+            "selectedSourceIds": [
+              "clarification-answer:question",
+              "prior-a",
+              "prior-b"
+            ],
+            "reportedDates": [
+              {
+                "sourceId": "prior-a",
+                "reportedDate": "2026-10-01"
+              },
+              {
+                "sourceId": "prior-b",
+                "reportedDate": "2026-10-02"
+              },
+              {
+                "sourceId": "clarification-answer:question",
+                "reportedDate": "2026-10-04"
+              }
+            ]
+          },
+          "supportingEvidence": [
+            "prior-a",
+            "prior-b"
+          ],
+          "counterevidence": [],
+          "contextDifferences": [],
+          "unknowns": [],
+          "epistemicStatus": "TENTATIVE_SELECTED_EXPERIENCES_ONLY",
+          "createdAt": 1793293476396,
+          "userReviewStatus": "PENDING",
+          "reasoningProposalId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:REASONING_PROPOSAL:12",
+          "selfModelWriteAuthorized": false
+        },
+        "dependencies": [
+          "b7ba65b3-a797-492f-aa4f-50f33b69c48b:REASONING_PROPOSAL:12"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793293476396,
+        "validity": "CURRENT"
+      }
+    ],
+    "candidateNodeId": "b7ba65b3-a797-492f-aa4f-50f33b69c48b:CANDIDATE:13"
+  }
+}

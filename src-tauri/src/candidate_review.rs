@@ -136,6 +136,7 @@ struct ReportedDate {
 }
 
 fn validate_candidate(content: &Value, id: &str, doc: &Workspace) -> Result<(), PersistenceError> {
+    if discovery::is_discovery(content) { return discovery::validate(doc, content, id).map(|_| ()); }
     let c: CandidateContent =
         serde_json::from_value(content.clone()).map_err(|_| fail("Malformed Candidate schema"))?;
     if c.candidate_id != id
@@ -326,7 +327,7 @@ pub(crate) async fn snapshot(
             sqlx::query_scalar("SELECT value FROM app_metadata WHERE key='schema_version'")
                 .fetch_optional(&mut **tx)
                 .await?;
-        if matches!(version.as_deref(), Some("8" | "9" | "10" | "11" | "12" | "13")) {
+        if matches!(version.as_deref(), Some("8" | "9" | "10" | "11" | "12" | "13" | "14" | "15")) {
             return Err(fail("Missing Candidate workspace"));
         }
         return Ok(None);
@@ -335,7 +336,7 @@ pub(crate) async fn snapshot(
         sqlx::query_scalar("SELECT value FROM app_metadata WHERE key='schema_version'")
             .fetch_optional(&mut **tx)
             .await?;
-    if !matches!(version.as_deref(), Some("8" | "9" | "10" | "11" | "12" | "13")) {
+    if !matches!(version.as_deref(), Some("8" | "9" | "10" | "11" | "12" | "13" | "14" | "15")) {
         return Err(fail("Candidate workspace schema mismatch"));
     }
     let (revision, doc): (i64, String) =
@@ -377,6 +378,46 @@ fn closure(doc: &Workspace, roots: &[String]) -> HashSet<String> {
         }
     }
 }
+
+/// A clarification may supply the verbatim claim in SM-v1 without appearing in
+/// its independent evidence list. Recover that provenance from the CR-v1 DAG
+/// before its payloads are erased by deletion.
+pub(crate) async fn deleted_clarification_dependencies(
+    tx: &mut Transaction<'_, Sqlite>,
+    source_id: &str,
+) -> Result<Vec<(HashSet<String>, Vec<String>)>, PersistenceError> {
+    let Some(doc) = snapshot(tx).await? else {
+        return Ok(vec![]);
+    };
+    let root_ids: Vec<_> = doc.nodes.iter()
+        .filter(|node| node.kind == "RAW_SOURCE"
+            && node.payload.as_ref().and_then(|p| p.pointer("/raw/id")).and_then(Value::as_str) == Some(source_id))
+        .map(|node| node.id.clone())
+        .collect();
+    let affected = closure(&doc, &root_ids);
+    let mut result = vec![];
+    for node in &doc.nodes {
+        let Some(payload) = node.payload.as_ref() else { continue; };
+        if node.kind != "RAW_SOURCE" || payload["origin"] != "USER_CLARIFICATION" || !affected.contains(&node.id) {
+            continue;
+        }
+        let id = text(&payload["raw"], "id")?;
+        let source_text = text(&payload["raw"], "text")?;
+        let dependencies = closure(&doc, std::slice::from_ref(&node.id));
+        let mut excerpts = vec![];
+        for semantic in doc.nodes.iter().filter(|n| n.kind == "SEMANTIC_PROPOSAL" && dependencies.contains(&n.id)) {
+            let Some(p) = semantic.payload.as_ref() else { continue; };
+            if p["sourceId"] != id { continue; }
+            excerpts.extend(p.pointer("/wire/items").and_then(Value::as_array).into_iter().flatten()
+                .filter_map(|item| item.pointer("/support/excerpt").and_then(Value::as_str))
+                .filter(|excerpt| !excerpt.is_empty() && source_text.contains(excerpt))
+                .map(str::to_owned));
+        }
+        result.push((dependencies, excerpts));
+    }
+    Ok(result)
+}
+
 fn invalidate(
     doc: &mut Workspace,
     roots: &[String],
@@ -459,6 +500,7 @@ pub(crate) fn support_episodes(
     doc: &Workspace,
     candidate: &Value,
 ) -> Result<HashSet<String>, PersistenceError> {
+    if discovery::is_discovery(candidate) { return discovery::validate(doc, candidate, text(candidate, "candidateId")?); }
     let reason_id = text(candidate, "reasoningProposalId")?;
     let reason = doc
         .nodes
@@ -591,6 +633,7 @@ pub(crate) fn support_episodes(
                         "reason",
                         "emotion",
                         "experiencedState",
+                        "explicitBelief", "opinion", "value",
                     ]
                     .iter()
                     .any(|k| i["kind"] == *k)
@@ -606,6 +649,11 @@ pub(crate) fn support_episodes(
             return Err(fail("Conflicting/corrected evidence"));
         }
         if entry["role"] == "SUPPORTING" && entry["context"] == "SAME_REVIEWED_CONTEXT" {
+            if s["origin"] == "USER_CLARIFICATION" && s["sourceId"] == set["currentSourceId"] {
+                // Publication verifies the persisted answer link and parent dependency.
+                current |= s.pointer("/elicitedBy/sourceId").and_then(Value::as_str).is_some()
+                    && selected.iter().all(|i|i["perspective"]=="user" && i["modality"]=="reported");
+            }
             if s["origin"] != "USER_VOLUNTEERED" || s.get("elicitedBy").is_some() {
                 continue;
             }
@@ -641,7 +689,9 @@ async fn publish(
     candidate_id: &str,
     tx: &mut Transaction<'_, Sqlite>,
     at: i64,
+    discovery_authorized: bool,
 ) -> Result<(), PersistenceError> {
+    if !discovery_authorized && nodes.iter().any(|n| n.kind == "CANDIDATE" && n.payload.as_ref().is_some_and(discovery::is_discovery)) { return Err(fail("Discovery requires native provider and snapshot validation")); }
     if nodes.is_empty() || nodes.len() > 200 || doc.nodes.len() + nodes.len() > 10000 {
         return Err(fail("Bounded graph required"));
     }
@@ -695,6 +745,11 @@ async fn publish(
             }
             crate::historical_retrieval::check_source_origin(tx, id, p["origin"].as_str().unwrap_or("")).await?;
             crate::beta_loop::check_source_provenance(tx,p).await?;
+            if p["origin"]=="USER_CLARIFICATION" {
+                let linked:Option<(String,String)>=sqlx::query_as("SELECT parent_source_id,run_id FROM beta_clarification_answers WHERE source_id=?").bind(id).fetch_optional(&mut **tx).await?;
+                let (parent,run)=linked.ok_or_else(||fail("Clarification must have native provenance"))?;
+                if p.pointer("/elicitedBy/sourceId")!=Some(&json!(parent)) || p.pointer("/elicitedBy/questionOrProposalId")!=Some(&json!(run)) || !nodes.iter().chain(doc.nodes.iter()).any(|d|d.kind=="RAW_SOURCE"&&d.validity=="CURRENT"&&d.payload.as_ref().and_then(|v|v.pointer("/raw/id"))==Some(&json!(parent))&&n.dependencies.contains(&d.id)) {return Err(fail("Clarification parent dependency missing"));}
+            }
             if doc.nodes.iter().any(|old| {
                 old.kind == "RAW_SOURCE"
                     && old.validity != "CURRENT"
@@ -728,6 +783,15 @@ async fn publish(
             }
         }
         if n.kind == "SEMANTIC_PROPOSAL" {
+            let payload=n.payload.as_ref().ok_or_else(||fail("Semantic payload required"))?;
+            let has_history:i64=sqlx::query_scalar("SELECT count(*) FROM sqlite_master WHERE name='history_semantics'").fetch_one(&mut **tx).await?;
+            if has_history>0 {
+                let saved:Option<(String,String)>=sqlx::query_as("SELECT wire,state FROM history_semantics WHERE source_id=?").bind(text(payload,"sourceId")?).fetch_optional(&mut **tx).await?;
+                if let Some((wire,state))=saved {
+                    let saved:Value=serde_json::from_str(&wire).map_err(|_|fail("Stored semantics invalid"))?;
+                    if state!="CURRENT" || saved!=payload["wire"] {return Err(fail("Semantic source changed; reload before publication"));}
+                }
+            }
             let source = n.payload.as_ref().and_then(|p| p.get("sourceId"));
             if doc.nodes.iter().any(|old| {
                 old.kind == "SEMANTIC_PROPOSAL"
@@ -1107,6 +1171,7 @@ pub(crate) async fn reconcile(
             changed = true;
         }
     }
+    changed |= discovery::reconcile(tx, doc, at).await?;
     if changed {
         doc.revision += 1;
         store(tx, doc).await?;
@@ -1125,6 +1190,13 @@ pub(crate) async fn load(database: &SharedSqlitePool) -> Result<Workspace, Persi
     tx.commit().await?;
     Ok(doc)
 }
+pub(crate) async fn published_source_ids(tx: &mut Transaction<'_, Sqlite>) -> Result<HashSet<String>, PersistenceError> {
+    Ok(snapshot(tx).await?.into_iter().flat_map(|doc| doc.nodes).filter_map(|node| {
+        if node.kind != "RAW_SOURCE" { return None; }
+        node.payload?.pointer("/raw/id")?.as_str().map(str::to_owned)
+    }).collect())
+}
+
 /// Task027 corrections may precede the first Candidate. Keep any existing CR
 /// dependency closure stale inside the same source/index correction transaction.
 pub(crate) async fn invalidate_history_source(tx: &mut Transaction<'_, Sqlite>, source_id: &str, interpretation_only: bool, correction_id: &str, at: i64) -> Result<(), PersistenceError> {
@@ -1171,7 +1243,7 @@ pub(crate) async fn apply(
         Operation::Publish {
             nodes,
             candidate_node_id,
-        } => publish(&mut doc, nodes, &candidate_node_id, &mut tx, at).await?,
+        } => publish(&mut doc, nodes, &candidate_node_id, &mut tx, at, false).await?,
         Operation::Review {
             candidate_id,
             version,
@@ -1261,3 +1333,6 @@ pub(crate) async fn apply_candidate_operation(
 #[cfg(test)]
 #[path = "candidate_review_tests.rs"]
 mod tests;
+
+#[path = "candidate_discovery.rs"]
+pub(crate) mod discovery;

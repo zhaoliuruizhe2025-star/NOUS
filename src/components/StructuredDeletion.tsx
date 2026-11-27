@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { confirmDeletion } from "../app/deletion";
 import type { StructuredHistory } from "../app/history";
@@ -16,6 +16,11 @@ export function StructuredDeletion({ selected, messages, onCancel, onDeleted, on
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const reloadButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (!deleting) (stale ? reloadButton : cancelButton).current?.focus();
+  }, [deleting, stale]);
 
   async function confirm() {
     if (deleting || stale) return;
@@ -43,10 +48,11 @@ export function StructuredDeletion({ selected, messages, onCancel, onDeleted, on
     <h2 id="deletion-title">{copy.title}</h2>
     <p>{copy.consequence}</p>
     <blockquote>{selected.kind === "situation" ? selected.record.description : selected.record.content}</blockquote>
+    <p>{copy.copies}</p>
     {error && <p role="alert" className="capture-error">{error}</p>}
-    {stale && <button type="button" className="secondary-button" onClick={onStale}>{copy.reload}</button>}
+    {stale && <button ref={reloadButton} type="button" className="secondary-button" onClick={onStale}>{copy.reload}</button>}
     <div className="capture-actions">
-      <button type="button" className="secondary-button" onClick={onCancel} disabled={deleting}>{copy.cancel}</button>
+      <button ref={cancelButton} type="button" className="secondary-button" onClick={onCancel} disabled={deleting}>{copy.cancel}</button>
       <button type="button" className="danger-button" onClick={() => void confirm()} disabled={deleting || stale}>
         {deleting ? copy.deleting : copy.confirm}
       </button>

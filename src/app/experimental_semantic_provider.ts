@@ -1,3 +1,4 @@
+import { coreClarification } from './clarification_decision';
 import { invoke } from '@tauri-apps/api/core';
 import { createSemanticIntake, type IntakeResult } from './semantic_intake';
 import type { IntakeContext, SemanticProvider } from './semantic_intake_contract';
@@ -18,6 +19,7 @@ export interface NativeSemanticResponse {
   status: ProviderStatus;
   rawOutput?: string;
   rawHttpResponse?: string;
+  semanticSafety?: unknown;
   providerInput?: unknown;
   requestSubmitted?: boolean;
   identity?: Record<string, unknown>;
@@ -35,6 +37,7 @@ export interface SemanticTrace {
   requestSubmitted?: boolean;
   originalProviderOutput?: string;
   rawHttpResponse?: string;
+  semanticSafety?: unknown;
   runtimeIdentity?: Record<string, unknown>;
   adapted?: AdaptedProposal;
   validation: { state: 'NOT_RUN' | 'VALID' | 'INVALID'; reason?: string };
@@ -101,6 +104,7 @@ export async function interpretSavedExperience(
         trace.runtimeIdentity = response.identity;
         trace.originalProviderOutput = response.rawOutput;
         trace.rawHttpResponse = response.rawHttpResponse;
+        trace.semanticSafety = response.semanticSafety;
         if (response.status !== 'READY') {
           trace.validation.reason = response.diagnostic ?? response.status;
           throw Error(response.status);
@@ -109,7 +113,7 @@ export async function interpretSavedExperience(
           const parsed: unknown = JSON.parse(response.rawOutput!);
           trace.adapted = adaptSemanticWire(parsed, input.source, { requireGroundedStop: true });
           trace.validation = { state: 'VALID' };
-          return trace.adapted.assessment;
+          return coreClarification(trace.adapted, /[\u4e00-\u9fff]/u.test(input.source.text) ? 'zh-CN' : 'en');
         } catch (error) {
           trace.providerStatus = 'INVALID_RESULT';
           trace.validation = { state: 'INVALID', reason: String(error) };

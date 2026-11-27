@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "reading": {
+      "type": "string"
+    },
+    "facet": {
+      "type": "string",
+      "enum": [
+        "choice_matters",
+        "effort_sufficient",
+        "desire_sufficient",
+        "none",
+        "unknown"
+      ]
+    },
+    "voice": {
+      "type": "string",
+      "enum": [
+        "self",
+        "other",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "polarity": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "negative",
+        "unknown"
+      ]
+    },
+    "strength": {
+      "type": "string",
+      "enum": [
+        "definite",
+        "tentative",
+        "imagined",
+        "unknown"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "plain",
+        "bounded",
+        "mixed",
+        "unknown"
+      ]
+    }
+  },
+  "required": [
+    "reading",
+    "facet",
+    "voice",
+    "polarity",
+    "strength",
+    "scope"
+  ],
+  "additionalProperties": false
+}

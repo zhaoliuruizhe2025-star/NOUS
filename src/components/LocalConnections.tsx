@@ -1,4 +1,4 @@
-import type { Messages, Locale } from '../i18n';
+import { formatCount, type Messages, type Locale } from '../i18n';
 import type { ConnectReceipt } from '../app/historical_retrieval';
 import { HistoryComparisonExplanation } from './HistoryComparisonExplanation';
 import type { EvidenceSet } from '../app/candidate_reasoning_contract';
@@ -16,6 +16,6 @@ export function LocalConnections({ receipt, messages, locale = 'en' }: { receipt
       </article>)}
       <HistoryComparisonExplanation bundle={receipt.assessment} evidence={receipt.session?.graph.read<EvidenceSet>(receipt.result.evidenceSetId!, 'EVIDENCE_SET')} locale={locale}/>
     </details>}
-    {r.results.length>0&&<details className="capture-advanced"><summary>{copy.diagnostics}</summary><p>{copy.tracePrivacy}</p><p>{locale==='zh-CN'?`找到了 ${r.results.length} 段可能值得回看的经历。它们不会因为被找到，就自动成为一条新的理解。`:`Found ${r.results.length} experiences that may be worth revisiting. Finding them does not create a new understanding.`}</p></details>}
+    {r.results.length>0&&<details className="capture-advanced"><summary>{copy.diagnostics}</summary><p>{copy.tracePrivacy}</p><p>{formatCount(locale, r.results.length, copy.found)}</p></details>}
   </section>;
 }

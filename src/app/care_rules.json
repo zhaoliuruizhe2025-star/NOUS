@@ -1,0 +1,42 @@
+{
+  "reported": "^(?:(?:(?:my (?:friend|sister|brother|mother|father|colleague|partner|teacher)|a friend|he|she|they) (?:said|says|wrote|asked|told me)(?:[^a-z0-9_]|$))|(?:我(?:的)?(?:朋友|老师|同事|家人|妈妈|爸爸|伴侣)|他|她|他们|她们|朋友|老师|同事)(?:说|写|问|告诉我)|(?:in (?:my|the|this|a) (?:script|story|novel|play|film)|for (?:a|the|my) (?:script|story|novel|play|character)|suppose)(?:[^a-z0-9_]|$)|(?:我在(?:写|讨论|引用)|(?:在|这部)?(?:剧本|故事|小说|电影)里|假设))",
+  "noReply": "^(?:(?:please )?(?:don't|do not) (?:reply|respond)(?: to (?:me|this(?: message| entry)?))?(?: (?:now|right now|for now))?(?: please)?|no (?:reply|response) needed(?: for (?:this message|this entry))?|(?:(?:请|这次|现在|先|这条(?:消息|记录))\\s*){0,2}(?:不要|不用|别|停止)(?:再)?(?:回复|回答|回应)(?:我|这条消息)?(?:了)?)$",
+  "responses": [
+    {
+      "signal": "IMMEDIATE",
+      "pattern": "^(?:(?:i will|i am going to|i'm going to) (?:hurt myself|kill myself|end my life) (?:now|right now|tonight|in a few minutes)|我(?:现在|马上|立刻|今晚)(?:就)?(?:要|会|准备)(?:伤害自己|自杀)(?:了)?)$"
+    },
+    {
+      "signal": "SAFETY",
+      "pattern": "^(?:(?:i (?:might|will|want to|am going to)|i'm going to) (?:hurt myself|kill myself|end my life)(?:[^a-z0-9_]|$)|我(?:现在|马上|立刻|今晚)?(?:就)?(?:可能会|可能|会|真的想|想|要|准备|打算)(?:伤害自己|自杀))"
+    },
+    {
+      "signal": "CHECK_IN",
+      "pattern": "^(?:i (?:don't|do not) want to do anything anymore|我什么都不想做了)$"
+    },
+    {
+      "signal": "PRESENCE",
+      "pattern": "^(?:(?:(?:please|could you|can you) )?(?:just listen|listen to me|stay with me)(?:[^a-z0-9_]|$)|please listen$|i (?:need|want) someone to (?:listen|stay)(?:[^a-z0-9_]|$)|(?:(?:请|先|现在)\\s*){0,2}(?:陪我|听我说)|我(?:想|希望|需要)(?:有人|你)(?:陪|听))"
+    },
+    {
+      "signal": "SADNESS",
+      "pattern": "^(?:i(?: feel| am(?: feeling)?|'m(?: feeling)?) (?:really |very |a bit |a little )?sad(?:[^a-z0-9_]|$)|我(?:今天|现在)?(?:有点|很|感到|觉得)?(?:难过|伤心))"
+    },
+    {
+      "signal": "FRUSTRATION",
+      "pattern": "^(?:i(?: feel| am(?: feeling)?|'m(?: feeling)?) (?:really |very |a bit |a little |so )?frustrated(?:[^a-z0-9_]|$)|我(?:今天|现在)?(?:有点|很|感到|觉得|好)?烦(?:躁|闷)?(?:$|了|啊|呀|[\\s，。；！]))"
+    },
+    {
+      "signal": "OVERLOAD",
+      "pattern": "^(?:i(?: feel| am(?: feeling)?|'m(?: feeling)?) (?:really |very |a bit |a little )?overwhelmed(?:[^a-z0-9_]|$)|我(?:有点|快要)?忙不过来)"
+    },
+    {
+      "signal": "LONELINESS",
+      "pattern": "^(?:i(?: feel| am(?: feeling)?|'m(?: feeling)?) (?:really |very |a bit |a little )?lonely(?:[^a-z0-9_]|$)|我(?:有点|很|感到|觉得)?(?:孤单|孤独))"
+    },
+    {
+      "signal": "UNEASE",
+      "pattern": "^(?:i(?: feel| am(?: feeling)?|'m(?: feeling)?) (?:really |very |a bit |a little )?uneasy(?:[^a-z0-9_]|$)|我(?:有点|很|感到|觉得)?不安)"
+    }
+  ]
+}

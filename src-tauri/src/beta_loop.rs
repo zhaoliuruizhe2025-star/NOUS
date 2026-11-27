@@ -12,7 +12,7 @@ fn phase(s:&str)->Option<u8> { Some(match s {"SAVED"=>0,"SEMANTIC_PENDING"=>1,"S
 #[derive(Deserialize)]
 #[serde(rename_all="camelCase",deny_unknown_fields)]
 pub(crate) struct Advance { pub id:String,pub source_id:String,pub expected_revision:Option<i64>,pub state:String,pub snapshot:Option<Value>,pub diagnostic:Option<String>,pub source_refs:Vec<String> }
-pub(crate) async fn advance(db:&SharedSqlitePool,r:Advance)->Result<Value,PersistenceError> {
+pub(crate) async fn advance(db:&SharedSqlitePool,mut r:Advance)->Result<Value,PersistenceError> {
  if r.id.len()>128 || r.id.is_empty() || phase(&r.state).is_none() || r.diagnostic.as_ref().is_some_and(|s|s.len()>128) { return Err(fail("Invalid pipeline state")); }
  let mut conn=db.acquire_verified_connection().await?;
  let mut tx=conn.connection().begin_with("BEGIN IMMEDIATE").await?;
@@ -22,6 +22,18 @@ pub(crate) async fn advance(db:&SharedSqlitePool,r:Advance)->Result<Value,Persis
  let revision=match prior {Some((rev,state,source))=>{
   if source.as_deref()!=Some(&r.source_id) || r.expected_revision!=Some(rev) || terminal(&state) || phase(&r.state)<phase(&state) {return Err(fail("Stale/terminal pipeline"));} rev+1
  },None=>{if r.expected_revision.is_some() || r.state!="SAVED" {return Err(fail("Must begin after saved raw"));}0}};
+ if r.state=="SAVED" {
+  sqlx::query("UPDATE beta_runs SET state='COMPLETE',diagnostic='QUESTION_SUPERSEDED',revision=revision+1 WHERE source_id=? AND id<>? AND state='CLARIFICATION_REQUIRED'").bind(&r.source_id).bind(&r.id).execute(&mut *tx).await?;
+ }
+ // Transport payloads are for the active session. Keep the saved original,
+ // disposition and provenance without copying prompts or HTTP bodies to SQLite.
+ if let Some(trace) = r.snapshot.as_mut()
+   .and_then(|snapshot| snapshot.pointer_mut("/semantic/trace"))
+   .and_then(Value::as_object_mut) {
+  for key in ["providerInput", "rawHttpResponse", "originalProviderOutput"] {
+   trace.remove(key);
+  }
+ }
  let payload=r.snapshot.as_ref().map(Value::to_string);
  if payload.as_ref().is_some_and(|s|s.len()>2_000_000) {return Err(fail("Trace limit"));}
  let mut refs:BTreeSet<String>=r.source_refs.into_iter().collect(); refs.insert(r.source_id.clone());
@@ -51,22 +63,38 @@ pub(crate) async fn advance(db:&SharedSqlitePool,r:Advance)->Result<Value,Persis
 }
 pub(crate) async fn link_answer(db:&SharedSqlitePool,run:&str,source:&str)->Result<(),PersistenceError>{
  let mut conn=db.acquire_verified_connection().await?;let mut tx=conn.connection().begin_with("BEGIN IMMEDIATE").await?;
+ let linked:Option<String>=sqlx::query_scalar("SELECT source_id FROM beta_clarification_answers WHERE run_id=?").bind(run).fetch_optional(&mut *tx).await?;
+ if let Some(id)=linked {if id==source {tx.commit().await?;return Ok(())}return Err(fail("Question already answered"));}
  let parent:Option<String>=sqlx::query_scalar("SELECT source_id FROM beta_runs WHERE id=? AND state='CLARIFICATION_REQUIRED' AND json_extract(snapshot,'$.semantic.intake.action')='CLARIFY' AND json_extract(snapshot,'$.semantic.trace.guard.reason')='ALLOWED'").bind(run).fetch_optional(&mut *tx).await?;
  let parent=parent.ok_or_else(||fail("No current guarded question"))?;
  if parent==source {return Err(fail("Answer must be a new user raw turn"));}
+ let invalid:i64=sqlx::query_scalar("SELECT (EXISTS(SELECT 1 FROM history_semantics WHERE source_id=? AND state='STALE') OR EXISTS(SELECT 1 FROM history_corrections WHERE target_id=?) OR EXISTS(SELECT 1 FROM history_documents WHERE source_id=? AND excluded=1))").bind(&parent).bind(&parent).bind(&parent).fetch_one(&mut *tx).await?;
+ if invalid!=0{return Err(fail("Question source changed"));}
  sqlx::query("INSERT INTO beta_clarification_answers VALUES(?,?,?)").bind(source).bind(parent).bind(run).execute(&mut *tx).await?;
+ sqlx::query("UPDATE beta_runs SET state='COMPLETE',diagnostic='QUESTION_ANSWERED',revision=revision+1,updated_at=? WHERE id=?").bind(now()).bind(run).execute(&mut *tx).await?;
  tx.commit().await?;Ok(())
 }
 pub(crate) async fn source_provenance(db:&SharedSqlitePool,source:&str,origin:&str,episode:Option<String>)->Result<(),PersistenceError>{
- if !["USER_VOLUNTEERED","UNKNOWN_ORIGIN"].contains(&origin) || episode.as_ref().is_some_and(|s|s.trim().is_empty()||s.len()>128) || origin=="UNKNOWN_ORIGIN"&&episode.is_some(){return Err(fail("Invalid user provenance assertion"));}
  let mut conn=db.acquire_verified_connection().await?;let mut tx=conn.connection().begin_with("BEGIN IMMEDIATE").await?;
- let source_exists:i64=sqlx::query_scalar("SELECT count(*) FROM raw_user_turns r LEFT JOIN history_documents d ON r.id=d.source_id WHERE r.id=? AND coalesce(d.excluded,0)=0 AND NOT EXISTS(SELECT 1 FROM history_corrections WHERE correction_source_id=r.id) AND NOT EXISTS(SELECT 1 FROM beta_clarification_answers WHERE source_id=r.id)").bind(source).fetch_one(&mut *tx).await?;
- if source_exists!=1{return Err(fail("Corrections/answers/deleted sources cannot become volunteered episodes"));}
- if let Some(doc)=crate::candidate_review::snapshot(&mut tx).await? {let v=serde_json::to_value(doc).map_err(|_|fail("Provenance graph"))?;if v["nodes"].as_array().into_iter().flatten().any(|n|n["kind"]=="RAW_SOURCE"&&n.pointer("/payload/raw/id")==Some(&json!(source))){return Err(fail("Published provenance requires formal correction"));}}
-  let prior:Option<(String,Option<String>)>=sqlx::query_as("SELECT origin,episode_id FROM beta_source_provenance WHERE source_id=?").bind(source).fetch_optional(&mut *tx).await?;
-  if let Some((old_origin,old_episode))=prior {if old_origin!=origin||old_episode!=episode{return Err(fail("Existing provenance requires formal correction"));}tx.commit().await?;return Ok(());}
-  sqlx::query("INSERT INTO beta_source_provenance VALUES(?,?,?,?)").bind(source).bind(origin).bind(episode).bind(now()).execute(&mut *tx).await?;
+ source_provenance_in_transaction(&mut tx,source,origin,episode).await?;
  tx.commit().await?;Ok(())
+}
+pub(crate) async fn source_provenance_in_transaction(tx:&mut Transaction<'_,Sqlite>,source:&str,origin:&str,episode:Option<String>)->Result<(),PersistenceError>{
+ if !["USER_VOLUNTEERED","UNKNOWN_ORIGIN"].contains(&origin) || episode.as_ref().is_some_and(|s|s.trim().is_empty()||s.len()>128) || origin=="UNKNOWN_ORIGIN"&&episode.is_some(){return Err(fail("Invalid user provenance assertion"));}
+ if origin=="USER_VOLUNTEERED" && crate::historical_retrieval::calibration_source(tx,source).await? {return Err(fail("Calibration answer cannot become volunteered evidence"));}
+ let source_exists:i64=sqlx::query_scalar("SELECT count(*) FROM raw_user_turns r LEFT JOIN history_documents d ON r.id=d.source_id WHERE r.id=? AND coalesce(d.excluded,0)=0 AND NOT EXISTS(SELECT 1 FROM history_corrections WHERE correction_source_id=r.id) AND NOT EXISTS(SELECT 1 FROM beta_clarification_answers WHERE source_id=r.id)").bind(source).fetch_one(&mut **tx).await?;
+ if source_exists!=1{return Err(fail("Corrections/answers/deleted sources cannot become volunteered episodes"));}
+ if crate::candidate_review::published_source_ids(tx).await?.contains(source) {return Err(fail("Published provenance requires formal correction"));}
+ let prior:Option<(String,Option<String>)>=sqlx::query_as("SELECT origin,episode_id FROM beta_source_provenance WHERE source_id=?").bind(source).fetch_optional(&mut **tx).await?;
+ if let Some((old_origin,old_episode))=prior {
+  if old_origin==origin && old_episode==episode {return Ok(());}
+  if old_origin!="UNKNOWN_ORIGIN" || old_episode.is_some() || origin!="USER_VOLUNTEERED" {return Err(fail("Existing provenance requires formal correction"));}
+  sqlx::query("UPDATE beta_source_provenance SET origin=?,episode_id=?,created_at=max(created_at+1,?) WHERE source_id=?")
+   .bind(origin).bind(episode).bind(now()).bind(source).execute(&mut **tx).await?;
+  return Ok(());
+ }
+ sqlx::query("INSERT INTO beta_source_provenance VALUES(?,?,?,?)").bind(source).bind(origin).bind(episode).bind(now()).execute(&mut **tx).await?;
+ Ok(())
 }
 pub(crate) async fn check_source_provenance(tx:&mut Transaction<'_,Sqlite>,p:&Value)->Result<(),PersistenceError>{
  let exists:i64=sqlx::query_scalar("SELECT count(*) FROM sqlite_master WHERE name='beta_source_provenance'").fetch_one(&mut **tx).await?;if exists==0{return Ok(());}
@@ -88,7 +116,7 @@ pub(crate) async fn export_to(db:&SharedSqlitePool,path:&std::path::Path,full:bo
 pub(crate) async fn snapshot(tx:&mut Transaction<'_,Sqlite>)->Result<Value,PersistenceError> {snapshot_scope(tx,false).await}
 pub(crate) async fn export_state(tx:&mut Transaction<'_,Sqlite>)->Result<Value,PersistenceError> {snapshot_scope(tx,true).await}
 async fn snapshot_scope(tx:&mut Transaction<'_,Sqlite>,full:bool)->Result<Value,PersistenceError> {
- let runs:Vec<(String,Option<String>,i64,String,i64,Option<String>,Option<String>)>=sqlx::query_as(if full {"SELECT id,source_id,revision,state,updated_at,snapshot,diagnostic FROM beta_runs ORDER BY updated_at DESC,id"}else{"SELECT id,source_id,revision,state,updated_at,snapshot,diagnostic FROM beta_runs ORDER BY updated_at DESC,id LIMIT 200"}).fetch_all(&mut **tx).await?;
+ let runs:Vec<(String,Option<String>,i64,String,i64,Option<String>,Option<String>)>=sqlx::query_as(if full {"SELECT id,source_id,revision,state,updated_at,snapshot,diagnostic FROM beta_runs ORDER BY updated_at DESC,id"}else{"SELECT id,source_id,revision,state,updated_at,snapshot,diagnostic FROM beta_runs WHERE state='CLARIFICATION_REQUIRED' OR id IN (SELECT id FROM beta_runs ORDER BY updated_at DESC,id LIMIT 200) ORDER BY updated_at DESC,id"}).fetch_all(&mut **tx).await?;
  let feedback:Vec<(String,Option<String>,Option<String>,Option<String>,String,String,String,i64,Option<String>,Option<String>,Option<String>)>=sqlx::query_as(if full {"SELECT id,run_id,candidate_id,revision_id,category,layer,status,created_at,details,effect_event,selected_source_id FROM beta_feedback ORDER BY created_at DESC,id"}else{"SELECT id,run_id,candidate_id,revision_id,category,layer,status,created_at,details,effect_event,selected_source_id FROM beta_feedback ORDER BY created_at DESC,id LIMIT 500"}).fetch_all(&mut **tx).await?;
  let count:i64=sqlx::query_scalar("SELECT count(*) FROM beta_feedback").fetch_one(&mut **tx).await?;
  let layers:Vec<(String,i64)>=sqlx::query_as("SELECT layer,count(*) FROM beta_feedback GROUP BY layer").fetch_all(&mut **tx).await?;
@@ -102,8 +130,10 @@ async fn snapshot_scope(tx:&mut Transaction<'_,Sqlite>,full:bool)->Result<Value,
 pub(crate) async fn load(db:&SharedSqlitePool,recover:bool)->Result<Value,PersistenceError> {
  let mut conn=db.acquire_verified_connection().await?;let mut tx=conn.connection().begin_with("BEGIN IMMEDIATE").await?;
  if recover { // A new process never silently regenerates model requests.
-  sqlx::query("UPDATE beta_runs SET state='FAILED_NON_FATAL',diagnostic='INTERRUPTED_RETRY_EXPLICITLY',revision=revision+1 WHERE state NOT IN ('SAVED_ONLY','NO_QUESTION','NO_RELEVANT_HISTORY','NO_USABLE_EVIDENCE','NO_CANDIDATE','CANDIDATE_READY','FAILED_NON_FATAL','COMPLETE')").execute(&mut *tx).await?;
+  sqlx::query("UPDATE beta_runs SET state='FAILED_NON_FATAL',diagnostic='INTERRUPTED_RETRY_EXPLICITLY',revision=revision+1 WHERE state NOT IN ('SAVED_ONLY','NO_QUESTION','NO_RELEVANT_HISTORY','NO_USABLE_EVIDENCE','NO_CANDIDATE','CANDIDATE_READY','FAILED_NON_FATAL','COMPLETE','CLARIFICATION_REQUIRED')").execute(&mut *tx).await?;
  }
+ // Invalidate only questions whose source/interpretation has actually changed.
+ sqlx::query("UPDATE beta_runs SET state='COMPLETE',diagnostic='QUESTION_SOURCE_CHANGED',revision=revision+1 WHERE state='CLARIFICATION_REQUIRED' AND (EXISTS(SELECT 1 FROM history_semantics s WHERE s.source_id=beta_runs.source_id AND s.state='STALE') OR EXISTS(SELECT 1 FROM history_corrections c WHERE c.target_id=beta_runs.source_id) OR EXISTS(SELECT 1 FROM history_documents d WHERE d.source_id=beta_runs.source_id AND d.excluded=1))").execute(&mut *tx).await?;
  let value=snapshot(&mut tx).await?;tx.commit().await?;Ok(value)
 }
 pub(crate) fn category_layer(c:&str)->Option<&'static str> {Some(match c {"NOT_MY_MEANING"=>"UNKNOWN","IRRELEVANT_HISTORY"=>"RETRIEVAL","RETRIEVAL_MISS"=>"RETRIEVAL","SOURCES_DIFFER"=>"COMPARISON","GUESSED_REASON"=>"UNKNOWN","LEADING_QUESTION"=>"CLARIFICATION_GUARD","SCOPE_TOO_BROAD"=>"CANDIDATE","UNNECESSARY_ANALYSIS"=>"REASONING","OTHER"=>"UNKNOWN",_=>return None})}
@@ -157,6 +187,8 @@ pub(crate) async fn feedback(db:&SharedSqlitePool,r:Feedback)->Result<Value,Pers
   sqlx::query("UPDATE beta_runs SET state='FAILED_NON_FATAL',diagnostic='COMPARISON_REVIEW_REQUIRED',revision=revision+1 WHERE id=?").bind(run).execute(&mut *tx).await?;
  }
  if r.effect_event.as_ref().is_some_and(|s|s.starts_with("source-correction:")) {sqlx::query("UPDATE beta_runs SET state='FAILED_NON_FATAL',diagnostic='SOURCE_CORRECTED',revision=revision+1 WHERE id=?").bind(&r.run_id).execute(&mut *tx).await?;}
+ // Invalidate only questions whose source/interpretation has actually changed.
+ sqlx::query("UPDATE beta_runs SET state='COMPLETE',diagnostic='QUESTION_SOURCE_CHANGED',revision=revision+1 WHERE state='CLARIFICATION_REQUIRED' AND (EXISTS(SELECT 1 FROM history_semantics s WHERE s.source_id=beta_runs.source_id AND s.state='STALE') OR EXISTS(SELECT 1 FROM history_corrections c WHERE c.target_id=beta_runs.source_id) OR EXISTS(SELECT 1 FROM history_documents d WHERE d.source_id=beta_runs.source_id AND d.excluded=1))").execute(&mut *tx).await?;
  let value=snapshot(&mut tx).await?;tx.commit().await?;Ok(value)
 }
 pub(crate) async fn set_enabled(db:&SharedSqlitePool,enabled:Option<bool>)->Result<bool,PersistenceError> {let mut conn=db.acquire_verified_connection().await?;if let Some(value)=enabled {sqlx::query("UPDATE app_metadata SET value=? WHERE key='automatic_understanding'").bind(if value{"true"}else{"false"}).execute(&mut **conn.connection()).await?;}let s:String=sqlx::query_scalar("SELECT value FROM app_metadata WHERE key='automatic_understanding'").fetch_one(&mut **conn.connection()).await?;Ok(s=="true")}
@@ -184,3 +216,12 @@ pub(crate) async fn purge_authored_feedback(tx:&mut Transaction<'_,Sqlite>,id:&s
 #[cfg(test)]
 #[path="beta_loop_tests.rs"]
 mod tests;
+
+/// Parent/question are context, not new evidence or a source-span replacement.
+pub(crate) async fn answer_context(db:&SharedSqlitePool,source:&str)->Result<Option<Value>,PersistenceError>{
+ let mut c=db.acquire_verified_connection().await?;
+ let row:Option<(String,String,String)>=sqlx::query_as("SELECT p.id,p.text,json_extract(b.snapshot,'$.semantic.intake.question') FROM beta_clarification_answers a JOIN raw_user_turns p ON p.id=a.parent_source_id JOIN beta_runs b ON b.id=a.run_id WHERE a.source_id=? AND NOT EXISTS(SELECT 1 FROM history_semantics s WHERE s.source_id=p.id AND s.state='STALE') AND NOT EXISTS(SELECT 1 FROM history_corrections h WHERE h.target_id=p.id) AND NOT EXISTS(SELECT 1 FROM history_documents d WHERE d.source_id=p.id AND d.excluded=1)").bind(source).fetch_optional(&mut **c.connection()).await?;
+ let linked:i64=sqlx::query_scalar("SELECT count(*) FROM beta_clarification_answers WHERE source_id=?").bind(source).fetch_one(&mut **c.connection()).await?;
+ if linked>0 && row.is_none(){return Err(fail("Clarification context unavailable; explicit re-review required"));}
+ Ok(row.map(|(id,text,question)|json!({"parentSourceId":id,"originalExpression":text,"question":question,"role":"USER_CLARIFICATION_CONTEXT_NOT_INDEPENDENT_EVIDENCE","constraint":"Interpret only the new answer. Quote only its own words. Do not infer agreement, independent evidence or long-term authorization."})))
+}

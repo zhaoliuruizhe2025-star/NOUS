@@ -1,0 +1,9 @@
+.reasoning-lab { max-width: 960px; margin: 24px auto; padding: 24px; }
+.reasoning-lab-notice { padding: 18px; background: #f3e7bd; color: #302f2b; border-radius: 12px; }
+.reasoning-lab > label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0; }
+.reasoning-lab select { padding: 8px; max-width: 100%; }
+.reasoning-lab-panel { padding: 24px; border-radius: 18px; background: rgb(255 255 255 / 75%); }
+.reasoning-lab-panel blockquote { margin: 12px 0; padding: 12px 18px; border-left: 3px solid #6f867d; white-space: pre-wrap; }
+.reasoning-lab-panel pre { max-height: 30rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reasoning-lab-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.reasoning-lab-panel textarea { display: block; width: 100%; }

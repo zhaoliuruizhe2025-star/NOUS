@@ -1,0 +1,58 @@
+[
+  {
+    "id": "room_zh",
+    "text": "与其让别人把路线全定好，我更想保留自己摸索的余地。"
+  },
+  {
+    "id": "steer_en",
+    "text": "I would rather have room to steer my life than have every turn planned for me."
+  },
+  {
+    "id": "explicit_a",
+    "text": "我相信“亲手作出的选择有学习的价值”。"
+  },
+  {
+    "id": "explicit_repeat",
+    "text": "我相信“亲手作出的选择有学习的价值”。"
+  },
+  {
+    "id": "explicit_withdraw",
+    "text": "我不再相信“亲手作出的选择有学习的价值”。"
+  },
+  {
+    "id": "explicit_withhold",
+    "text": "我不相信“亲手作出的选择有学习的价值”。"
+  },
+  {
+    "id": "role_discussion",
+    "text": "剧里的老师说：“我相信‘努力能换来一切’。”我只是在讨论剧本。"
+  },
+  {
+    "id": "mixed_people",
+    "text": "Lena calls independence selfish; I have not decided whether I agree."
+  },
+  {
+    "id": "conditional_duration",
+    "text": "If wanting someone near is mostly about this week, it may tell us little about sharing the next twenty years."
+  },
+  {
+    "id": "film_event",
+    "text": "We spent two hours watching a romantic film."
+  },
+  {
+    "id": "free_chair",
+    "text": "This chair is free if you can collect it."
+  },
+  {
+    "id": "deny_ranking",
+    "text": "我反对“选择只属于自己，所以后果与别人无关”这句话，但也没有认为选择不重要。"
+  },
+  {
+    "id": "unresolved",
+    "text": "If that is what she meant, maybe I would agree; I cannot tell yet."
+  },
+  {
+    "id": "past_uncertain",
+    "text": "Years ago I liked having others decide for me; now I am unsure."
+  }
+]

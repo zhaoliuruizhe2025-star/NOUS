@@ -1,0 +1,50 @@
+[
+  {
+    "id": "authorship_zh",
+    "text": "能亲自决定下一步怎么走，对我很重要。"
+  },
+  {
+    "id": "authorship_en",
+    "text": "I care about having a say in the direction my life takes."
+  },
+  {
+    "id": "quote_undecided",
+    "text": "My aunt says making your own choices is what matters most. I am still unsure whether I share that view."
+  },
+  {
+    "id": "negated_universal",
+    "text": "并非所有由自己作出的决定都值得坚持。"
+  },
+  {
+    "id": "free_afternoon",
+    "text": "The afternoon was free, so I repaired a chair."
+  },
+  {
+    "id": "bounded_choice",
+    "text": "只要不把风险转嫁给同伴，我愿意按自己的判断作选择。"
+  },
+  {
+    "id": "attachment_duration",
+    "text": "一时离不开一个人，未必就说明两个人适合一起过几十年。"
+  },
+  {
+    "id": "attraction_guarantee",
+    "text": "只要此刻足够心动，我就认为这个人一定适合终身相伴。"
+  },
+  {
+    "id": "effort_no_guarantee",
+    "text": "把每一步都做扎实，也不能确保最后会赢。"
+  },
+  {
+    "id": "temporal_reversal",
+    "text": "I used to think hard work made victory certain; I no longer believe that."
+  },
+  {
+    "id": "choice_denied",
+    "text": "Being in charge of my own path is not something I value."
+  },
+  {
+    "id": "nested_imagination",
+    "text": "假如我说“只要努力就必然成功”，那只是在扮演剧本里的角色，并不是我的看法。"
+  }
+]

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "choice_learning",
+    "facet": "choice_matters",
+    "polarities": [
+      "positive",
+      "negative"
+    ],
+    "question": "What is gained by choosing a way of life oneself?",
+    "distinction": [
+      "authorship",
+      "satisfactory_outcome"
+    ],
+    "premises": [
+      "expressed_stance_on_personal_choice"
+    ],
+    "excludes": [
+      "mere_spare_time",
+      "reported_other_view",
+      "unknown_scope"
+    ],
+    "connection": "choice_responsibility",
+    "source": "https://www.gutenberg.org/files/34901/34901-h/34901-h.htm",
+    "locator": "J. S. Mill, On Liberty, chapter III",
+    "editorial_application": true,
+    "copy": {
+      "zh": {
+        "title": "选择的结果，和选择的过程",
+        "sentences": [
+          "得到一个满意的结果，和亲自参与选择，是两件事。尝试不同的生活方式，还能让人了解什么真正适合自己。"
+        ],
+        "question": "怎样的小尝试既能带来了解，也不会造成难以承担的代价？"
+      },
+      "en": {
+        "title": "An outcome, and a choice of one’s own",
+        "sentences": [
+          "Getting a satisfying outcome and taking part in choosing it are different things. Trying different ways of living can also teach a person what suits them."
+        ],
+        "question": "What small experiment could offer learning without an unaffordable cost?"
+      }
+    },
+    "topics": [
+      "self_direction"
+    ]
+  },
+  {
+    "id": "choice_responsibility",
+    "facet": "choice_matters",
+    "polarities": [
+      "positive"
+    ],
+    "question": "Where do personal choices affect other people?",
+    "distinction": [
+      "choice_authority",
+      "cost_bearer"
+    ],
+    "premises": [
+      "expressed_value_of_personal_choice"
+    ],
+    "excludes": [
+      "mere_spare_time",
+      "unendorsed_quote"
+    ],
+    "connection": "choice_learning",
+    "source": "https://www.gutenberg.org/files/34901/34901-h/34901-h.htm",
+    "locator": "J. S. Mill, On Liberty, chapters I and IV; editorial cost-bearing question",
+    "editorial_application": true,
+    "copy": {
+      "zh": {
+        "title": "选择权与承担的影响",
+        "sentences": [
+          "谁能作决定，和谁承担决定的影响，不一定是同一个问题。把两者分开，可以同时考虑自主选择与受影响者的处境。"
+        ],
+        "question": "一项选择的哪些影响由作决定的人承担，哪些会落在别人身上？"
+      },
+      "en": {
+        "title": "Choosing and bearing the effects",
+        "sentences": [
+          "Who gets to decide and who bears the effects can be different questions. Separating them leaves room for both personal choice and the position of those affected."
+        ],
+        "question": "Which effects fall on the person choosing, and which fall on someone else?"
+      }
+    },
+    "topics": [
+      "self_direction",
+      "decision_boundaries"
+    ]
+  },
+  {
+    "id": "effort_control",
+    "facet": "effort_sufficient",
+    "polarities": [
+      "positive",
+      "negative"
+    ],
+    "question": "Does choosing an action control its outcome?",
+    "distinction": [
+      "chosen_action",
+      "external_result"
+    ],
+    "premises": [
+      "explicit_stance_on_effort_guaranteeing_success"
+    ],
+    "excludes": [
+      "single_event_without_general_claim"
+    ],
+    "connection": "effort_ends",
+    "source": "https://classics.mit.edu/Epictetus/epicench.html",
+    "locator": "Epictetus, Enchiridion 1; existing reviewed NOUS stoic-agency",
+    "editorial_application": true,
+    "copy": {
+      "zh": {
+        "title": "能作出的行动，不能保证的结果",
+        "sentences": [
+          "决定付出和保证成功，是两种不同的能力。区分自己的行动与外部条件，可以把行动的价值同结果是否如愿分开看。"
+        ],
+        "question": "一个结果还可能受到哪些努力之外的条件影响？"
+      },
+      "en": {
+        "title": "An action and an outcome",
+        "sentences": [
+          "Choosing an effort and guaranteeing success are different abilities. Separating action from outside conditions helps distinguish the worth of acting from getting the hoped-for result."
+        ],
+        "question": "What conditions beyond effort could affect an outcome?"
+      }
+    },
+    "topics": [
+      "effort_outcome"
+    ]
+  },
+  {
+    "id": "effort_ends",
+    "facet": "effort_sufficient",
+    "polarities": [
+      "positive",
+      "negative"
+    ],
+    "question": "Is a successful result the whole purpose of an activity?",
+    "distinction": [
+      "activity_value",
+      "product_value"
+    ],
+    "premises": [
+      "explicit_stance_on_effort_guaranteeing_success"
+    ],
+    "excludes": [
+      "unrelated_activity"
+    ],
+    "connection": "effort_control",
+    "source": "https://classics.mit.edu/Aristotle/nicomachaen.1.i.html",
+    "locator": "Aristotle, Nicomachean Ethics I.1; existing reviewed NOUS practical-ends",
+    "editorial_application": true,
+    "copy": {
+      "zh": {
+        "title": "结果之外，行动为了什么？",
+        "sentences": [
+          "一项活动本身的价值，和它带来的产物，可以分开判断。结果不确定时，仍可以问：值得追求的只是最后的产物，还是过程中某种值得做的事？"
+        ],
+        "question": null
+      },
+      "en": {
+        "title": "What is the action for?",
+        "sentences": [
+          "An activity and what it produces can be valued separately. If the result is uncertain, is only the final product worthwhile, or is there also something worth doing along the way?"
+        ],
+        "question": null
+      }
+    },
+    "topics": [
+      "effort_outcome"
+    ]
+  },
+  {
+    "id": "desire_duration",
+    "facet": "desire_sufficient",
+    "polarities": [
+      "positive",
+      "negative"
+    ],
+    "question": "Can immediate attraction establish durable relational fit?",
+    "distinction": [
+      "present_pleasure",
+      "regard_for_person_over_time"
+    ],
+    "premises": [
+      "explicit_stance_on_desire_as_sufficient_for_lasting_partnership"
+    ],
+    "excludes": [
+      "mere_romantic_event",
+      "predicting_partner_or_relationship_outcome"
+    ],
+    "connection": null,
+    "source": "https://classics.mit.edu/Aristotle/nicomachaen.8.viii.html",
+    "locator": "Aristotle, Nicomachean Ethics VIII.2–3; analogy to romance, not an empirical claim",
+    "editorial_application": true,
+    "copy": {
+      "zh": {
+        "title": "此刻的吸引，和长久的相处",
+        "sentences": [
+          "从友谊中的一个区分看，相处带来的快乐与对一个人本身的关心可以分开。把它用于恋爱，可以分别考虑当下的吸引满足什么，以及日常相处中彼此看重什么。"
+        ],
+        "question": "除了此刻想靠近，长期相处还需要了解哪些事情？"
+      },
+      "en": {
+        "title": "Attraction now, and time together",
+        "sentences": [
+          "One distinction from friendship separates pleasure in company from caring about the person. Applied to romance, it invites separate attention to what attraction offers now and what matters in everyday life together."
+        ],
+        "question": "Beyond wanting closeness now, what would living together require people to learn?"
+      }
+    },
+    "topics": [
+      "desire_duration"
+    ]
+  }
+]

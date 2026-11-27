@@ -1,0 +1,54 @@
+{
+  "raw_empty": [
+    "这条记录先保留原话，暂时没有足够依据展开反思。",
+    "These words are preserved; there is not enough support for a reflection yet."
+  ],
+  "phi_empty": [
+    "暂时没有适合这段话的思考角度。",
+    "There is no suitable angle for these words yet."
+  ],
+  "possible": [
+    "一个可以探索的角度",
+    "An angle to explore"
+  ],
+  "related_title": [
+    "可以放在一起看看",
+    "Worth considering together"
+  ],
+  "related_text": [
+    "这两段原话可能触及相近的问题。先保留各自的条件与说话者，再看看它们提出的是不是同一种要求。",
+    "These passages may touch on a similar issue. Keeping each speaker and its conditions in view, consider whether they are asking for the same thing."
+  ],
+  "repeat_title": [
+    "再次出现的表达",
+    "An expression that appears again"
+  ],
+  "repeat_text": [
+    "两条记录都明确使用了同一句表态。这里能确认表达的重复，还不能据此认定所有情境下都如此。",
+    "Both records explicitly use the same statement. This establishes a repeated expression, without extending it to every situation."
+  ],
+  "withdraw_title": [
+    "明确撤回的一句话",
+    "An explicit withdrawal"
+  ],
+  "withdraw_text": [
+    "后保存的这条记录明确表示不再认同前面那句话。撤回并没有说明相反的观点是什么。",
+    "The later-saved record explicitly says the earlier statement is no longer endorsed. Withdrawing it does not specify an opposite view."
+  ],
+  "withhold_title": [
+    "认同与不认同，先分开",
+    "Endorsement and withholding it"
+  ],
+  "withhold_text": [
+    "一条记录明确认同这句话，另一条没有认同它。不认同还不能替代一个相反观点的表达。",
+    "One record endorses this statement and the other withholds endorsement. Withholding it does not supply an opposite statement."
+  ],
+  "group_title": [
+    "几条记录中的同一句话",
+    "The same words across records"
+  ],
+  "group_text": [
+    "这些记录保留了相同的明确表态。可以对照各次记录的上下文，但记录次数本身并不证明稳定人格或独立经历。",
+    "These records preserve the same explicit statement. Their contexts can be compared, but the number of records does not establish a stable trait or independent experiences."
+  ]
+}

@@ -1,4 +1,10 @@
 * text=auto eol=lf
+# Released Windows schema14 checksums include CRLF for these four migrations.
+# Preserve original bytes on every clean checkout; never rewrite stored checksums.
+/src-tauri/migrations/0002_create_self_model.sql text eol=crlf
+/src-tauri/migrations/0003_create_lived_experience_records.sql text eol=crlf
+/src-tauri/migrations/0004_create_evidence_links.sql text eol=crlf
+/src-tauri/migrations/0005_create_structured_corrections.sql text eol=crlf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
 *.png binary
@@ -16,3 +22,101 @@
 /experiments/thought-recurrence/expected.json text eol=lf
 /experiments/task-018-qualification/semantic-output.schema.json text eol=lf
 /experiments/task-018-qualification/qualification-manifest.json text eol=lf
+
+# Task100 Owner snapshot. Preserve verified bytes on checkout for these inherited files.
+# Mixed-EOL files are stored verbatim, including the released migration 0015 checksum.
+/CODEX_TASK_041.md text eol=crlf
+/CODEX_TASK_043.md text eol=crlf
+/CODEX_TASK_044.md text eol=crlf
+/CODEX_TASK_073.md text eol=crlf
+/CODEX_TASK_074.md text eol=crlf
+/CODEX_TASK_077.md text eol=crlf
+/CODEX_TASK_078.md text eol=crlf
+/CODEX_TASK_079.md text eol=crlf
+/CODEX_TASK_080.md text eol=crlf
+/CODEX_TASK_089.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/CODEX_TASK_090.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/CODEX_TASK_091.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/CODEX_TASK_096.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/CODEX_TASK_097.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/CODEX_TASK_098.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/TASK_041_DESIGN.md text eol=crlf
+/docs/TASK_041_REPORT.md text eol=crlf
+/docs/TASK_043_DESIGN.md text eol=crlf
+/docs/TASK_043_REPORT.md text eol=crlf
+/docs/TASK_044_DESIGN.md text eol=crlf
+/docs/TASK_044_REPORT.md text eol=crlf
+/docs/TASK_073_REPORT.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/TASK_089_REPORT.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/TASK_090_REPORT.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/TASK_096_REPORT.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/TASK_097_REPORT.md -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/TASK_098_REPORT.md text eol=crlf
+/experiments/task073/semantic-cases.json -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/package.json text eol=crlf
+/src-tauri/migrations/0015_decision_outcome_revisions.sql -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src-tauri/src/bin/nous_qa.rs text eol=crlf
+/src-tauri/src/candidate_discovery.rs text eol=crlf
+/src-tauri/src/candidate_discovery_audit_prompt.txt text eol=crlf
+/src-tauri/src/candidate_discovery_prompt.txt text eol=crlf
+/src-tauri/src/candidate_discovery_tests.rs -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src-tauri/src/candidate_review.rs text eol=crlf
+/src-tauri/src/candidate_review_tests.rs -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src-tauri/src/cognitive_v2_provider.inc.rs text eol=crlf
+/src-tauri/src/first_experience_preview.rs text eol=crlf
+/src-tauri/src/historical_retrieval.rs text eol=crlf
+/src-tauri/src/history_assessment.rs text eol=crlf
+/src-tauri/src/model_formation_tests.rs text eol=crlf
+/src-tauri/src/model_reliability_tests.rs text eol=crlf
+/src-tauri/src/self_model.rs text eol=crlf
+/src-tauri/src/semantic_boundary_tests.rs text eol=crlf
+/src-tauri/src/semantic_provider.rs text eol=crlf
+/src-tauri/src/semantic_safety.rs text eol=crlf
+/src-tauri/src/task047_formation_tests.rs text eol=crlf
+/src-tauri/tauri.qa.conf.json text eol=crlf
+/src/app/ambient_quote_bag.ts text eol=crlf
+/src/app/ambient_quotes.json text eol=crlf
+/src/app/candidate_reasoning_contract.ts text eol=crlf
+/src/app/care_copy.json -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src/app/care_response.ts -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src/app/care_rules.json text eol=crlf
+/src/app/durable_candidate.ts text eol=crlf
+/src/app/history_comparison.ts text eol=crlf
+/src/app/interaction_boundary.ts text eol=crlf
+/src/app/native_interaction.ts text eol=crlf
+/src/app/semantic_provider_assets/runtime_system.txt text eol=crlf
+/src/app/task075_qa.ts text eol=crlf
+/src/app/temporal_perspective.ts -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src/components/AmbientQuote.tsx text eol=crlf
+/src/components/MirrorReadingPhilosophy.tsx -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src/components/PeriodSynthesis.tsx -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src/components/ambient_quote.css text eol=crlf
+/src/components/decision_history.css -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/src/main.tsx text eol=crlf
+/tests/decision-history.test.tsx -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/tests/fixtures/task090-care-cases.json text eol=crlf
+/tests/mind-mirror-synthesis.test.tsx -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/tests/model-formation-space.test.tsx -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/tests/native-interaction.test.ts text eol=crlf
+/tests/period-synthesis.test.tsx -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/tests/raw-deletion-history-refresh.test.tsx text eol=crlf
+/tests/self-model-review.test.tsx -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+/tests/semantic-reliability.test.ts text eol=crlf
+/tests/semantic-safety-boundary.test.ts text eol=crlf
+/tests/task031-entry-continuity.test.tsx text eol=crlf
+/src-tauri/tauri.task099-owner-dev.conf.json text eol=crlf
+
+# Task104 handoff. Preserve the reviewed release input bytes on every checkout.
+/experiments/cognitive-architecture-v2/heldout.json text eol=crlf
+/experiments/cognitive-architecture-v2/knowledge.json text eol=crlf
+/experiments/cognitive-architecture-v2/projection.schema.json text eol=crlf
+/experiments/cognitive-architecture-v2/projection.system.txt text eol=crlf
+/experiments/cognitive-architecture-v2/verify.schema.json text eol=crlf
+/experiments/cognitive-architecture-v2/verify.system.txt text eol=crlf
+/notices/macos.json text eol=crlf
+/notices/texts/20fe7b00e904ed690e3b9fd6073784d3fc428141dbd10b81c01fd143d0797f58.txt text eol=crlf
+/notices/texts/36516aefdc84c5d5a1e7485425913a22dbda69eb1930c5e84d6ae4972b5194b9.txt text eol=crlf
+/notices/texts/c09aae9d3c77b531f56351a9947bc7446511d6b025b3255312d3e3442a9a7583.txt text eol=crlf
+/notices/texts/e7dd514003ab96cb3ddccbc028fe5c795fccf57dc41f21cfb9d4dd16ead23bf5.txt text eol=crlf
+/notices/windows.json text eol=crlf
+/src-tauri/src/database_startup_error.txt text eol=crlf

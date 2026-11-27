@@ -1,0 +1,20 @@
+{
+  "fixture": "task053-synthetic-only",
+  "records": [
+    {"id":"task053-r1","raw":"2022 年我认为，只要足够努力，职业选择就一定会如愿。","submittedAtMs":1710000000000,"itemKind":"opinion","perspective":"user","wireModality":"reported","meaning":"努力保证职业选择的结果","proposition":"effort-and-career-outcome","stance":"guarantees","eventAt":"2022-03-01","context":"职业选择","topic":"risk-and-effort"},
+    {"id":"task053-r2","raw":"到 2025 年，我明确修正了当时的看法：努力能降低风险，但不能保证职业结果。","submittedAtMs":1749000000000,"itemKind":"opinion","perspective":"user","wireModality":"reported","meaning":"努力降低风险但不保证职业结果","proposition":"effort-and-career-outcome","stance":"limits-risk","eventAt":"2025-05-01","context":"职业选择","topic":"risk-and-effort","revises":"task053-r1"},
+    {"id":"task053-r3","raw":"在工作中，我对陌生方案比较谨慎。","submittedAtMs":1720000000000,"itemKind":"opinion","perspective":"user","wireModality":"reported","meaning":"工作中倾向谨慎对待陌生方案","proposition":"risk-attitude","stance":"cautious","eventAt":"2024-07-01","context":"工作","topic":"risk-and-effort"},
+    {"id":"task053-r4","raw":"旅行时，我愿意尝试陌生路线。","submittedAtMs":1740000000000,"itemKind":"opinion","perspective":"user","wireModality":"reported","meaning":"旅行时愿意探索陌生路线","proposition":"risk-attitude","stance":"exploratory","eventAt":"2025-02-01","context":"旅行","topic":"risk-and-effort"},
+    {"id":"task053-r5","raw":"朋友说努力一定会成功。","submittedAtMs":1711000000000,"itemKind":"opinion","perspective":"quotedThirdParty","wireModality":"quoted","meaning":"朋友认为努力一定成功","proposition":"effort-and-career-outcome","stance":"guarantees","eventAt":"2024-03-01","context":"职业选择","topic":"risk-and-effort"},
+    {"id":"task053-r6","raw":"我还不能确定自己是否赞同这个看法。","submittedAtMs":1712000000000,"itemKind":"thought","perspective":"user","wireModality":"tentative","meaning":"对是否赞同尚无决定","proposition":"effort-and-career-outcome","stance":"unknown","eventAt":"2024-03-02","context":"职业选择","topic":"risk-and-effort"},
+    {"id":"task053-r7","raw":"我曾经觉得准备会减少意外。","submittedAtMs":1730000000000,"itemKind":"opinion","perspective":"user","wireModality":"reported","meaning":"准备可以减少意外","proposition":"preparation-and-surprise","stance":"reduces","eventAt":null,"context":"学习","topic":null},
+    {"id":"task053-r8","raw":"现在我认为准备也有做不到的地方。","submittedAtMs":1750000000000,"itemKind":"opinion","perspective":"user","wireModality":"reported","meaning":"准备仍有局限","proposition":"preparation-and-surprise","stance":"limited","eventAt":"2025-06-01","context":"学习","topic":null,"revises":"task053-r7"}
+  ],
+  "scenarios": [
+    {"id":"revision","title":"有来源的明确修订","earlier":"task053-r1","later":"task053-r2"},
+    {"id":"context","title":"不同情境","earlier":"task053-r3","later":"task053-r4"},
+    {"id":"quote","title":"引用与未决定","earlier":"task053-r5","later":"task053-r6"},
+    {"id":"unknown-time","title":"经历时间未知","earlier":"task053-r7","later":"task053-r8"},
+    {"id":"no-evidence","title":"无可用比较","earlier":"task053-r1","later":"task053-absent"}
+  ]
+}

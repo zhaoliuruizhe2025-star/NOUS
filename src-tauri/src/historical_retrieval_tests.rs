@@ -121,6 +121,177 @@ impl Fixture {
 fn wire(id: &str, raw: &str, kind: &str, meaning: &str) -> Value {
     json!({"sourceTurnId":id,"recommendedInteractionAction":"NO_QUESTION","items":[{"id":"m1","kind":kind,"perspective":"user","modality":"reported","meaning":meaning,"support":{"sourceTurnId":id,"excerpt":raw}}],"unknowns":[]})
 }
+
+// Task053 research bridge: the snapshots are produced through the same native
+// source, semantic, correction and deletion operations as the application.
+// This test is the only writer; the browser reads its synthetic JSON receipt.
+async fn task053_snapshot(db: &SharedSqlitePool, ids: &[String]) -> Value {
+    let materials = living_materials(db).await.unwrap();
+    let live: std::collections::HashSet<String> = materials.iter()
+        .filter_map(|m| m["source"]["id"].as_str().map(str::to_owned)).collect();
+    let mut active = Vec::new();
+    for id in ids {
+        if live.contains(id) && load_source(db,id).await.unwrap().is_some() { active.push(id.clone()); }
+    }
+    let mut c = db.acquire_verified_connection().await.unwrap();
+    let mut tx = (**c.connection()).begin().await.unwrap();
+    let mut records = serde_json::Map::new();
+    for id in active {
+        records.insert(id.clone(), serde_json::to_value(history(&mut tx,&id).await.unwrap()).unwrap());
+    }
+    let mut states = serde_json::Map::new();
+    for id in ids {
+        let state:Option<String> = sqlx::query_scalar("SELECT state FROM history_semantics WHERE source_id=?")
+            .bind(id).fetch_optional(&mut *tx).await.unwrap();
+        states.insert(id.clone(), serde_json::json!(state.unwrap_or_else(||"MISSING".into())));
+    }
+    tx.commit().await.unwrap();
+    serde_json::json!({"records":records,"states":states})
+}
+
+#[test]
+fn task053_native_source_lifecycle_research_receipt() {
+    run(async {
+        let f=Fixture::version(14).await;
+        let repo=crate::persistence::SqliteSelfModelRepository::new(f.db.clone());
+        let data:Value=serde_json::from_str(include_str!("../../experiments/mind-mirror-philosophy-v0/lab_fixtures.json")).unwrap();
+        let mut ids=Vec::<String>::new();
+        for r in data["records"].as_array().unwrap() {
+            let id=r["id"].as_str().unwrap(); let raw=r["raw"].as_str().unwrap();
+            let turn=crate::domain::RawUserTurn::new(
+                crate::domain::RawUserTurnId::new(id).unwrap(),
+                crate::domain::SelfSubjectId::new("self").unwrap(),raw,r["submittedAtMs"].as_i64().unwrap()).unwrap();
+            repo.create_raw_user_turn_atomic(&turn,None).await.unwrap();
+            let item=serde_json::json!({"id":"item-1","kind":r["itemKind"],"perspective":r["perspective"],
+                "modality":r["wireModality"],"meaning":r["meaning"],
+                "support":{"sourceTurnId":id,"excerpt":raw}});
+            record(&f.db,SemanticRecord{source_id:id.into(),provider_identity:serde_json::json!({"provider":"TASK053_SYNTHETIC"}),
+                wire:serde_json::json!({"sourceTurnId":id,"recommendedInteractionAction":"NO_QUESTION","items":[item],"unknowns":[]})}).await.unwrap();
+            ids.push(id.into());
+        }
+        assert_eq!(load_source(&f.db,"task053-r2").await.unwrap().unwrap()["id"],"task053-r2");
+        let mut stages=serde_json::Map::new();
+        stages.insert("before".into(),task053_snapshot(&f.db,&ids).await);
+
+        let new=crate::domain::RawUserTurn::new(crate::domain::RawUserTurnId::new("task053-new").unwrap(),
+            crate::domain::SelfSubjectId::new("self").unwrap(),"A new synthetic source",1760000000000).unwrap();
+        repo.create_raw_user_turn_atomic(&new,None).await.unwrap();
+        assert!(load_source(&f.db,"task053-new").await.unwrap().is_some());
+        ids.push("task053-new".into());
+        stages.insert("afterCreate".into(),task053_snapshot(&f.db,&ids).await);
+
+        let correction=crate::domain::RawUserTurn::new(crate::domain::RawUserTurnId::new("task053-correct-r2").unwrap(),
+            crate::domain::SelfSubjectId::new("self").unwrap(),"I correct the synthetic previous source",1760000000001).unwrap();
+        repo.create_raw_user_turn_atomic(&correction,None).await.unwrap();
+        correct(&f.db,CorrectionRequest{source_id:"task053-r2".into(),correction_source_id:"task053-correct-r2".into(),target_kind:"SOURCE".into()}).await.unwrap();
+        assert!(load_source(&f.db,"task053-r2").await.unwrap().is_none());
+        stages.insert("afterCorrect".into(),task053_snapshot(&f.db,&ids).await);
+
+        repo.delete_raw_user_turn(&crate::domain::RawUserTurnId::new("task053-r4").unwrap()).await.unwrap();
+        assert!(load_source(&f.db,"task053-r4").await.unwrap().is_none());
+        stages.insert("afterDelete".into(),task053_snapshot(&f.db,&ids).await);
+
+        let revocation=crate::domain::RawUserTurn::new(crate::domain::RawUserTurnId::new("task053-revoke-r6").unwrap(),
+            crate::domain::SelfSubjectId::new("self").unwrap(),"I withdraw the synthetic interpretation",1760000000002).unwrap();
+        repo.create_raw_user_turn_atomic(&revocation,None).await.unwrap();
+        correct(&f.db,CorrectionRequest{source_id:"task053-r6".into(),correction_source_id:"task053-revoke-r6".into(),target_kind:"INTERPRETATION".into()}).await.unwrap();
+        assert!(load_source(&f.db,"task053-r6").await.unwrap().is_none());
+        stages.insert("afterRevoke".into(),task053_snapshot(&f.db,&ids).await);
+
+        let r8=&data["records"].as_array().unwrap()[7];
+        let raw=r8["raw"].as_str().unwrap();
+        record(&f.db,SemanticRecord{source_id:"task053-r8".into(),provider_identity:serde_json::json!({"provider":"TASK053_SYNTHETIC_REPLACEMENT"}),
+            wire:serde_json::json!({"sourceTurnId":"task053-r8","recommendedInteractionAction":"NO_QUESTION","unknowns":[],
+                "items":[{"id":"item-1","kind":"opinion","perspective":"user","modality":"reported",
+                "meaning":"Updated synthetic interpretation awaiting annotation review","support":{"sourceTurnId":"task053-r8","excerpt":raw}}]})}).await.unwrap();
+        stages.insert("afterReplace".into(),task053_snapshot(&f.db,&ids).await);
+        assert_eq!(stages["afterReplace"]["records"]["task053-r8"]["semanticRevision"],2);
+        let integrity:String=sqlx::query_scalar("PRAGMA integrity_check").fetch_one(f.db.pool()).await.unwrap();
+        assert_eq!(integrity,"ok");
+        let fk:i64=sqlx::query_scalar("SELECT count(*) FROM pragma_foreign_key_check").fetch_one(f.db.pool()).await.unwrap();
+        assert_eq!(fk,0);
+
+        if let Ok(raw_path)=std::env::var("NOUS_TASK053_NATIVE_OUT") {
+            let project=std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().canonicalize().unwrap();
+            let root=project.join("experiments/mind-mirror-philosophy-v0/work/task053");
+            std::fs::create_dir_all(&root).unwrap();
+            let root=root.canonicalize().unwrap();
+            let path=std::path::PathBuf::from(raw_path);
+            assert_eq!(path.file_name().unwrap(),"native-snapshots.json");
+            assert_eq!(path.parent().unwrap().canonicalize().unwrap(),root);
+            assert!(root.starts_with(project));
+            if path.exists() {assert!(!path.symlink_metadata().unwrap().file_type().is_symlink());}
+            std::fs::write(path,serde_json::to_vec_pretty(&serde_json::json!({"fixture":"task053-synthetic-only","schema":14,"stages":stages})).unwrap()).unwrap();
+        }
+        drop(repo);
+        f.close().await;
+    });
+}
+#[test]
+fn task054_live_native_source_invalidation_and_restart() {
+    run(async {
+        let mut f=Fixture::version(14).await;
+        let initial=crate::mind_mirror_research::load(&f.db).await.unwrap();
+        assert!(initial["sources"].as_array().unwrap().is_empty());
+        crate::mind_mirror_research::seed(&f.db).await.unwrap();
+        assert_eq!(crate::mind_mirror_research::load(&f.db).await.unwrap()["sources"].as_array().unwrap().len(),8);
+        assert!(crate::mind_mirror_research::seed(&f.db).await.is_err());
+        crate::mind_mirror_research::change(&f.db,"correct").await.unwrap();
+        assert!(!crate::mind_mirror_research::load(&f.db).await.unwrap()["sources"].as_array().unwrap().iter().any(|s|s["id"]=="task053-r2"));
+        f.restart().await;
+        assert!(!crate::mind_mirror_research::load(&f.db).await.unwrap()["sources"].as_array().unwrap().iter().any(|s|s["id"]=="task053-r2"));
+        crate::mind_mirror_research::change(&f.db,"delete").await.unwrap();
+        crate::mind_mirror_research::change(&f.db,"revoke").await.unwrap();
+        crate::mind_mirror_research::change(&f.db,"replace").await.unwrap();
+        let sources=crate::mind_mirror_research::load(&f.db).await.unwrap()["sources"].as_array().unwrap().clone();
+        for id in ["task053-r2","task053-r4","task053-r6","task053-r8"] { assert!(!sources.iter().any(|s|s["id"]==id)); }
+        assert!(crate::mind_mirror_research::change(&f.db,"unknown").await.is_err());
+        let model_revision:i64=sqlx::query_scalar("SELECT revision FROM self_model_revision_workspace WHERE id=1").fetch_one(f.db.pool()).await.unwrap();
+        let model_document:String=sqlx::query_scalar("SELECT document FROM self_model_revision_workspace WHERE id=1").fetch_one(f.db.pool()).await.unwrap();
+        assert_eq!(model_revision,0);
+        assert!(serde_json::from_str::<Value>(&model_document).unwrap()["versions"].as_array().unwrap().is_empty());
+        let integrity:String=sqlx::query_scalar("PRAGMA integrity_check").fetch_one(f.db.pool()).await.unwrap();assert_eq!(integrity,"ok");
+        f.close().await;
+    });
+}
+#[test]
+fn task055_native_retrieval_relations_invalidate_after_formal_changes(){run(async {
+ let mut f=Fixture::version(14).await;
+ crate::mind_mirror_research::seed(&f.db).await.unwrap();
+ let started=std::time::Instant::now();
+ let before=crate::native_relations::discover(&f.db).await.unwrap();
+ let counts=before["candidates"].as_array().unwrap().iter().fold(std::collections::BTreeMap::<String,usize>::new(),|mut m,c|{*m.entry(c["kind"].as_str().unwrap().into()).or_default()+=1;m});
+ println!("Task055 synthetic retrieval: {} propositions, {:?}, {} ms; diagnostics: {}",before["propositions"].as_array().unwrap().len(),counts,started.elapsed().as_millis(),before["diagnostics"]);
+ assert!(!before["candidates"].as_array().unwrap().is_empty(),"FTS/structured retrieval must not reject every pair");
+ assert!(before["candidates"].as_array().unwrap().iter().any(|c|c["kind"]=="EXPLICIT_REVISION"),"known scoped revision must survive retrieval and reasoning");
+ for op in ["correct","delete","revoke","replace"]{crate::mind_mirror_research::change(&f.db,op).await.unwrap();}
+ f.restart().await;
+ let after=crate::native_relations::discover(&f.db).await.unwrap();
+ for c in after["candidates"].as_array().unwrap(){for p in c["sources"].as_array().unwrap(){assert!(!["task053-r2","task053-r4","task053-r6"].contains(&p["sourceId"].as_str().unwrap()));if p["sourceId"]=="task053-r8"{assert_eq!(p["revision"],2);assert!(p["propositionKey"].is_null());}}}
+ assert_eq!(after["selfModelWrites"],false);
+ let model_revision:i64=sqlx::query_scalar("SELECT revision FROM self_model_revision_workspace WHERE id=1").fetch_one(f.db.pool()).await.unwrap();assert_eq!(model_revision,0);
+ let integrity:String=sqlx::query_scalar("PRAGMA integrity_check").fetch_one(f.db.pool()).await.unwrap();assert_eq!(integrity,"ok");
+ let fk:i64=sqlx::query_scalar("SELECT count(*) FROM pragma_foreign_key_check").fetch_one(f.db.pool()).await.unwrap();assert_eq!(fk,0);
+ println!("Task055 after four formal mutations and restart: {} candidates; SM revision 0; integrity ok; FK 0",after["candidates"].as_array().unwrap().len());
+ f.close().await;
+});}
+#[test]
+fn task055_retrieval_gaps_and_missing_representation_are_distinct(){run(async {
+ let f=Fixture::version(14).await;
+ assert!(crate::native_relations::discover(&f.db).await.unwrap()["candidates"].as_array().unwrap().is_empty());
+ f.raw("ordinary","I value time for reflection.",1).await;
+ f.semantic("ordinary","opinion","I value time for reflection.").await;
+ let isolated=crate::native_relations::discover(&f.db).await.unwrap();
+ assert_eq!(isolated["diagnostics"][0]["stage"],"RETRIEVAL_FAILURE");
+ assert!(isolated["propositions"][0]["propositionKey"].is_null());
+ f.raw("related","I protect time for reflection.",2).await;
+ f.semantic("related","opinion","I protect time for reflection.").await;
+ let recalled=crate::native_relations::discover(&f.db).await.unwrap();
+ assert!(!recalled["candidates"].as_array().unwrap().is_empty());
+ for c in recalled["candidates"].as_array().unwrap(){assert_eq!(c["kind"],"NO_RELIABLE_RELATION");assert_eq!(c["stage"],"PROPOSITION_REPRESENTATION_FAILURE");}
+ println!("Task055 new natural family: recall succeeds for reflection pair; proposition identity remains UNKNOWN (not same belief). Single source: retrieval gap, not a reasoning error.");
+ f.close().await;
+});}
 fn request(id: &str) -> Request {
     Request {
         current_experience_id: id.into(),
@@ -920,5 +1091,77 @@ fn current_turn_freshness_loads_one_owned_source_and_rejects_deleted_or_correcte
         f.delete("past").await;
         assert!(load_source(&f.db, "past").await.unwrap().is_none());
         f.close().await;
+    });
+}
+
+#[test]
+fn living_materials_do_not_truncate_after_two_hundred_sources(){run(async {
+    let f=Fixture::version(14).await;
+    for i in 0..205 {let id=format!("many-{i}");f.raw(&id,"I think I need time.",i).await;f.semantic(&id,"thought","I need time").await;}
+    assert_eq!(living_materials(&f.db).await.unwrap().len(),205);
+    f.close().await;
+});}
+#[test]
+fn relation_and_belief_grounding_are_native_write_boundaries(){
+    let mut wire=json!({"sourceTurnId":"s","recommendedInteractionAction":"NO_QUESTION","items":[{"id":"a","kind":"opinion","perspective":"user","modality":"reported","meaning":"A","support":{"sourceTurnId":"s","excerpt":"A"}},{"id":"b","kind":"opinion","perspective":"user","modality":"reported","meaning":"B","support":{"sourceTurnId":"s","excerpt":"B"}}],"reportedRelations":[{"fromItemId":"a","toItemId":"b","kind":"reportedChange","support":{"sourceTurnId":"s","excerpt":"A to B"}}]});
+    assert!(validate_wire(&wire,"s","A to B").is_ok());
+    wire["reportedRelations"][0]["toItemId"]=json!("missing");assert!(validate_wire(&wire,"s","A to B").is_err());
+    wire["reportedRelations"]=json!([]);wire["items"][0]["kind"]=json!("explicitBelief");assert!(validate_wire(&wire,"s","A to B").is_err());
+}
+
+#[test]
+fn task040_reported_relations_persist_and_restart_with_source_state() {run(async {
+    let mut f=Fixture::version(14).await;
+    let raw="A to B";
+    f.raw("s",raw,1).await;
+    let wire=json!({"sourceTurnId":"s","recommendedInteractionAction":"NO_QUESTION","items":[
+        {"id":"a","kind":"opinion","perspective":"user","modality":"reported","meaning":"A","support":{"sourceTurnId":"s","excerpt":"A"}},
+        {"id":"b","kind":"opinion","perspective":"user","modality":"reported","meaning":"B","support":{"sourceTurnId":"s","excerpt":"B"}}
+    ],"reportedRelations":[{"fromItemId":"a","toItemId":"b","kind":"reportedChange","support":{"sourceTurnId":"s","excerpt":raw}}]});
+    record(&f.db,SemanticRecord{source_id:"s".into(),wire:wire.clone(),provider_identity:json!({"provider":"TASK040_SYNTHETIC"})}).await.unwrap();
+    f.restart().await;
+    let rows=living_materials(&f.db).await.unwrap();
+    assert_eq!(rows[0]["state"],"CURRENT");assert_eq!(rows[0]["wire"],wire);
+    let mut bad=wire.clone();bad["reportedRelations"][0]["support"]["excerpt"]=json!("Absent quote");
+    assert!(validate_wire(&bad,"s",raw).is_err());
+    assert_eq!(living_materials(&f.db).await.unwrap()[0]["wire"],wire);
+    f.close().await;
+});}
+
+include!("model_formation_tests.rs");
+
+include!("model_reliability_tests.rs");
+
+include!("semantic_boundary_tests.rs");
+
+include!("task047_formation_tests.rs");
+include!("task050_evidence_tests.rs");
+include!("native_grounding_tests.rs");
+include!("concept_memory_tests.rs");
+include!("grounded_reflection_tests.rs");
+
+
+#[test]
+fn task104_reversed_stance_never_enters_the_semantic_store() {
+    run(async {
+        let f = Fixture::new().await;
+        let cases: Vec<Value> = serde_json::from_str(include_str!(
+            "../../tests/fixtures/task104-stance-replay.json"
+        )).unwrap();
+        let rejected = &cases[0];
+        let raw = rejected["raw"].as_str().unwrap();
+        f.raw("turn", raw, 1).await;
+        let result = record(&f.db, SemanticRecord {
+            source_id: "turn".into(),
+            wire: rejected["wire"].clone(),
+            provider_identity: serde_json::json!({"test": true}),
+        }).await;
+        assert!(format!("{:?}", result.unwrap_err()).contains("SAFETY_SOURCE_STANCE_CONFLICT"));
+        let records: i64 = sqlx::query_scalar("SELECT count(*) FROM history_semantics")
+            .fetch_one(f.db.pool()).await.unwrap();
+        assert_eq!(records, 0);
+        let original: String = sqlx::query_scalar("SELECT text FROM raw_user_turns WHERE id='turn'")
+            .fetch_one(f.db.pool()).await.unwrap();
+        assert_eq!(original, raw);
     });
 }

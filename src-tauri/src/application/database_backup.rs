@@ -108,8 +108,15 @@ pub(crate) async fn create_database_backup_to_path(
         .vacuum_into(artifact.path())
         .await
         .map_err(BackupError::Storage)?;
+    finish_database_backup(&artifact, destination).await
+}
+
+pub(crate) async fn finish_database_backup(
+    artifact: &TempArtifact,
+    destination: &Path,
+) -> Result<(), BackupError> {
     validate_backup(artifact.path()).await?;
-    publish_artifact(&artifact, destination).map_err(BackupError::Artifact)
+    publish_artifact(artifact, destination).map_err(BackupError::Artifact)
 }
 
 async fn validate_backup(path: &Path) -> Result<(), BackupError> {
@@ -132,7 +139,7 @@ async fn validate_backup(path: &Path) -> Result<(), BackupError> {
             .fetch_one(&mut connection)
             .await
             .map_err(|_| BackupError::Validation)?;
-    if !["7", "8", "9", "10", "11", "12", "13"].contains(&schema.as_str()) {
+    if !["7", "8", "9", "10", "11", "12", "13", "14", "15"].contains(&schema.as_str()) {
         return Err(BackupError::Validation);
     }
     let migrations: Vec<(i64, bool)> =
@@ -140,6 +147,7 @@ async fn validate_backup(path: &Path) -> Result<(), BackupError> {
             .fetch_all(&mut connection)
             .await
             .map_err(|_| BackupError::Validation)?;
+    let version = schema.parse::<i64>().map_err(|_| BackupError::Validation)?;
     let mut expected = vec![
             (1, true),
             (2, true),
@@ -149,12 +157,14 @@ async fn validate_backup(path: &Path) -> Result<(), BackupError> {
             (6, true),
             (7, true),
         ];
-    if matches!(schema.as_str(), "8" | "9" | "10" | "11" | "12" | "13") { expected.push((8, true)); }
-    if matches!(schema.as_str(), "9" | "10" | "11" | "12" | "13") { expected.push((9, true)); }
-    if matches!(schema.as_str(), "10" | "11" | "12" | "13") { expected.push((10, true)); }
-    if matches!(schema.as_str(), "11" | "12" | "13") { expected.push((11, true)); }
-    if matches!(schema.as_str(), "12" | "13") { expected.push((12, true)); }
-    if schema=="13" { expected.push((13,true)); }
+    if version >= 8 { expected.push((8, true)); }
+    if version >= 9 { expected.push((9, true)); }
+    if version >= 10 { expected.push((10, true)); }
+    if version >= 11 { expected.push((11, true)); }
+    if version >= 12 { expected.push((12, true)); }
+    if version >= 13 { expected.push((13,true)); }
+    if version >= 14 { expected.push((14,true)); }
+    if version >= 15 { expected.push((15,true)); }
     if migrations != expected {
         return Err(BackupError::Validation);
     }
@@ -167,16 +177,20 @@ async fn validate_backup(path: &Path) -> Result<(), BackupError> {
         .iter()
         .map(|(kind, name)| (kind.as_str(), name.as_str()))
         .collect();
-    if matches!(schema.as_str(), "8" | "9" | "10" | "11" | "12" | "13") && !names.contains(&("table", "candidate_review_workspace")) { return Err(BackupError::Validation); }
-    if matches!(schema.as_str(), "9" | "10" | "11" | "12" | "13") && !names.contains(&("table", "self_model_revision_workspace")) { return Err(BackupError::Validation); }
-    if matches!(schema.as_str(), "10" | "11" | "12" | "13") {
+    if version >= 15 && !names.contains(&("table", "decision_outcome_revisions")) {
+        return Err(BackupError::Validation);
+    }
+    if version >= 14 && (!names.contains(&("table","interpretation_reviews")) || !names.contains(&("index","interpretation_reviews_source"))) {return Err(BackupError::Validation);}
+    if version >= 8 && !names.contains(&("table", "candidate_review_workspace")) { return Err(BackupError::Validation); }
+    if version >= 9 && !names.contains(&("table", "self_model_revision_workspace")) { return Err(BackupError::Validation); }
+    if version >= 10 {
         for table in ["history_semantics", "history_documents", "history_features", "history_fts", "history_index_queue", "history_corrections"] {
             if !names.contains(&("table", table)) { return Err(BackupError::Validation); }
         }
     }
-    if matches!(schema.as_str(), "11" | "12" | "13") { for table in ["beta_runs","beta_run_sources","beta_feedback","beta_feedback_sources","beta_clarification_answers","beta_source_provenance","beta_disputed_relations","beta_feedback_authored_sources"] {if !names.contains(&("table",table)){return Err(BackupError::Validation);}}}
-    if matches!(schema.as_str(), "12" | "13") { for table in ["onboarding_workspace","onboarding_question_progress","onboarding_context_versions"] {if !names.contains(&("table",table)){return Err(BackupError::Validation);}}}
-    if schema=="13" { for table in ["story_calibration_workspace","story_calibration_progress","story_calibration_versions"] {if !names.contains(&("table",table)){return Err(BackupError::Validation);}}}
+    if version >= 11 { for table in ["beta_runs","beta_run_sources","beta_feedback","beta_feedback_sources","beta_clarification_answers","beta_source_provenance","beta_disputed_relations","beta_feedback_authored_sources"] {if !names.contains(&("table",table)){return Err(BackupError::Validation);}}}
+    if version >= 12 { for table in ["onboarding_workspace","onboarding_question_progress","onboarding_context_versions"] {if !names.contains(&("table",table)){return Err(BackupError::Validation);}}}
+    if version >= 13 { for table in ["story_calibration_workspace","story_calibration_progress","story_calibration_versions"] {if !names.contains(&("table",table)){return Err(BackupError::Validation);}}}
     for table in [
         "app_metadata",
         "_sqlx_migrations",
@@ -275,7 +289,11 @@ async fn validate_backup(path: &Path) -> Result<(), BackupError> {
             .fetch_all(&mut connection)
             .await
               .map_err(|_| BackupError::Validation)?;
-      if matches!(schema.as_str(), "11" | "12" | "13") && !guards.iter().any(|name|name=="beta_purge_deleted_source") {return Err(BackupError::Validation);}
+      if version >= 11 && !guards.iter().any(|name|name=="beta_purge_deleted_source") {return Err(BackupError::Validation);}
+    if version >= 14 { for guard in ["interpretation_review_protect_update","interpretation_review_protect_insert"] {if !guards.iter().any(|name|name==guard){return Err(BackupError::Validation);}} }
+    if version >= 15 && !guards.iter().any(|name| name == "decision_outcome_revision_immutable") {
+        return Err(BackupError::Validation);
+    }
     for guard in [
         "raw_user_turns_immutable",
         "situation_origin_immutable",

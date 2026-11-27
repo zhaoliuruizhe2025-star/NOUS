@@ -39,7 +39,7 @@ export function reasonBoundedEvidence(set: EvidenceSet): ReasoningProposal {
   if (!temporalOrderComplete) unknowns.push('EVENT_TIME_INCOMPLETE_STORAGE_TIME_IS_NOT_EVENT_TIME');
   for (const e of set.entries) {
     if (e.context === 'UNKNOWN_CONTEXT' || e.role === 'UNKNOWN') unknowns.push(`COMPARISON_UNKNOWN:${e.source.sourceId}`);
-    if (!e.source.episodeId) unknowns.push(`EXPERIENCE_IDENTITY_UNKNOWN:${e.source.sourceId}`);
+    if (!e.source.episodeId && !(e.source.origin === 'USER_CLARIFICATION' && e.source.elicitedBy?.sourceId)) unknowns.push(`EXPERIENCE_IDENTITY_UNKNOWN:${e.source.sourceId}`);
   }
   step('REPORTED_NOT_VERIFIED', set.examinedSourceIds, 'Attributed source reports, not objectively verified facts.');
   step('INDEPENDENCE_NOT_RECORD_COUNT', supporters.map(e => e.source.sourceId), 'Retellings, clarification and endorsements do not add independent episodes.');
@@ -53,7 +53,7 @@ export function reasonBoundedEvidence(set: EvidenceSet): ReasoningProposal {
   else if (set.frame.scope !== 'POSSIBLE_RECURRING_PATTERN') {
     outcome = 'INSUFFICIENT_EVIDENCE';
     unknowns.push('BROADER_CHANGE_VALUE_CAUSAL_REASONING_NOT_IMPLEMENTED');
-  } else if (!supporters.some(e => e.source.sourceId === set.currentSourceId) || roots.size < 2) outcome = 'INSUFFICIENT_EVIDENCE';
+  } else if (!set.entries.some(e => e.source.sourceId === set.currentSourceId && e.role === 'SUPPORTING' && e.context === 'SAME_REVIEWED_CONTEXT' && (e.independentSupportEligible || e.source.origin === 'USER_CLARIFICATION' && !!e.source.elicitedBy && e.source.items.every(i => i.perspective === 'user' && i.modality === 'reported'))) || roots.size < 2) outcome = 'INSUFFICIENT_EVIDENCE';
   else outcome = 'CANDIDATE_PROPOSED';
   const alternatives = ['CONTEXT_LIMITED_NOT_IDENTITY', 'REPORTED_RECURRENCE_NOT_CAUSATION', 'UNEXAMINED_HISTORY_MAY_DIFFER'];
   step('CLAIM_CEILING', supporters.map(e => e.source.sourceId), outcome === 'CANDIDATE_PROPOSED' ? 'Tentative recurrence within these explicitly identified episodes and reviewed context only.' : 'Withhold a Candidate; do not replace missing evidence with a psychological explanation.');
@@ -99,7 +99,7 @@ export class CandidateReasoningSession {
     }
     // Opaque graph identity: a deletion tombstone must not embed raw identifiers
     // or source text in its visible operation ID.
-    this.sources.set(raw.id, this.graph.add('RAW_SOURCE', envelope));
+    this.sources.set(raw.id, this.graph.add('RAW_SOURCE', envelope, envelope.origin === 'USER_CLARIFICATION' && envelope.elicitedBy && this.sources.has(envelope.elicitedBy.sourceId) ? [this.sourceNodeId(envelope.elicitedBy.sourceId)] : []));
   }
 
   registerSemantic(proposal: SemanticProposal): string {
@@ -181,10 +181,11 @@ export class CandidateReasoningSession {
       const bundle: HistoricalRetrievalResponse = { status: 'POTENTIALLY_RELEVANT_HISTORY', indexState: 'READY', pending: 0, current: selectedItems[0], results: selectedItems.slice(1), trace: {} };
       const checked = evaluateHistory(bundle, createReasoningProposition(selectedItems[0], frame), boundary.limits);
       if (JSON.stringify(checked) !== JSON.stringify(boundary) || JSON.stringify(assessmentReceipts(checked, selectedItems)) !== JSON.stringify(input.comparisons)) throw Error('Forged/stale Task028 assessment');
+      if (frame.scope !== 'POSSIBLE_RECURRING_PATTERN') return none('INSUFFICIENT_EVIDENCE', 'SCOPE_NOT_IMPLEMENTED_BY_BOUNDED_RECURRENCE');
       if (checked.outcome === 'NO_USABLE_EVIDENCE') return none('NO_CANDIDATE', 'NO_USABLE_EVIDENCE');
     } else if (input.historyAssessment) throw Error('Comparison boundary cannot be bypassed');
     const relevance = this.link(input.currentSourceId, [frame.relevanceItemId]);
-    if (!relevance.items.some(item => item.perspective === 'user' && item.modality === 'reported' && ['reflection', 'thought', 'decision', 'reason', 'emotion', 'experiencedState'].includes(item.kind))) return none('NO_CANDIDATE', 'SELF_RELEVANT_MATERIAL_NOT_ESTABLISHED');
+    if (!relevance.items.some(item => item.perspective === 'user' && item.modality === 'reported' && ['reflection', 'thought', 'decision', 'reason', 'emotion', 'experiencedState', 'explicitBelief', 'opinion', 'value'].includes(item.kind))) return none('NO_CANDIDATE', 'SELF_RELEVANT_MATERIAL_NOT_ESTABLISHED');
     if (frame.claim !== relevance.items[0].support.excerpt) return none('INSUFFICIENT_EVIDENCE', 'CLAIM_MUST_RETAIN_USER_WORDING_NOT_NEW_SYSTEM_CAUSE');
     const entries: EvidenceEntry[] = [];
     const connections: string[] = [];

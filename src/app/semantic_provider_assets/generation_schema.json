@@ -206,13 +206,35 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "sourceTurnId": { "type": "string", "minLength": 1 },
-        "excerpt": { "type": "string", "minLength": 1 },
-        "attribution": { "const": "user" },
-        "target": { "const": "NOUS_INTERACTION" },
-        "directive": { "enum": ["STOP_RESPONSE", "NO_ANALYSIS", "RECORD_ONLY"] }
+        "sourceTurnId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribution": {
+          "const": "user"
+        },
+        "target": {
+          "const": "NOUS_INTERACTION"
+        },
+        "directive": {
+          "enum": [
+            "STOP_RESPONSE",
+            "NO_ANALYSIS",
+            "RECORD_ONLY"
+          ]
+        }
       },
-      "required": ["sourceTurnId", "excerpt", "attribution", "target", "directive"]
+      "required": [
+        "sourceTurnId",
+        "excerpt",
+        "attribution",
+        "target",
+        "directive"
+      ]
     },
     "clarification": {
       "type": "object",
@@ -289,6 +311,54 @@
         "unknownCanRemain",
         "userMayDecline"
       ]
+    },
+    "reportedRelations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fromItemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "toItemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "reportedChange",
+              "reportedInfluence",
+              "reportedTension"
+            ]
+          },
+          "support": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceTurnId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "excerpt": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "sourceTurnId",
+              "excerpt"
+            ]
+          }
+        },
+        "required": [
+          "fromItemId",
+          "toItemId",
+          "kind",
+          "support"
+        ]
+      }
     }
   },
   "oneOf": [
@@ -316,6 +386,9 @@
         },
         "clarification": {
           "$ref": "#/$defs/clarification"
+        },
+        "reportedRelations": {
+          "$ref": "#/$defs/reportedRelations"
         }
       },
       "required": [
@@ -349,6 +422,9 @@
             "ACKNOWLEDGE_ONLY",
             "WAIT_FOR_MORE"
           ]
+        },
+        "reportedRelations": {
+          "$ref": "#/$defs/reportedRelations"
         }
       },
       "required": [
@@ -360,15 +436,33 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "sourceTurnId": { "$ref": "#/$defs/sourceTurnId" },
-        "items": { "$ref": "#/$defs/items" },
-        "unknowns": { "$ref": "#/$defs/unknowns" },
-        "possibleRelevantContextNeed": { "$ref": "#/$defs/possibleRelevantContextNeed" },
-        "sufficientForCurrentPurpose": { "$ref": "#/$defs/sufficientForCurrentPurpose" },
-        "recommendedInteractionAction": { "const": "STOP_OR_LIMIT" },
-        "stopBasis": { "$ref": "#/$defs/stopBasis" }
+        "sourceTurnId": {
+          "$ref": "#/$defs/sourceTurnId"
+        },
+        "items": {
+          "$ref": "#/$defs/items"
+        },
+        "unknowns": {
+          "$ref": "#/$defs/unknowns"
+        },
+        "possibleRelevantContextNeed": {
+          "$ref": "#/$defs/possibleRelevantContextNeed"
+        },
+        "sufficientForCurrentPurpose": {
+          "$ref": "#/$defs/sufficientForCurrentPurpose"
+        },
+        "recommendedInteractionAction": {
+          "const": "STOP_OR_LIMIT"
+        },
+        "stopBasis": {
+          "$ref": "#/$defs/stopBasis"
+        }
       },
-      "required": ["sourceTurnId", "recommendedInteractionAction", "stopBasis"]
+      "required": [
+        "sourceTurnId",
+        "recommendedInteractionAction",
+        "stopBasis"
+      ]
     }
   ]
 }

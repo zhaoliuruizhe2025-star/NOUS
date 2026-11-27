@@ -21,7 +21,7 @@ export function InitialUnderstanding({ workspace, locale }: { workspace: StoryWo
   </section>;
 }
 
-export function FirstTimeCalibration({ initial, locale, preview = false, semanticEnabled = false, onSemanticEnabled = () => undefined, onChange, onDone }: { initial: StoryWorkspace; locale: Locale; preview?: boolean; semanticEnabled?:boolean; onSemanticEnabled?:(enabled:boolean)=>void; onChange: (workspace: StoryWorkspace) => void; onDone: () => void }) {
+export function FirstTimeCalibration({ initial, locale, preview = false, semanticEnabled = false, onSemanticEnabled = () => undefined, onChange, onDone }: { initial: StoryWorkspace; locale: Locale; preview?: boolean; semanticEnabled?:boolean; onSemanticEnabled?:(enabled:boolean)=>void; onChange: (workspace: StoryWorkspace, savedSourceId?: string) => void; onDone: () => void }) {
   const copy = onboardingCopy[locale];
   const [workspace, setWorkspace] = useState(initial);
   const [started, setStarted] = useState(initial.status === "IN_PROGRESS");
@@ -33,15 +33,23 @@ export function FirstTimeCalibration({ initial, locale, preview = false, semanti
   const [error, setError] = useState(false);
   const key = storyKeys[Math.min(workspace.currentQuestion, storyKeys.length - 1)];
 
-  const accept = (next: StoryWorkspace) => { setWorkspace(next); onChange(next); setText(""); if (next.status === "COMPLETED" || next.status === "SKIPPED") setSummary(true); };
+  const accept = (next: StoryWorkspace, savedSourceId?: string) => { setWorkspace(next); onChange(next, savedSourceId); setText(""); if (next.status === "COMPLETED" || next.status === "SKIPPED") setSummary(true); };
   const localAdvance = (answer?: string) => {
     const nextIndex = workspace.currentQuestion + 1;
     const sourceId = `preview-${key}`;
     const answers = answer ? [...workspace.answers.filter(item => item.questionKey !== key), { questionKey: key, sourceId, text: answer, revision: 1, supersedesSourceId: null }] : workspace.answers;
     return { ...workspace, answers, sourceIds: answer ? [...workspace.sourceIds, sourceId] : workspace.sourceIds, currentQuestion: nextIndex, status: nextIndex >= 4 ? "COMPLETED" as const : "IN_PROGRESS" as const, revision: workspace.revision + 1 };
   };
-  const run = async (operation: () => Promise<StoryWorkspace>) => { setBusy(true); setError(false); try { accept(await operation()); } catch { setError(true); } finally { setBusy(false); } };
-  const save = () => { if (!text.trim()) return; if (preview) accept(localAdvance(text)); else void run(() => saveStoryAnswer(key, text)); };
+  const run = async (operation: () => Promise<StoryWorkspace>, savedQuestion?: typeof key) => {
+    setBusy(true);
+    setError(false);
+    try {
+      const next = await operation();
+      const saved = next.answers.find(answer => answer.questionKey === savedQuestion && !workspace.sourceIds.includes(answer.sourceId));
+      accept(next, saved?.sourceId);
+    } catch { setError(true); } finally { setBusy(false); }
+  };
+  const save = () => { if (!text.trim()) return; if (preview) accept(localAdvance(text)); else void run(() => saveStoryAnswer(key, text), key); };
   const advance = (outcome: "SKIPPED" | "UNKNOWN") => { if (preview) accept(localAdvance()); else void run(() => advanceStoryQuestion(key, outcome)); };
   const defer = () => { if (preview) accept({ ...workspace, status: "SKIPPED", currentQuestion: 4, revision: workspace.revision + 1 }); else void run(() => finishStoryCalibration("SKIPPED")); };
 

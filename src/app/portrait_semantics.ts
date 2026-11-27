@@ -3,7 +3,7 @@ import { adaptSemanticWire } from './semantic_wire_v3';
 import type { RawUserTurn } from './raw_user_turn';
 import type { StoryKey } from './story_calibration';
 import type { Locale } from '../i18n';
-export interface SemanticPortrait { id:string; title:string; statement:string; excerpts:string[] }
+export interface SemanticPortrait { id:string; title:string; statement:string; excerpts:string[]; category?:'belief'|'opinion'|'thought' }
 export function meaningTitle(text:string,key:StoryKey|undefined,locale:Locale):string{
  const zh=locale==='zh-CN';
  // Topics name explicit subject matter, never latent traits or psychological importance.
@@ -14,8 +14,11 @@ export function meaningTitle(text:string,key:StoryKey|undefined,locale:Locale):s
 }
 /** Organizes a validated current-answer extraction. No cross-source inference or durable belief. */
 export function semanticPortrait(source:RawUserTurn,wire:WireV3,key:StoryKey,locale:Locale):SemanticPortrait[]{
- let ambiguous:string[];try{ambiguous=adaptSemanticWire(wire,source,{requireGroundedStop:true}).alignmentAmbiguityItemIds;}catch{return []}
+ let ambiguous:string[];try{ambiguous=adaptSemanticWire(wire,source,{requireGroundedStop:true,storedProjection:true}).alignmentAmbiguityItemIds;}catch{return []}
  if(wire.recommendedInteractionAction==='STOP_OR_LIMIT')return [];
+ // This prompt asks about a misreading to avoid, never an endorsed trait.
+ // Keep the intact answer rather than selecting a detached negative label.
+ if(key==='misunderstood' && (wire.items?.length ?? 0)>0) return [{id:'misunderstood-context',title:meaningTitle(source.text,key,locale),statement:locale==='zh-CN'?`关于不希望被怎样误解，你写下了：「${source.text}」`:`Asked how you do not want to be misunderstood, you wrote: “${source.text}”`,excerpts:[source.text]}];
  const eligible=(wire.items??[]).filter(i=>i.perspective==='user'&&i.modality==='reported'&&!ambiguous.includes(i.id)&&['thought','opinion','explicitBelief','decision','reason','selfDescription','reflection'].includes(i.kind));
  const used=new Set<string>(), output:SemanticPortrait[]=[];const zh=locale==='zh-CN';
  const past=eligible.find(i=>i.temporalScope==='past'&&/努力|effort/iu.test(i.support.excerpt));
@@ -32,7 +35,7 @@ export function semanticPortrait(source:RawUserTurn,wire:WireV3,key:StoryKey,loc
   used.add(from.id);used.add(to.id);
   output.push({id:from.id+':'+to.id,title:meaningTitle(relation.support.excerpt,key,locale),statement:zh?`你描述了看法的变化：从「${from.meaning}」，到「${to.meaning}」。`:`You described a change from “${from.meaning}” to “${to.meaning}.”`,excerpts:[relation.support.excerpt]});
  }
- for(const item of eligible){if(used.has(item.id))continue;const pastPrefix=item.temporalScope==='past'&&!/当时|以前|去年|那时|过去|past|then|earlier|last year/iu.test(item.meaning);output.push({id:item.id,title:meaningTitle(item.support.excerpt,key,locale),statement:(pastPrefix?(zh?'在那次经历中，':'In that experience, '):'')+item.meaning,excerpts:[item.support.excerpt]});}
+ for(const item of eligible){if(used.has(item.id))continue;const pastPrefix=item.temporalScope==='past'&&!/当时|以前|去年|那时|过去|past|then|earlier|last year/iu.test(item.meaning);output.push({id:item.id,title:meaningTitle(item.support.excerpt,key,locale),statement:(pastPrefix?(zh?'在那次经历中，':'In that experience, '):'')+item.meaning,excerpts:[item.support.excerpt],category:item.kind==='explicitBelief'?'belief':item.kind==='opinion'?'opinion':item.kind==='thought'?'thought':undefined});}
  // The space chooses one representative observation per answer. Keep every
  // validated excerpt available for that choice so a later explicit response
  // is not lost behind earlier context in a long answer.

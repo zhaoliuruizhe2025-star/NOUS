@@ -1,4 +1,5 @@
 import schema from './semantic_provider_assets/schema.json';
+import { conflictsWithSourceStance } from './semantic_stance';
 import { actionClarificationErrors } from './semantic_action_invariant';
 import { validateSemanticAssessment, type SemanticAssessment, type UserMaterialRole } from './semantic_intake_contract';
 import type { RawUserTurn } from './raw_user_turn';
@@ -28,6 +29,7 @@ export function validateWireV3(value: unknown): string[] {
   // schema.json conditionals are exactly the shared action/cardinality invariant.
   const errors = [...shapeErrors(value, schema), ...actionClarificationErrors(value)]; if (errors.length) return errors;
   const o = value as WireV3, q = o.clarification;
+  if(o.recommendedInteractionAction==='STOP_OR_LIMIT'&&(o.reportedRelations?.length??0)>0)errors.push('STOP_OR_LIMIT cannot introduce relationships');
   if (o.stopBasis && o.recommendedInteractionAction !== 'STOP_OR_LIMIT') errors.push('stopBasis requires STOP_OR_LIMIT');
   for (const item of o.items ?? []) {
     // The lightweight shape walker does not evaluate JSON Schema's nested if/then.
@@ -66,8 +68,8 @@ function conflictsWithExplicitPresentStance(item: NonNullable<WireV3['items']>[n
   return /(?:^|[，,；;。.!?]\s*)(?:我\s*(?:现在|目前|如今)|(?:现在|目前|如今)\s*我)\s*(?:越来越|更|已经|仍然|一直)?\s*(?:相信|认为|觉得|接受|认同|坚持|重视|主张)/u.test(excerpt) ||
     /(?:^|[,;.!?]\s*)(?:I\s+(?:now|currently)|(?:now|currently)\s+I)\s+(?:believe|think|hold|accept|value|endorse)\b/iu.test(excerpt);
 }
-/** No semantic repair: only bind identities and exact excerpts to Task020. */
-export function adaptSemanticWire(value: unknown, source: RawUserTurn, options: { requireGroundedStop?: boolean } = {}): AdaptedProposal {
+/** Bind proposal identities and exact excerpts. Read-only projections can retain the original stored interpretation. */
+export function adaptSemanticWire(value: unknown, source: RawUserTurn, options: { requireGroundedStop?: boolean; storedProjection?: boolean } = {}): AdaptedProposal {
   const errors = validateWireV3(value); if (errors.length) throw new Error(errors.join('; '));
   const o = structuredClone(value) as WireV3; if (o.sourceTurnId !== source.id) throw new Error('Wrong sourceTurnId');
   if (options.requireGroundedStop && o.recommendedInteractionAction === 'STOP_OR_LIMIT' && !groundedStopBasis(o, source)) throw new Error('STOP_OR_LIMIT lacks a grounded current-user interaction directive');
@@ -75,10 +77,14 @@ export function adaptSemanticWire(value: unknown, source: RawUserTurn, options: 
   const unknowns = o.unknowns?.map((u, i) => ({ ...u, id: 'spv3-u:' + encodeURIComponent(source.id) + ':' + i }));
   const roles: Record<string, UserMaterialRole> = { event: 'USER_STATED_FACT', interpretation: 'USER_STATED_INTERPRETATION', thought: 'USER_STATED_THOUGHT', emotion: 'USER_STATED_EMOTION', decision: 'USER_STATED_DECISION', reason: 'USER_STATED_REASON', outcome: 'USER_STATED_OUTCOME', reflection: 'USER_STATED_THOUGHT', correction: 'USER_STATED_INTERPRETATION', experiencedState: 'USER_STATED_STATE', opinion: 'USER_STATED_INTERPRETATION', preference: 'USER_STATED_THOUGHT', explicitBelief: 'USER_STATED_INTERPRETATION', value: 'USER_STATED_INTERPRETATION', selfDescription: 'USER_STATED_INTERPRETATION' };
   const alignmentAmbiguityItemIds: string[] = [];
+  const itemIds = new Set<string>();
   const userMaterial = o.items?.map(item => {
+    if (itemIds.has(item.id)) throw new Error('Duplicate semantic item identity');
+    itemIds.add(item.id);
     if (item.kind === 'explicitBelief' && (item.perspective !== 'user' || item.modality !== 'reported' || item.endorsement !== 'explicit' || !item.temporalScope)) throw new Error('Explicit belief requires user endorsement and time');
     if (item.perspective === 'quotedThirdParty' && item.endorsement === 'explicit') throw new Error('Third-party quote cannot be user-endorsed');
 const start = source.text.indexOf(item.support.excerpt); if (item.support.sourceTurnId !== source.id || start < 0) throw new Error('Unsupported source/excerpt'); if (source.text.indexOf(item.support.excerpt, start + 1) !== -1) alignmentAmbiguityItemIds.push(item.id);
+    if (!options.storedProjection && conflictsWithSourceStance(source.text, item)) throw new Error('SAFETY_SOURCE_STANCE_CONFLICT');
     if (conflictsWithExplicitPresentStance(item)) throw new Error('Temporal scope conflicts with an explicit current stance');
     const role = ['tentative', 'negated', 'feared'].includes(item.modality) ? 'USER_STATED_INTERPRETATION' : item.perspective === 'quotedThirdParty' ? 'USER_STATED_FACT' : roles[item.kind];
     return { id: item.id, role, span: { start, end: start + item.support.excerpt.length, quote: item.support.excerpt } };

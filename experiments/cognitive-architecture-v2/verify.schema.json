@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "reason": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "unsupported",
+        "unknown"
+      ]
+    },
+    "voice_ok": {
+      "type": "boolean"
+    },
+    "polarity_ok": {
+      "type": "boolean"
+    },
+    "strength_ok": {
+      "type": "boolean"
+    },
+    "scope_ok": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "reason",
+    "verdict",
+    "voice_ok",
+    "polarity_ok",
+    "strength_ok",
+    "scope_ok"
+  ],
+  "additionalProperties": false
+}

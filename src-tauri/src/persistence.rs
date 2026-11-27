@@ -52,7 +52,7 @@ impl SharedSqlitePool {
         &self.pool
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(any(debug_assertions, feature = "isolated-qa"))]
     pub(crate) fn from_preview_pool(pool: SqlitePool) -> Self { Self { pool } }
 
     #[cfg(feature = "desktop-smoke")]
@@ -98,6 +98,16 @@ impl VerifiedSqliteConnection {
     }
 }
 
+pub(crate) async fn vacuum_into_connection(
+    connection: &mut sqlx::SqliteConnection,
+    destination: &std::path::Path,
+) -> Result<(), PersistenceError> {
+    let path = destination.to_str()
+        .ok_or_else(|| PersistenceError::Storage("destination is not UTF-8".into()))?;
+    sqlx::query("VACUUM INTO ?").bind(path).execute(connection).await?;
+    Ok(())
+}
+
 async fn verify_foreign_keys(
     connection: &mut PoolConnection<Sqlite>,
 ) -> Result<(), PersistenceError> {
@@ -115,12 +125,9 @@ async fn verify_foreign_keys(
     Ok(())
 }
 
-/// Installs a narrow Rust owner for the exact pool opened and migrated by the SQL plugin.
+/// Installs a narrow Rust owner for the exact pool opened by the SQL plugin.
 ///
-/// Tauri initializes plugins during `Builder::build`, before this application setup hook
-/// runs. The SQL plugin manages `DbInstances` only after every configured preload has
-/// connected and its registered migrations have completed, so successful resolution here
-/// is the repository-readiness barrier.
+/// Normal startup migrates this pool before the main window is created.
 pub(crate) fn install_shared_sqlite_pool<R: Runtime>(
     manager: &impl Manager<R>,
 ) -> Result<(), SharedPoolError> {
@@ -410,9 +417,11 @@ pub(crate) struct SavedValue {
 
 #[derive(Clone, Debug)]
 pub(crate) struct PortableUserDataSnapshot {
+    pub(crate) source_schema_version: u32,
     pub(crate) onboarding: Option<serde_json::Value>,
     pub(crate) beta_loop: Option<serde_json::Value>,
     pub(crate) historical_retrieval: Option<serde_json::Value>,
+    pub(crate) interpretation_reviews: Vec<crate::interpretation_review::Review>,
     pub(crate) self_model: Option<serde_json::Value>,
     pub(crate) candidate_review: Option<serde_json::Value>,
     pub(crate) raw_user_turns: Vec<crate::domain::RawUserTurn>,
@@ -424,6 +433,7 @@ pub(crate) struct PortableUserDataSnapshot {
     pub(crate) memories: Vec<SavedRecord<crate::domain::Memory>>,
     pub(crate) decisions: Vec<SavedRecord<crate::domain::Decision>>,
     pub(crate) outcomes: Vec<SavedRecord<crate::domain::Outcome>>,
+    pub(crate) decision_outcome_revisions: Option<Vec<crate::decision_history::StoredRevision>>,
     pub(crate) evidence_links: Vec<SavedRecord<crate::domain::EvidenceLink>>,
 }
 
@@ -1115,16 +1125,8 @@ impl SqliteSelfModelRepository {
         &self,
         destination: &std::path::Path,
     ) -> Result<(), PersistenceError> {
-        let path = destination
-            .to_str()
-            .ok_or_else(|| PersistenceError::Storage("destination is not UTF-8".into()))?;
         let mut connection = self.database.acquire_verified_connection().await?;
-        sqlx::query("VACUUM INTO ?")
-            .bind(path)
-            .execute(&mut **connection.connection())
-            .await
-            .map_err(PersistenceError::from)?;
-        Ok(())
+        vacuum_into_connection(connection.connection(), destination).await
     }
 
     pub(crate) async fn correct_structured_record_atomic(
@@ -1840,13 +1842,21 @@ impl SqliteSelfModelRepository {
         created_at_ms: i64,
     ) -> Result<(), PersistenceError> {
         let mut connection = self.database.acquire_verified_connection().await?;
+        Self::insert_decision(connection.connection(), decision, created_at_ms).await
+    }
+
+    pub(crate) async fn insert_decision(
+        connection: &mut sqlx::SqliteConnection,
+        decision: &crate::domain::Decision,
+        created_at_ms: i64,
+    ) -> Result<(), PersistenceError> {
         sqlx::query("INSERT INTO decisions (id, subject_id, situation_id, description, created_at_ms) VALUES (?, ?, ?, ?, ?)")
             .bind(decision.id().as_str())
             .bind(decision.subject_id().as_str())
             .bind(decision.situation_id().map(crate::domain::SituationId::as_str))
             .bind(decision.description())
             .bind(created_at_ms)
-            .execute(&mut **connection.connection())
+            .execute(connection)
             .await
             .map_err(|error| write_error("create_decision", error))?;
         Ok(())
@@ -1885,13 +1895,21 @@ impl SqliteSelfModelRepository {
         created_at_ms: i64,
     ) -> Result<(), PersistenceError> {
         let mut connection = self.database.acquire_verified_connection().await?;
+        Self::insert_outcome(connection.connection(), outcome, created_at_ms).await
+    }
+
+    pub(crate) async fn insert_outcome(
+        connection: &mut sqlx::SqliteConnection,
+        outcome: &crate::domain::Outcome,
+        created_at_ms: i64,
+    ) -> Result<(), PersistenceError> {
         sqlx::query("INSERT INTO outcomes (id, subject_id, decision_id, description, created_at_ms) VALUES (?, ?, ?, ?, ?)")
             .bind(outcome.id().as_str())
             .bind(outcome.subject_id().as_str())
             .bind(outcome.decision_id().as_str())
             .bind(outcome.description())
             .bind(created_at_ms)
-            .execute(&mut **connection.connection())
+            .execute(connection)
             .await
             .map_err(|error| write_error("create_outcome", error))?;
         Ok(())
@@ -3005,7 +3023,7 @@ async fn load_portable_user_data_snapshot_in_transaction(
             .fetch_optional(&mut **transaction)
             .await
             .map_err(PersistenceError::from)?;
-    if !matches!(schema_version.as_deref(), Some("7" | "8" | "9" | "10" | "11" | "12" | "13")) {
+    if !matches!(schema_version.as_deref(), Some("7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15")) {
         return Err(PersistenceError::DataInconsistent(
             "unsupported portable data schema version".into(),
         ));
@@ -3306,14 +3324,14 @@ async fn load_portable_user_data_snapshot_in_transaction(
         }
     }
 
-    let onboarding = if matches!(schema_version.as_deref(), Some("12" | "13")) {
+    let onboarding = if matches!(schema_version.as_deref(), Some("12" | "13" | "14" | "15")) {
         let workspace: (i64, String, i64, i64, i64, Option<i64>) = sqlx::query_as("SELECT onboarding_version,status,current_question,revision,updated_at_ms,completed_at_ms FROM onboarding_workspace WHERE id=1")
             .fetch_one(&mut **transaction).await.map_err(PersistenceError::from)?;
         let versions: Vec<(String,String,String,i64,Option<String>,String,String,i64,String)> = sqlx::query_as("SELECT v.id,v.question_key,v.source_id,v.revision,v.supersedes_id,v.state,v.origin,v.created_at_ms,r.text FROM onboarding_context_versions v JOIN raw_user_turns r ON r.id=v.source_id ORDER BY v.question_key,v.revision")
             .fetch_all(&mut **transaction).await.map_err(PersistenceError::from)?;
         let progress: Vec<(String,String,i64)> = sqlx::query_as("SELECT question_key,outcome,updated_at_ms FROM onboarding_question_progress ORDER BY question_key")
             .fetch_all(&mut **transaction).await.map_err(PersistenceError::from)?;
-        let story = if schema_version.as_deref()==Some("13") {
+        let story = if matches!(schema_version.as_deref(),Some("13" | "14" | "15")) {
             let state:(String,i64,i64,i64)=sqlx::query_as("SELECT status,current_question,revision,updated_at_ms FROM story_calibration_workspace WHERE id=1").fetch_one(&mut **transaction).await.map_err(PersistenceError::from)?;
             let versions:Vec<(String,String,String,i64,Option<String>,String,String,i64,String)>=sqlx::query_as("SELECT v.id,v.question_key,v.source_id,v.revision,v.supersedes_id,v.state,v.origin,v.created_at_ms,r.text FROM story_calibration_versions v JOIN raw_user_turns r ON r.id=v.source_id ORDER BY v.question_key,v.revision").fetch_all(&mut **transaction).await.map_err(PersistenceError::from)?;
             let progress:Vec<(String,String,i64)>=sqlx::query_as("SELECT question_key,outcome,updated_at_ms FROM story_calibration_progress ORDER BY question_key").fetch_all(&mut **transaction).await.map_err(PersistenceError::from)?;
@@ -3331,11 +3349,16 @@ async fn load_portable_user_data_snapshot_in_transaction(
         }))
     } else { None };
     Ok(PortableUserDataSnapshot {
+        source_schema_version: schema_version.as_deref().unwrap_or("0").parse().map_err(|_|PersistenceError::DataInconsistent("Invalid schema version".into()))?,
         onboarding,
-        beta_loop: if matches!(schema_version.as_deref(),Some("11" | "12" | "13")) {Some(crate::beta_loop::export_state(transaction).await?)}else{None},
+        beta_loop: if matches!(schema_version.as_deref(),Some("11" | "12" | "13" | "14" | "15")) {Some(crate::beta_loop::export_state(transaction).await?)}else{None},
         historical_retrieval: crate::historical_retrieval::export(transaction).await?,
+        interpretation_reviews: crate::interpretation_review::export(transaction).await?,
         self_model: crate::self_model::snapshot(transaction).await?.map(serde_json::to_value).transpose().map_err(|_| PersistenceError::DataInconsistent("Self Model export serialization failed".into()))?,
         candidate_review: crate::candidate_review::snapshot(transaction).await?.map(serde_json::to_value).transpose().map_err(|_| PersistenceError::DataInconsistent("Candidate export serialization failed".into()))?,
+        decision_outcome_revisions: if schema_version.as_deref() == Some("15") {
+            Some(crate::decision_history::export(transaction).await?)
+        } else { None },
         raw_user_turns,
         history,
         people,

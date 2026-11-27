@@ -61,6 +61,9 @@ fn provenance_rows(origins: &[RepresentationOriginRecord]) -> Vec<Value> {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct PortableUserData {
+    interpretation_reviews: Vec<crate::interpretation_review::Review>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    decision_outcome_revisions: Option<Vec<crate::decision_history::StoredRevision>>,
     #[serde(skip_serializing_if="Option::is_none")]
     onboarding: Option<Value>,
     #[serde(skip_serializing_if="Option::is_none")]
@@ -203,12 +206,14 @@ pub(crate) fn serialize_portable_user_data(
     }).collect();
 
     let document = PortableUserData {
+        interpretation_reviews: snapshot.interpretation_reviews.clone(),
+        decision_outcome_revisions: snapshot.decision_outcome_revisions.clone(),
         onboarding: snapshot.onboarding.clone(),
         historical_retrieval: snapshot.historical_retrieval.clone(),
         format: "nous-user-data",
         beta_loop: snapshot.beta_loop.clone(),
-        format_version: if snapshot.onboarding.as_ref().and_then(|o|o.get("storyCalibration")).is_some_and(|v|!v.is_null()) {9}else if snapshot.onboarding.is_some() {8}else if snapshot.beta_loop.is_some() {7}else if snapshot.historical_retrieval.is_some() {6}else if snapshot.self_model.is_some() {5}else if snapshot.candidate_review.is_some() {4}else{3},
-        source_schema_version: if snapshot.onboarding.as_ref().and_then(|o|o.get("storyCalibration")).is_some_and(|v|!v.is_null()) {13}else if snapshot.onboarding.is_some() {12}else if snapshot.beta_loop.is_some() {11}else if snapshot.historical_retrieval.is_some() {10}else if snapshot.self_model.is_some() {9}else if snapshot.candidate_review.is_some() {8}else{7},
+        format_version: if snapshot.source_schema_version >= 15 {11} else if snapshot.source_schema_version >= 14 {10}else if snapshot.onboarding.as_ref().and_then(|o|o.get("storyCalibration")).is_some_and(|v|!v.is_null()) {9}else if snapshot.onboarding.is_some() {8}else if snapshot.beta_loop.is_some() {7}else if snapshot.historical_retrieval.is_some() {6}else if snapshot.self_model.is_some() {5}else if snapshot.candidate_review.is_some() {4}else{3},
+        source_schema_version: snapshot.source_schema_version,
         self_model: snapshot.self_model.clone(),
         candidate_review: snapshot.candidate_review.clone(),
         exported_at_ms,
@@ -273,6 +278,9 @@ mod tests {
     #[test]
     fn empty_json_v3_has_every_collection_without_bootstrap_metadata() {
         let snapshot = PortableUserDataSnapshot {
+            decision_outcome_revisions: None,
+            source_schema_version: 7,
+            interpretation_reviews: vec![],
             onboarding: None,
             beta_loop: None,
             historical_retrieval: None,
@@ -372,6 +380,9 @@ mod tests {
         )
         .unwrap();
         let snapshot = PortableUserDataSnapshot {
+            decision_outcome_revisions: None,
+            source_schema_version: 7,
+            interpretation_reviews: vec![],
             onboarding: None,
             beta_loop: None,
             historical_retrieval: None,

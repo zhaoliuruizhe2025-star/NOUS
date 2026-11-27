@@ -1,0 +1,41 @@
+.ambient-quote {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: clamp(18px, 5vh, 54px);
+  transform: translateX(-50%);
+  width: min(38rem, calc(100% - 48px));
+  box-sizing: border-box;
+  padding: 14px clamp(12px, 2vw, 26px);
+  pointer-events: none;
+  user-select: none;
+  text-align: center;
+  color: #dce3ef;
+  background: radial-gradient(ellipse, rgb(8 13 25 / 92%) 15%, rgb(8 13 25 / 58%) 54%, transparent 78%);
+  text-shadow: 0 1px 6px #080d19, 0 0 14px #080d19;
+  opacity: 1;
+}
+.ambient-quote[hidden] { display: none; }
+.ambient-quote p {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  font-weight: 400;
+  line-height: 1.85;
+  text-wrap: balance;
+}
+.ambient-quote p:lang(zh-CN) {
+  font-family: "Songti SC", SimSun, serif;
+}
+.ambient-quote[data-phase="enter"]:not([data-reduced="true"]) {
+  animation: ambient-quote-in 2400ms ease-out both;
+}
+.ambient-quote[data-phase="exit"]:not([data-reduced="true"]) {
+  animation: ambient-quote-out 2400ms ease-in both;
+}
+.ambient-quote[data-phase="gap"]:not([data-reduced="true"]) { opacity: 0; }
+@keyframes ambient-quote-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ambient-quote-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ambient-quote { animation: none !important; opacity: 1 !important; }
+}

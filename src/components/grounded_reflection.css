@@ -1,0 +1,16 @@
+.grounded-reflection{max-width:50rem;margin:auto;line-height:1.65;color:inherit}
+.grounded-reflection h2,.grounded-reflection h3,.grounded-reflection h4{font-weight:500}
+.grounded-reflection select{display:block;width:100%;max-width:100%;margin:.7rem 0 1rem;padding:.6rem;background:#1e3038;color:#eef4f3;border:1px solid #66808b;border-radius:.4rem}
+.grounded-reflection button{margin:.35rem .35rem .35rem 0}
+.reflection__words,.reflection__comparison,.reflection__explore{padding:1rem 0;border-top:1px solid #46606a;margin-top:1.2rem}
+.reflection__source{margin:.6rem 0;overflow-wrap:anywhere}
+.reflection__question{border-left:2px solid #9eb9c3;padding-left:1rem}
+.reflection__lenses{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 1rem}
+.reflection__lenses button{margin:0;flex:1 1 12rem;text-align:left}
+.reflection__lenses button[aria-pressed="true"]{border-color:#b9dcf1;background:#294852}
+.reflection__note{font-size:.92em;opacity:.83}
+.grounded-reflection a{color:#b9dcf1}.grounded-reflection :focus-visible{outline:2px solid #b9dcf1;outline-offset:3px}
+.mirror-overview__group{margin:1.25rem 0;padding-top:.65rem;border-top:1px solid var(--line,#46606a)}
+.mirror-overview__group article{margin:.75rem 0 1.2rem;overflow-wrap:anywhere}
+.mirror-overview__group article h4{margin:.25rem 0;font-size:1.05rem;font-weight:550}
+/* No animation: reduced-motion has no special dependency or missing content. */

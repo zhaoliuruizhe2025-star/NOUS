@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { Messages, Locale } from "../i18n";
 import {
@@ -22,6 +22,8 @@ import { betaCopy } from './beta_copy';
 import { BetaFeedback } from './BetaFeedback';
 import { SourceProvenanceReview } from './SourceProvenanceReview';
 import { clarificationPresentation } from '../app/voice_interaction';
+import {interactionBoundary} from '../app/interaction_boundary';
+import {careGuidanceText,careIntent,fallbackCare,nativeCare,type CareGuidance} from '../app/care_response';
 
 type CapturePhase = "compose" | "submitting" | "review" | "saving" | "saved";
 
@@ -64,10 +66,11 @@ export function understandingStatus(run:BetaRun|undefined,semantic:ExperimentalI
   return pair?pair[zh?0:1]:(zh?'进一步理解未完成。经历已保存；本地诊断中可查看失败阶段。':'Further understanding did not complete. Your experience is saved; local diagnostics show the failed stage.');
 }
 
-export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawSaved, onReset, onBegin, onConfigure, semanticEnabled = false }: {
+export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onViewOriginal, onRawSaved, onReset, onBegin, onConfigure, semanticEnabled = false }: {
   messages: Messages;
   locale?: Locale;
   onOpenSaved?: () => void;
+  onViewOriginal?: (id: string, opener: HTMLButtonElement) => void;
   onRawSaved?: (id: string) => void;
   onReset?: () => void;
   onBegin?: () => void;
@@ -82,6 +85,12 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
   const [rawSaved, setRawSaved] = useState<RawUserTurn | null>(null);
   const [savedWithoutUnderstanding, setSavedWithoutUnderstanding] = useState(false);
   const [rawError, setRawError] = useState(false);
+  const [directPause,setDirectPause]=useState(false);
+  const [replyStopped,setReplyStopped]=useState(false);
+  const [support,setSupport]=useState<{revision:number;guidance:CareGuidance}>();
+  const activeBoundary=useSyncExternalStore(interactionBoundary.subscribe,interactionBoundary.get,interactionBoundary.get);
+  const supportText = support?.revision === activeBoundary.revision
+    ? careGuidanceText(support.guidance, locale) : undefined;
   const [draft, setDraft] = useState<CaptureDraft>(emptyDraft);
   const [saved, setSaved] = useState<SavedStructuredCapture | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -102,11 +111,29 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
     setRun(value);setSemantic(value.snapshot?.semantic);setSemanticPending(['SEMANTIC_PENDING','SAVED'].includes(value.state));setSemanticFailed(value.state==='FAILED_NON_FATAL');
     if(value.snapshot) setConnected({experienceSaved:true,retrieval:value.snapshot.retrieval,assessment:value.snapshot.comparison,result:value.snapshot.reasoning??{outcome:'NO_CANDIDATE',connections:[],selfModelChanged:false},candidatePersisted:value.snapshot.candidatePersisted});
   }),[]);
-  useEffect(()=>{const clear=()=>{currentSource.current=null;setSemantic(undefined);setConnected(undefined);setRun(undefined);setSemanticPending(false);setSemanticFailed(false);setAnswer('');setAnswerStatus('');};window.addEventListener('nous-data-changed',clear);return()=>window.removeEventListener('nous-data-changed',clear);},[]);
+  useEffect(() => {
+    const clear = (event: Event) => {
+      const deletedRawId = event instanceof CustomEvent ? event.detail?.deletedRawId : undefined;
+      if (typeof deletedRawId === "string" && deletedRawId !== currentSource.current &&
+        deletedRawId !== run?.snapshot?.clarificationResponse?.parentSourceId &&
+        !connected?.retrieval?.results.some(hit => hit.source.raw.id === deletedRawId)) return;
+      currentSource.current = null;
+      setSemantic(undefined);
+      setConnected(undefined);
+      setRun(undefined);
+      setSemanticPending(false);
+      setSemanticFailed(false);
+      setAnswer('');
+      setAnswerStatus('');
+    };
+    window.addEventListener('nous-data-changed', clear);
+    return () => window.removeEventListener('nous-data-changed', clear);
+  }, [connected, run]);
 
   const question = clarificationPresentation(semantic, [restriction], locale);
 
   const endSemantic = () => {
+    interactionBoundary.update('', ['NO_ANALYSIS']);
     context.current={...context.current,revision:crypto.randomUUID(),controls:["NO_MORE_QUESTIONS"]};
     if(currentSource.current)appCognitiveLoop.cancel(currentSource.current);
     if(run?.state==='CLARIFICATION_REQUIRED')void appCognitiveLoop.closeQuestion(run).catch(()=>undefined);
@@ -114,10 +141,13 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
   };
 
   const reset = () => {
-    // Starting another entry leaves existing app-owned optional processing alive.
-    if(run?.state==='CLARIFICATION_REQUIRED')void appCognitiveLoop.closeQuestion(run).catch(()=>undefined);
+    interactionBoundary.update('', ['NO_ANALYSIS']);
+    // Starting another entry defers a question; it does not consume it.
     currentSource.current=null;setSemantic(undefined);setConnected(undefined);setRun(undefined);setSemanticPending(false);setSemanticFailed(false);setAnswer('');setAnswerStatus('');setUnderstand(false);setGoal("");setRestriction("ALLOW_CLARIFICATION");
     setRawInput("");
+    setDirectPause(false);
+    setReplyStopped(false);
+    setSupport(undefined);
     submissionId.current = null;
     submitting.current = false;
     setRawSaved(null);
@@ -158,6 +188,34 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
 
   const handleSubmit = async () => {
     if (rawInput.trim().length === 0 || phase !== "compose" || submitting.current) return;
+    // The submitted instruction governs publication even if saving or inference is slow.
+    const intent = careIntent(rawInput);
+    const stopReply = intent.noReply || restriction === 'STOP_RESPONSE';
+    const control = stopReply ? 'STOP_RESPONSE' :
+      intent.noAnalysis && restriction !== 'RECORD_ONLY' ? 'NO_ANALYSIS' : restriction;
+    const boundary = interactionBoundary.update(rawInput, [control], intent);
+    setReplyStopped(stopReply);
+    setDirectPause(!stopReply && intent.noAnalysis && restriction !== 'RECORD_ONLY');
+    const quiet = stopReply || restriction === 'RECORD_ONLY';
+    const questionsPaused = boundary.reason === 'NO_ANALYSIS' || control === 'NO_MORE_QUESTIONS';
+    const canShow = (reply: CareGuidance) => reply.kind !== 'NONE' &&
+      (!quiet || intent.signal === 'IMMEDIATE' && reply.kind === 'SAFETY') &&
+      (!questionsPaused || reply.kind !== 'CHECK_IN') &&
+      (boundary.reason !== 'NO_ANALYSIS' || reply.kind !== 'ORDINARY');
+    const fallback = fallbackCare(intent);
+    const initialReply = fallback.kind === 'CHECK_IN' && questionsPaused && intent.presence
+      ? fallbackCare({ ...intent, signal: 'PRESENCE' }) : fallback;
+    setSupport(canShow(initialReply) ? { revision: boundary.revision, guidance: initialReply } : undefined);
+    let careAssessment:Promise<void>|undefined;
+    if((window as Window&{__NOUS_ISOLATED_QA__?:boolean;__TAURI_INTERNALS__?:unknown}).__NOUS_ISOLATED_QA__||(window as Window&{__TAURI_INTERNALS__?:unknown}).__TAURI_INTERNALS__){
+      interactionBoundary.beginCareAssessment(boundary.revision);
+      careAssessment=nativeCare(rawInput).then(reply=>{
+        if(interactionBoundary.get().revision!==boundary.revision)return;
+        const current=reply.kind==='SAFETY' && boundary.reason !== 'CARE'?interactionBoundary.escalateCare(boundary.revision):reply.kind==='PRESENCE'||reply.kind==='CHECK_IN'?interactionBoundary.holdForPresence(boundary.revision):interactionBoundary.completeCareAssessment(boundary.revision);
+        const retainSafety = initialReply.kind === 'SAFETY' && (intent.signal === 'IMMEDIATE' || reply.kind !== 'SAFETY');
+        if(canShow(reply) && !retainSafety)setSupport({revision:current.revision,guidance:reply});
+      }).catch(()=>{interactionBoundary.completeCareAssessment(boundary.revision);/* Offline fallback was published before invoking native Care. */});
+    }
     submitting.current = true;
     const id = submissionId.current ?? crypto.randomUUID();
     submissionId.current = id;
@@ -166,14 +224,20 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
     try {
       const result = await submitExperienceEntry(id, rawInput);
       setRawSaved(result.source);
-      setSavedWithoutUnderstanding(!semanticEnabled);
+      setSavedWithoutUnderstanding(!semanticEnabled || boundary.reason!=='ALLOW');
       currentSource.current=result.source.id;
       onRawSaved?.(result.source.id);
       setPhase("saved");
-      // Commit receipt is already visible and independent; never await inference
-      // in the raw-save error path or let provider failure reverse that receipt.
-      context.current={revision:crypto.randomUUID(),purpose:semanticEnabled?"understand":"record",goal:goal.trim()||(semanticEnabled?"Compare with relevant saved experiences when warranted; keep unknowns and do not force a Candidate.":undefined),controls:[restriction]};
-      if(semanticEnabled)void appCognitiveLoop.start(result,context.current,true);
+      // The receipt is visible before optional work. Care has priority over
+      // automatic understanding, including a native-only Care classification.
+      if(semanticEnabled && boundary.reason==='ALLOW' && careAssessment)
+        await Promise.race([careAssessment,new Promise<void>(resolve=>setTimeout(resolve,1500))]);
+      const current=interactionBoundary.get();
+      const mayUnderstand=semanticEnabled && (fallback.kind!=='ORDINARY' || understand) &&
+        boundary.reason==='ALLOW' && current.revision===boundary.revision && current.reason==='ALLOW' && !current.assessing;
+      setSavedWithoutUnderstanding(!mayUnderstand);
+      context.current={revision:crypto.randomUUID(),purpose:mayUnderstand?"understand":"record",goal:goal.trim()||(mayUnderstand?"Compare with relevant saved experiences when warranted; keep unknowns and do not force a Candidate.":undefined),controls:[control]};
+      if(mayUnderstand)void appCognitiveLoop.start(result,context.current,true);
     } catch {
       setRawError(true);
       setPhase("compose");
@@ -202,6 +266,8 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
       <section className="capture-card" aria-labelledby="capture-title">
         <p className="eyebrow">{copy.eyebrow}</p>
         <h1 id="capture-title">{copy.composeTitle}</h1>
+        {supportText&&<p role="status">{supportText}</p>}
+        {directPause&&activeBoundary.reason==='NO_ANALYSIS'&&!supportText&&<p role="status">{locale==='zh-CN'?'这次先不分析。你可以按自己的节奏继续说。':'We can pause analysis. You can say more at your own pace.'}</p>}
         <p className="capture-intro">{copy.composeBody}</p>
         <label className="field-label" htmlFor="natural-input">
           {copy.naturalInputLabel}
@@ -252,7 +318,8 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
         <p className="eyebrow">{copy.savedEyebrow}</p>
         <h1 id="saved-title">{copy.savedTitle}</h1>
         <p role="status">{copy.rawSaved}</p>
-        {savedWithoutUnderstanding && <p role="status">{locale === 'zh-CN' ? '已按仅记录模式保存，没有进行自动理解。' : 'Saved in record-only mode. Automatic understanding was not run.'}</p>}
+        {supportText?<p role="status">{supportText}</p>:directPause&&activeBoundary.reason==='NO_ANALYSIS'&&<p role="status">{locale==='zh-CN'?'这次先不分析。你可以按自己的节奏继续说。':'We can pause analysis. You can say more at your own pace.'}</p>}
+        {savedWithoutUnderstanding && !replyStopped && !supportText && <p role="status">{locale === 'zh-CN' ? '已按仅记录模式保存，没有进行自动理解。' : 'Saved in record-only mode. Automatic understanding was not run.'}</p>}
         {saved ? <div className="saved-records">
           {saved.situation && (
             <section>
@@ -276,7 +343,7 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
         {semanticEnabled&&semanticPending&&<div className="understanding-note"><p>{locale==='zh-CN'?'正在准备本地理解或整理这段话。你可以继续记录。':'Preparing local understanding or organizing this entry. You can keep recording.'}</p><button className="text-button" type="button" onClick={endSemantic}>{messages.semantic.stop}</button></div>}
         {understandingStatus(run,semantic,locale)&&<p role="status">{understandingStatus(run,semantic,locale)}</p>}
         {semanticFailed&&rawSaved&&!semantic?.trace.validation.reason?.includes('exceeds context budget')&&(semantic?.trace.providerStatus==='NOT_CONFIGURED'?<button className="secondary-button" type="button" onClick={onConfigure}>{locale==='zh-CN'?'配置本地理解':'Set up local understanding'}</button>:<button className="secondary-button" type="button" onClick={()=>{currentSource.current=rawSaved.id;void appCognitiveLoop.start({source:rawSaved,persistence:'saved',candidateCreated:false,selfModelChanged:false},context.current,semanticEnabled);}}>{locale==='zh-CN'?'再试一次':'Try again'}</button>)}
-        {semanticEnabled&&question.visibility==='VISIBLE'&&<section aria-label={messages.semantic.questionLabel}>
+        {semanticEnabled&&run?.state==='CLARIFICATION_REQUIRED'&&question.visibility==='VISIBLE'&&<section aria-label={messages.semantic.questionLabel}>
           <p>{question.text}</p><p>{messages.semantic.optionalQuestion}</p>
           <label>{betaCopy[locale].answer}<textarea value={answer} onChange={e=>setAnswer(e.target.value)}/></label>
           <button type="button" disabled={!answer.trim()||answerBusy} onClick={()=>{if(!run||submitting.current)return;submitting.current=true;setAnswerBusy(true);void appCognitiveLoop.answer(run,answer).then(r=>{setAnswerStatus(r.state==='FAILED_NON_FATAL'?betaCopy[locale].savedFurther:betaCopy[locale].answerSaved);setSemantic(undefined);setRun(undefined);}).catch(()=>setAnswerStatus(betaCopy[locale].answerFailure)).finally(()=>{submitting.current=false;setAnswerBusy(false);});}}>{betaCopy[locale].answer}</button><p role="status">{answerStatus}</p>
@@ -286,9 +353,15 @@ export function StructuredCapture({ messages, locale = 'en', onOpenSaved, onRawS
         {semanticEnabled&&<LocalConnections receipt={connected} messages={messages} locale={locale}/>}
         {run?.snapshot&&<BetaFeedback locale={locale} run={run}/>}
         {run?.snapshot&&run.state==='NO_CANDIDATE'&&<SourceProvenanceReview locale={locale} run={run}/>}
-        <button className="primary-button" type="button" onClick={reset}>
-          {copy.captureAnother}
-        </button>
+        <div className="capture-actions">
+          <button className="primary-button" type="button" onClick={reset}>
+            {copy.captureAnother}
+          </button>
+          {onViewOriginal && <button className="text-button" type="button"
+            onClick={event => onViewOriginal(rawSaved.id, event.currentTarget)}>
+            {copy.viewOriginal}
+          </button>}
+        </div>
         {!saved && <details className="capture-advanced">
           <summary>{copy.manualDetails}</summary>
           <p>{copy.manualDetailsBody}</p>

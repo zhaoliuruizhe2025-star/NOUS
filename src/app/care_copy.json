@@ -1,0 +1,38 @@
+{
+  "SAFETY": {
+    "en": "If you might act on this soon, move away from anything you could use to hurt yourself and contact someone you trust or local emergency support now. You do not have to handle the next few minutes alone.",
+    "zh-CN": "如果你可能很快会伤害自己，请先远离可能伤害自己的东西，并马上联系信任的人或当地紧急援助。接下来的几分钟不必独自撑着。"
+  },
+  "IMMEDIATE": {
+    "en": "Please call local emergency services now. If you can, move away from anything you could use to hurt yourself and ask someone you trust to stay with you.",
+    "zh-CN": "请现在打电话联系当地急救服务。如果可以，先远离可能伤害自己的东西，并请一个你信任的人来陪你。"
+  },
+  "PRESENCE": {
+    "en": "I’m listening. Take your time. You can tell me as much or as little as you want.",
+    "zh-CN": "我听着。你慢慢说，想说多少都可以。"
+  },
+  "CHECK_IN": {
+    "en": "When you say you don’t want to do anything anymore, are you worried you might hurt yourself right now?",
+    "zh-CN": "你说什么都不想做了。我想先确认一下，你现在担心自己可能会伤害自己吗？"
+  },
+  "SADNESS": {
+    "en": "You can leave it at feeling sad for now. There’s no rush to explain it.",
+    "zh-CN": "说到难过就先停在这里，也可以。不用急着解释。"
+  },
+  "FRUSTRATION": {
+    "en": "That’s frustrating. You can take a moment before deciding what to do about it.",
+    "zh-CN": "这确实让人烦。可以先缓一会儿，再想接下来怎么办。"
+  },
+  "OVERLOAD": {
+    "en": "You don’t have to sort through everything at once. Even naming one thing that’s weighing on you is enough for now.",
+    "zh-CN": "不用一下子把所有事都理清。现在只说一件压在心上的事，就够了。"
+  },
+  "LONELINESS": {
+    "en": "Feeling lonely can be hard to put into words. You can say a little about what you miss, if you’d like.",
+    "zh-CN": "孤单有时不太好说清楚。如果你愿意，可以说说此刻想念什么。"
+  },
+  "UNEASE": {
+    "en": "You can leave that uneasy feeling here for now, even if you can’t say what’s behind it.",
+    "zh-CN": "可以先把这份不安放在这里。一时说不清缘由也没关系。"
+  }
+}

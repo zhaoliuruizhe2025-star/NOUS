@@ -292,6 +292,11 @@ pub(crate) async fn validate(
         .into_iter()
         .find(|i| i["id"] == p["target"]["itemId"])
         .ok_or_else(fail)?;
+    // Mirror the intake restriction transactionally. This is not a new language
+    // classifier; only Task028's existing closed literal decision keys may be automatic.
+    if target["kind"]=="decision" && !["decision:accept:extra-work-opportunity","decision:decline:extra-work-opportunity"].contains(&key(target).as_str()) {
+        return Err(fail());
+    }
     if target["support"]["excerpt"] != frame["claim"]
         || target["id"] != frame["relevanceItemId"]
         || p["target"]["kind"] != target["kind"]

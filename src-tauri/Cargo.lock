@@ -2316,7 +2316,10 @@ dependencies = [
  "flate2",
  "fs2",
  "getrandom 0.3.4",
+ "libsqlite3-sys",
+ "regex",
  "reqwest",
+ "same-file",
  "serde",
  "serde_json",
  "sha2",
@@ -2326,6 +2329,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-dialog",
  "tauri-plugin-sql",
+ "windows-sys 0.61.2",
  "zip",
 ]
 

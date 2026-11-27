@@ -1,0 +1,649 @@
+{
+  "syntheticSources": true,
+  "actualCudaExtraction": true,
+  "notAutonomousComparison": true,
+  "materials": [
+    {
+      "provenanceLocked": false,
+      "record": {
+        "source": {
+          "raw": {
+            "id": "task044-known-park",
+            "text": "2026-10-01，公园因检修关闭。我决定取消那天的跑步，改天再去。",
+            "submittedAtMs": 1793188800000
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "task044-reviewed-independent-0"
+        },
+        "semantic": {
+          "sourceId": "task044-known-park",
+          "wire": {
+            "recommendedInteractionAction": "NO_QUESTION",
+            "sourceTurnId": "task044-known-park",
+            "items": [
+              {
+                "endorsement": "unknown",
+                "id": "item_1",
+                "kind": "event",
+                "meaning": "2026-10-01，公园因检修关闭。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "2026-10-01，公园因检修关闭。",
+                  "sourceTurnId": "task044-known-park"
+                },
+                "temporalScope": "past"
+              },
+              {
+                "endorsement": "unknown",
+                "id": "item_2",
+                "kind": "decision",
+                "meaning": "决定取消那天的跑步，改天再去。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "我决定取消那天的跑步，改天再去。",
+                  "sourceTurnId": "task044-known-park"
+                },
+                "temporalScope": "past"
+              }
+            ]
+          },
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "ACTUAL_CUDA_TASK044",
+            "modelSha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+          }
+        },
+        "semanticRevision": 1,
+        "rank": 0,
+        "retrievalScore": 0,
+        "signals": [],
+        "lane": "SIMILARITY_OPPORTUNITY"
+      }
+    },
+    {
+      "provenanceLocked": false,
+      "record": {
+        "source": {
+          "raw": {
+            "id": "task044-known-track",
+            "text": "2026-10-03，我到跑道时发现入口封闭维修。我取消了当次跑步，准备下次再来。",
+            "submittedAtMs": 1793188800000
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "task044-reviewed-independent-1"
+        },
+        "semantic": {
+          "sourceId": "task044-known-track",
+          "wire": {
+            "recommendedInteractionAction": "NO_QUESTION",
+            "sourceTurnId": "task044-known-track",
+            "items": [
+              {
+                "endorsement": "explicit",
+                "id": "item_1",
+                "kind": "event",
+                "meaning": "2026-10-03，用户到达跑道时发现入口因维修而封闭。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "2026-10-03，我到跑道时发现入口封闭维修。",
+                  "sourceTurnId": "task044-known-track"
+                },
+                "temporalScope": "past"
+              },
+              {
+                "endorsement": "explicit",
+                "id": "item_2",
+                "kind": "decision",
+                "meaning": "用户取消了当次跑步，并计划下次再来。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "我取消了当次跑步，准备下次再来。",
+                  "sourceTurnId": "task044-known-track"
+                },
+                "temporalScope": "past"
+              }
+            ]
+          },
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "ACTUAL_CUDA_TASK044",
+            "modelSha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+          }
+        },
+        "semanticRevision": 1,
+        "rank": 0,
+        "retrievalScore": 0,
+        "signals": [],
+        "lane": "SIMILARITY_OPPORTUNITY"
+      }
+    }
+  ],
+  "review": {
+    "currentSourceId": "task044-known-track",
+    "scope": "仅限这两次室外跑步场地临时不可用时的当次安排，不推广其他情境或稳定人格",
+    "explicitlyReviewed": true,
+    "selections": [
+      {
+        "sourceId": "task044-known-park",
+        "itemId": "item_2",
+        "role": "SUPPORTING",
+        "sameContext": true,
+        "rationale": "显式人工来源比较：两次场地不可用时取消当次跑步，不是自动关系判定。",
+        "reportedDate": "2026-10-01"
+      },
+      {
+        "sourceId": "task044-known-track",
+        "itemId": "item_2",
+        "role": "SUPPORTING",
+        "sameContext": true,
+        "rationale": "显式人工来源比较：两次场地不可用时取消当次跑步，不是自动关系判定。",
+        "reportedDate": "2026-10-03"
+      }
+    ]
+  },
+  "publication": {
+    "type": "publish",
+    "nodes": [
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:RAW_SOURCE:1",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "raw": {
+            "id": "task044-known-park",
+            "text": "2026-10-01，公园因检修关闭。我决定取消那天的跑步，改天再去。",
+            "submittedAtMs": 1793188800000
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "task044-reviewed-independent-0",
+          "reportedTime": {
+            "isoDate": "2026-10-01",
+            "excerpt": "2026-10-01"
+          }
+        },
+        "dependencies": [],
+        "auditLinks": [],
+        "createdAt": 1793237156662,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:2",
+        "kind": "SEMANTIC_PROPOSAL",
+        "payload": {
+          "sourceId": "task044-known-park",
+          "wire": {
+            "recommendedInteractionAction": "NO_QUESTION",
+            "sourceTurnId": "task044-known-park",
+            "items": [
+              {
+                "endorsement": "unknown",
+                "id": "item_1",
+                "kind": "event",
+                "meaning": "2026-10-01，公园因检修关闭。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "2026-10-01，公园因检修关闭。",
+                  "sourceTurnId": "task044-known-park"
+                },
+                "temporalScope": "past"
+              },
+              {
+                "endorsement": "unknown",
+                "id": "item_2",
+                "kind": "decision",
+                "meaning": "决定取消那天的跑步，改天再去。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "我决定取消那天的跑步，改天再去。",
+                  "sourceTurnId": "task044-known-park"
+                },
+                "temporalScope": "past"
+              }
+            ]
+          },
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "ACTUAL_CUDA_TASK044",
+            "modelSha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+          }
+        },
+        "dependencies": [
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:RAW_SOURCE:1"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793237156663,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:RAW_SOURCE:3",
+        "kind": "RAW_SOURCE",
+        "payload": {
+          "raw": {
+            "id": "task044-known-track",
+            "text": "2026-10-03，我到跑道时发现入口封闭维修。我取消了当次跑步，准备下次再来。",
+            "submittedAtMs": 1793188800000
+          },
+          "origin": "USER_VOLUNTEERED",
+          "episodeId": "task044-reviewed-independent-1",
+          "reportedTime": {
+            "isoDate": "2026-10-03",
+            "excerpt": "2026-10-03"
+          }
+        },
+        "dependencies": [],
+        "auditLinks": [],
+        "createdAt": 1793237156663,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:4",
+        "kind": "SEMANTIC_PROPOSAL",
+        "payload": {
+          "sourceId": "task044-known-track",
+          "wire": {
+            "recommendedInteractionAction": "NO_QUESTION",
+            "sourceTurnId": "task044-known-track",
+            "items": [
+              {
+                "endorsement": "explicit",
+                "id": "item_1",
+                "kind": "event",
+                "meaning": "2026-10-03，用户到达跑道时发现入口因维修而封闭。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "2026-10-03，我到跑道时发现入口封闭维修。",
+                  "sourceTurnId": "task044-known-track"
+                },
+                "temporalScope": "past"
+              },
+              {
+                "endorsement": "explicit",
+                "id": "item_2",
+                "kind": "decision",
+                "meaning": "用户取消了当次跑步，并计划下次再来。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "我取消了当次跑步，准备下次再来。",
+                  "sourceTurnId": "task044-known-track"
+                },
+                "temporalScope": "past"
+              }
+            ]
+          },
+          "authority": "UNCONFIRMED",
+          "providerIdentity": {
+            "provider": "ACTUAL_CUDA_TASK044",
+            "modelSha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+          }
+        },
+        "dependencies": [
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:RAW_SOURCE:3"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793237156663,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:GROUNDING:5",
+        "kind": "GROUNDING",
+        "payload": {
+          "frame": {
+            "claim": "我取消了当次跑步，准备下次再来。",
+            "context": "仅限这两次室外跑步场地临时不可用时的当次安排，不推广其他情境或稳定人格",
+            "scope": "POSSIBLE_RECURRING_PATTERN",
+            "relevanceItemId": "item_2",
+            "goal": "仅限这两次室外跑步场地临时不可用时的当次安排，不推广其他情境或稳定人格",
+            "explicitlyRequested": true,
+            "historyAllowed": true,
+            "excludedSourceIds": []
+          },
+          "comparisons": [
+            {
+              "sourceId": "task044-known-park",
+              "itemIds": [
+                "item_2"
+              ],
+              "role": "SUPPORTING",
+              "aspect": "RESPONSE",
+              "reason": "显式人工来源比较：两次场地不可用时取消当次跑步，不是自动关系判定。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "reviewedBy": "USER"
+            },
+            {
+              "sourceId": "task044-known-track",
+              "itemIds": [
+                "item_2"
+              ],
+              "role": "SUPPORTING",
+              "aspect": "RESPONSE",
+              "reason": "显式人工来源比较：两次场地不可用时取消当次跑步，不是自动关系判定。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "reviewedBy": "USER"
+            }
+          ]
+        },
+        "dependencies": [
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:2",
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:4"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793237156663,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:CONNECTION:6",
+        "kind": "CONNECTION",
+        "payload": {
+          "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:CONNECTION:6",
+          "disposition": "POTENTIALLY_RELEVANT_HISTORY",
+          "currentSourceId": "task044-known-track",
+          "historicalSourceId": "task044-known-park",
+          "aspect": "RESPONSE",
+          "whyRelevant": "显式人工来源比较：两次场地不可用时取消当次跑步，不是自动关系判定。",
+          "interpretationOrigin": "USER",
+          "evidenceRole": "SUPPORTING",
+          "context": "SAME_REVIEWED_CONTEXT",
+          "source": {
+            "sourceId": "task044-known-park",
+            "raw": {
+              "id": "task044-known-park",
+              "text": "2026-10-01，公园因检修关闭。我决定取消那天的跑步，改天再去。",
+              "submittedAtMs": 1793188800000
+            },
+            "origin": "USER_VOLUNTEERED",
+            "episodeId": "task044-reviewed-independent-0",
+            "reportedTime": {
+              "isoDate": "2026-10-01",
+              "excerpt": "2026-10-01"
+            },
+            "semanticNodeId": "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:2",
+            "providerIdentity": {
+              "provider": "ACTUAL_CUDA_TASK044",
+              "modelSha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+            },
+            "items": [
+              {
+                "endorsement": "unknown",
+                "id": "item_2",
+                "kind": "decision",
+                "meaning": "决定取消那天的跑步，改天再去。",
+                "modality": "reported",
+                "perspective": "user",
+                "support": {
+                  "excerpt": "我决定取消那天的跑步，改天再去。",
+                  "sourceTurnId": "task044-known-park"
+                },
+                "temporalScope": "past"
+              }
+            ]
+          }
+        },
+        "dependencies": [
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:GROUNDING:5",
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:2"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793237156663,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:EVIDENCE_SET:7",
+        "kind": "EVIDENCE_SET",
+        "payload": {
+          "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:EVIDENCE_SET:7",
+          "claim": "我取消了当次跑步，准备下次再来。",
+          "frame": {
+            "claim": "我取消了当次跑步，准备下次再来。",
+            "context": "仅限这两次室外跑步场地临时不可用时的当次安排，不推广其他情境或稳定人格",
+            "scope": "POSSIBLE_RECURRING_PATTERN",
+            "relevanceItemId": "item_2",
+            "goal": "仅限这两次室外跑步场地临时不可用时的当次安排，不推广其他情境或稳定人格",
+            "explicitlyRequested": true,
+            "historyAllowed": true,
+            "excludedSourceIds": []
+          },
+          "currentSourceId": "task044-known-track",
+          "examinedSourceIds": [
+            "task044-known-track",
+            "task044-known-park"
+          ],
+          "entries": [
+            {
+              "role": "SUPPORTING",
+              "source": {
+                "sourceId": "task044-known-park",
+                "raw": {
+                  "id": "task044-known-park",
+                  "text": "2026-10-01，公园因检修关闭。我决定取消那天的跑步，改天再去。",
+                  "submittedAtMs": 1793188800000
+                },
+                "origin": "USER_VOLUNTEERED",
+                "episodeId": "task044-reviewed-independent-0",
+                "reportedTime": {
+                  "isoDate": "2026-10-01",
+                  "excerpt": "2026-10-01"
+                },
+                "semanticNodeId": "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:2",
+                "providerIdentity": {
+                  "provider": "ACTUAL_CUDA_TASK044",
+                  "modelSha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+                },
+                "items": [
+                  {
+                    "endorsement": "unknown",
+                    "id": "item_2",
+                    "kind": "decision",
+                    "meaning": "决定取消那天的跑步，改天再去。",
+                    "modality": "reported",
+                    "perspective": "user",
+                    "support": {
+                      "excerpt": "我决定取消那天的跑步，改天再去。",
+                      "sourceTurnId": "task044-known-park"
+                    },
+                    "temporalScope": "past"
+                  }
+                ]
+              },
+              "rationale": "显式人工来源比较：两次场地不可用时取消当次跑步，不是自动关系判定。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "independentSupportEligible": true,
+              "evidenceLineageId": "episode:task044-reviewed-independent-0"
+            },
+            {
+              "role": "SUPPORTING",
+              "source": {
+                "sourceId": "task044-known-track",
+                "raw": {
+                  "id": "task044-known-track",
+                  "text": "2026-10-03，我到跑道时发现入口封闭维修。我取消了当次跑步，准备下次再来。",
+                  "submittedAtMs": 1793188800000
+                },
+                "origin": "USER_VOLUNTEERED",
+                "episodeId": "task044-reviewed-independent-1",
+                "reportedTime": {
+                  "isoDate": "2026-10-03",
+                  "excerpt": "2026-10-03"
+                },
+                "semanticNodeId": "a2c31e09-4910-4354-b387-894aa12fa1b3:SEMANTIC_PROPOSAL:4",
+                "providerIdentity": {
+                  "provider": "ACTUAL_CUDA_TASK044",
+                  "modelSha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+                },
+                "items": [
+                  {
+                    "endorsement": "explicit",
+                    "id": "item_2",
+                    "kind": "decision",
+                    "meaning": "用户取消了当次跑步，并计划下次再来。",
+                    "modality": "reported",
+                    "perspective": "user",
+                    "support": {
+                      "excerpt": "我取消了当次跑步，准备下次再来。",
+                      "sourceTurnId": "task044-known-track"
+                    },
+                    "temporalScope": "past"
+                  }
+                ]
+              },
+              "rationale": "显式人工来源比较：两次场地不可用时取消当次跑步，不是自动关系判定。",
+              "context": "SAME_REVIEWED_CONTEXT",
+              "independentSupportEligible": true,
+              "evidenceLineageId": "episode:task044-reviewed-independent-1"
+            }
+          ],
+          "selectedScopeComplete": true,
+          "authority": "UNCONFIRMED"
+        },
+        "dependencies": [
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:GROUNDING:5",
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:CONNECTION:6"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793237156663,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:REASONING_PROPOSAL:8",
+        "kind": "REASONING_PROPOSAL",
+        "payload": {
+          "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:REASONING_PROPOSAL:8",
+          "authority": "REASONING_PROPOSAL",
+          "mechanism": "CONTROLLED_BOUNDED_RECURRENCE_V1",
+          "evidenceSetId": "a2c31e09-4910-4354-b387-894aa12fa1b3:EVIDENCE_SET:7",
+          "outcome": "CANDIDATE_PROPOSED",
+          "steps": [
+            {
+              "rule": "REPORTED_NOT_VERIFIED",
+              "evidenceSourceIds": [
+                "task044-known-track",
+                "task044-known-park"
+              ],
+              "observation": "Attributed source reports, not objectively verified facts."
+            },
+            {
+              "rule": "INDEPENDENCE_NOT_RECORD_COUNT",
+              "evidenceSourceIds": [
+                "task044-known-park",
+                "task044-known-track"
+              ],
+              "observation": "Retellings, clarification and endorsements do not add independent episodes."
+            },
+            {
+              "rule": "CONTEXT_SCOPE",
+              "evidenceSourceIds": [],
+              "observation": "Context differences cannot be silently transferred into a pattern."
+            },
+            {
+              "rule": "COUNTEREVIDENCE_CHECK",
+              "evidenceSourceIds": [],
+              "observation": "Any selected contrary report prevents this first recurrence mechanism from generalizing."
+            },
+            {
+              "rule": "CORRECTION_CHECK",
+              "evidenceSourceIds": [],
+              "observation": "Unreconciled user correction withdraws prior reliance; it is not another supporting episode."
+            },
+            {
+              "rule": "TIME_CHECK",
+              "evidenceSourceIds": [
+                "task044-known-park",
+                "task044-known-track"
+              ],
+              "observation": "Only explicitly reported dates were ordered; order is not causation."
+            },
+            {
+              "rule": "CLAIM_CEILING",
+              "evidenceSourceIds": [
+                "task044-known-park",
+                "task044-known-track"
+              ],
+              "observation": "Tentative recurrence within these explicitly identified episodes and reviewed context only."
+            }
+          ],
+          "unknowns": [],
+          "alternatives": [
+            "CONTEXT_LIMITED_NOT_IDENTITY",
+            "REPORTED_RECURRENCE_NOT_CAUSATION",
+            "UNEXAMINED_HISTORY_MAY_DIFFER"
+          ],
+          "eligibleSupportingSourceIds": [
+            "task044-known-park",
+            "task044-known-track"
+          ],
+          "temporalOrder": [
+            {
+              "sourceId": "task044-known-park",
+              "reportedDate": "2026-10-01"
+            },
+            {
+              "sourceId": "task044-known-track",
+              "reportedDate": "2026-10-03"
+            }
+          ],
+          "temporalOrderComplete": true,
+          "selfModelWriteAuthorized": false
+        },
+        "dependencies": [
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:EVIDENCE_SET:7"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793237156668,
+        "validity": "CURRENT"
+      },
+      {
+        "id": "a2c31e09-4910-4354-b387-894aa12fa1b3:CANDIDATE:9",
+        "kind": "CANDIDATE",
+        "payload": {
+          "candidateId": "a2c31e09-4910-4354-b387-894aa12fa1b3:CANDIDATE:9",
+          "proposer": "SYSTEM",
+          "statement": "我取消了当次跑步，准备下次再来。",
+          "statementKind": "RECURRENT_USER_REPORT_WITHIN_SELECTED_SCOPE",
+          "scope": {
+            "kind": "POSSIBLE_RECURRING_PATTERN",
+            "context": "仅限这两次室外跑步场地临时不可用时的当次安排，不推广其他情境或稳定人格",
+            "selectedSourceIds": [
+              "task044-known-track",
+              "task044-known-park"
+            ],
+            "reportedDates": [
+              {
+                "sourceId": "task044-known-park",
+                "reportedDate": "2026-10-01"
+              },
+              {
+                "sourceId": "task044-known-track",
+                "reportedDate": "2026-10-03"
+              }
+            ]
+          },
+          "supportingEvidence": [
+            "task044-known-park",
+            "task044-known-track"
+          ],
+          "counterevidence": [],
+          "contextDifferences": [],
+          "unknowns": [],
+          "epistemicStatus": "TENTATIVE_SELECTED_EXPERIENCES_ONLY",
+          "createdAt": 1793237156668,
+          "userReviewStatus": "PENDING",
+          "reasoningProposalId": "a2c31e09-4910-4354-b387-894aa12fa1b3:REASONING_PROPOSAL:8",
+          "selfModelWriteAuthorized": false
+        },
+        "dependencies": [
+          "a2c31e09-4910-4354-b387-894aa12fa1b3:REASONING_PROPOSAL:8"
+        ],
+        "auditLinks": [],
+        "createdAt": 1793237156668,
+        "validity": "CURRENT"
+      }
+    ],
+    "candidateNodeId": "a2c31e09-4910-4354-b387-894aa12fa1b3:CANDIDATE:9"
+  }
+}

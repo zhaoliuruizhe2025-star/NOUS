@@ -29,6 +29,7 @@ export interface SelfModelWorkspace {
   relations: { from: string; to: string; kind: string; authorizationId: string }[];
 }
 export type SelfModelOperation =
+  | { type: 'proposeSynthesis'; componentVersionIds: string[] }
   | { type: 'resumeProposal'; proposalId: string; proposalVersion: number }
   | { type: 'deleteAuthoredSource'; sourceId: string }
   | { type: 'proposeCandidate'; candidateId: string; candidateVersion: number; revisionType: RevisionType; targetEntryId?: string }
@@ -57,7 +58,7 @@ export function selfModelProposalEligibility(doc: CandidateWorkspace, v: Candida
   if (!eligibility.eligible || v.content?.contextDifferences.length) return false;
   const set = eligibility.proposal.evidenceSummary;
   const current = set.entries.find(e => e.source.sourceId === set.currentSourceId);
-  if (!current?.source.items.some(i => ['reflection', 'thought', 'decision', 'reason'].includes(i.kind))) return false;
+  if (!current?.source.items.some(i => ['reflection', 'thought', 'decision', 'reason', 'explicitBelief', 'opinion', 'value'].includes(i.kind))) return false;
   return set.entries.every(e => {
     const date = e.source.reportedTime;
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date.isoDate) || !date.excerpt.includes(date.isoDate) || !e.source.raw.text.includes(date.excerpt)) return false;

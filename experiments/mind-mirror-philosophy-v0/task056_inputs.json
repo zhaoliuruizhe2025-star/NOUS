@@ -1,0 +1,13 @@
+{
+  "authority": "SYNTHETIC_CURRENT_SOURCE_SEMANTICS_ONLY_NO_PAIR_OR_RELATION_ANNOTATIONS",
+  "records": [
+    {"id":"task056-1","raw":"Preparation guarantees success.","kind":"opinion","perspective":"user","modality":"reported","temporalScope":"current"},
+    {"id":"task056-2","raw":"I no longer believe “Preparation guarantees success.”.","kind":"correction","perspective":"user","modality":"reported","temporalScope":"current"},
+    {"id":"task056-3","raw":"At work I prefer predictable plans.","kind":"opinion","perspective":"user","modality":"reported","temporalScope":"current"},
+    {"id":"task056-4","raw":"On holiday I prefer spontaneous plans.","kind":"opinion","perspective":"user","modality":"reported","temporalScope":"current"},
+    {"id":"task056-5","raw":"My colleague says “Preparation guarantees success.”.","kind":"opinion","perspective":"quotedThirdParty","modality":"quoted","temporalScope":"current"},
+    {"id":"task056-6","raw":"If preparation might help, I may try it.","kind":"thought","perspective":"user","modality":"hypothetical","temporalScope":"future"},
+    {"id":"task056-7","raw":"我相信耐心有助于学习，但不能保证结果。","kind":"opinion","perspective":"user","modality":"reported","temporalScope":"current"},
+    {"id":"task056-8","raw":"The kettle clicked off while I was reading.","kind":"event","perspective":"user","modality":"reported","temporalScope":"past"}
+  ]
+}

@@ -23,7 +23,28 @@ export function DurableCandidateReview({ locale, store = nativeCandidateStore }:
     catch { if (mounted.current && ticket === generation.current) setError(true); }
     finally { if (mounted.current && ticket === generation.current) setBusy(false); }
   }, [store, resetForm]);
-  useEffect(() => { mounted.current = true; void Promise.resolve().then(() => { if (mounted.current) void reload(); }); const focus = () => void reload(); window.addEventListener('focus', focus); window.addEventListener('nous-data-changed',focus); return () => { mounted.current = false; cancelPending(); window.removeEventListener('focus', focus); window.removeEventListener('nous-data-changed',focus); }; }, [reload, cancelPending]);
+  useEffect(() => {
+    mounted.current = true;
+    void Promise.resolve().then(() => { if (mounted.current) void reload(); });
+    const refresh = () => void reload();
+    const events = ['focus', 'nous-data-changed'];
+    const discoveryPublished = () => {
+      const ticket = generation.current;
+      void store.load().then(next => {
+        if (mounted.current && generation.current === ticket) {
+          setDoc(current => !current || next.revision > current.revision ? next : current);
+        }
+      }).catch(() => { /* A manual reload is still available. */ });
+    };
+    events.forEach(event => window.addEventListener(event, refresh));
+    window.addEventListener('nous-discovery-published', discoveryPublished);
+    return () => {
+      mounted.current = false;
+      cancelPending();
+      events.forEach(event => window.removeEventListener(event, refresh));
+      window.removeEventListener('nous-discovery-published', discoveryPublished);
+    };
+  }, [reload, cancelPending, store]);
   async function commit(operation: CandidateOperation) {
     if (!doc || busy) return;
     const ticket = ++generation.current; setBusy(true); setReceipt('');
@@ -66,6 +87,6 @@ export function DurableCandidateReview({ locale, store = nativeCandidateStore }:
   const versions = doc ? latestCandidateVersions(doc) : [], pending = versions.filter(v => v.lifecycle === 'PENDING' && v.validity === 'CURRENT');
   return <section className="durable-review" aria-labelledby="durable-review-title"><h1 id="durable-review-title">{locale==='zh-CN'?'待你审核的理解':'Understandings for your review'}</h1><p>{copy.intro}</p>
     {error && <p role="alert">{copy.failure}</p>}{receipt&&<p role="status">{receipt}</p>}{busy && <p role="status">{copy.loading}</p>}<button className="secondary-button" type="button" disabled={busy} onClick={() => void reload()}>{copy.reload}</button>
-    {doc && (versions.length ? <>{pending.map(card)}{versions.length > pending.length && <details><summary>{copy.history}</summary>{versions.filter(v => !pending.includes(v)).map(card)}</details>}</> : <p>{locale==='zh-CN'?'目前没有需要审核的新理解。这可能只是因为还没有足够可比较的经历；原始记录仍在 Today。':'There is nothing new to review. There may not be enough comparable experiences yet; your original records remain in Today.'}</p>)}
+    {doc && (versions.length ? <>{pending.map(card)}{versions.length > pending.length && <details><summary>{copy.history}</summary>{versions.filter(v => !pending.includes(v)).map(card)}</details>}</> : <p>{copy.empty}</p>)}
   </section>;
 }

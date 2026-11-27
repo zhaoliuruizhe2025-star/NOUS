@@ -134,14 +134,40 @@ async fn save_answer_impl(database: &SharedSqlitePool, request: SaveAnswerReques
 }
 
 #[tauri::command]
-pub(crate) async fn save_onboarding_answer(database: State<'_, SharedSqlitePool>, request: SaveAnswerRequest) -> Result<OnboardingWorkspace, OnboardingError> {
-    save_answer_for_pool(database.inner(), request, now_ms()?).await
+pub(crate) async fn save_onboarding_answer(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    database: State<'_, SharedSqlitePool>,
+    request: SaveAnswerRequest,
+) -> Result<OnboardingWorkspace, OnboardingError> {
+    let time = now_ms()?;
+    authority
+        .with_source_write(
+            window.label(),
+            data_session.as_deref(),
+            save_answer_for_pool(database.inner(), request, time),
+        )
+        .await.map_err(|code| OnboardingError { code })?
 }
 
 #[tauri::command]
-pub(crate) async fn save_interaction_preference(database: State<'_, SharedSqlitePool>, request: SaveAnswerRequest) -> Result<OnboardingWorkspace, OnboardingError> {
+pub(crate) async fn save_interaction_preference(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    database: State<'_, SharedSqlitePool>,
+    request: SaveAnswerRequest,
+) -> Result<OnboardingWorkspace, OnboardingError> {
     if request.question_key != "interaction" { return Err(OnboardingError { code: "invalidQuestion" }); }
-    save_answer_impl(database.inner(), request, now_ms()?, true).await
+    let time = now_ms()?;
+    authority
+        .with_source_write(
+            window.label(),
+            data_session.as_deref(),
+            save_answer_impl(database.inner(), request, time, true),
+        )
+        .await.map_err(|code| OnboardingError { code })?
 }
 
 async fn advance_question_for_pool(database: &SharedSqlitePool, request: AdvanceQuestionRequest, time: i64) -> Result<OnboardingWorkspace, OnboardingError> {
@@ -160,20 +186,43 @@ async fn advance_question_for_pool(database: &SharedSqlitePool, request: Advance
 }
 
 #[tauri::command]
-pub(crate) async fn advance_onboarding_question(database: State<'_, SharedSqlitePool>, request: AdvanceQuestionRequest) -> Result<OnboardingWorkspace, OnboardingError> {
-    advance_question_for_pool(database.inner(), request, now_ms()?).await
+pub(crate) async fn advance_onboarding_question(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    database: State<'_, SharedSqlitePool>,
+    request: AdvanceQuestionRequest,
+) -> Result<OnboardingWorkspace, OnboardingError> {
+    let time = now_ms()?;
+    authority
+        .with_source_write(
+            window.label(),
+            data_session.as_deref(),
+            advance_question_for_pool(database.inner(), request, time),
+        )
+        .await.map_err(|code| OnboardingError { code })?
 }
 
 #[tauri::command]
-pub(crate) async fn finish_onboarding_calibration(database: State<'_, SharedSqlitePool>, request: FinishOnboardingRequest) -> Result<OnboardingWorkspace, OnboardingError> {
-    if !matches!(request.outcome.as_str(), "COMPLETED" | "SKIPPED") { return Err(OnboardingError { code: "invalidOutcome" }); }
-    let time = now_ms()?;
-    let mut connection = database.acquire_verified_connection().await.map_err(|_| OnboardingError { code: "storageUnavailable" })?;
-    let affected = sqlx::query("UPDATE onboarding_workspace SET status=?,current_question=4,revision=revision+1,updated_at_ms=?,completed_at_ms=? WHERE id=1 AND (?='SKIPPED' OR current_question=4)")
-        .bind(&request.outcome).bind(time).bind(time).bind(&request.outcome).execute(&mut **connection.connection()).await.map_err(|_| OnboardingError { code: "saveFailed" })?.rows_affected();
-    if affected != 1 { return Err(OnboardingError { code: "incompleteCalibration" }); }
-    drop(connection);
-    load(database.inner()).await
+pub(crate) async fn finish_onboarding_calibration(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    database: State<'_, SharedSqlitePool>,
+    request: FinishOnboardingRequest,
+) -> Result<OnboardingWorkspace, OnboardingError> {
+    authority
+        .with_source_write(window.label(), data_session.as_deref(), async {
+            if !matches!(request.outcome.as_str(), "COMPLETED" | "SKIPPED") { return Err(OnboardingError { code: "invalidOutcome" }); }
+            let time = now_ms()?;
+            let mut connection = database.acquire_verified_connection().await.map_err(|_| OnboardingError { code: "storageUnavailable" })?;
+            let affected = sqlx::query("UPDATE onboarding_workspace SET status=?,current_question=4,revision=revision+1,updated_at_ms=?,completed_at_ms=? WHERE id=1 AND (?='SKIPPED' OR current_question=4)")
+            .bind(&request.outcome).bind(time).bind(time).bind(&request.outcome).execute(&mut **connection.connection()).await.map_err(|_| OnboardingError { code: "saveFailed" })?.rows_affected();
+            if affected != 1 { return Err(OnboardingError { code: "incompleteCalibration" }); }
+            drop(connection);
+            load(database.inner()).await
+        })
+        .await.map_err(|code| OnboardingError { code })?
 }
 
 async fn delete_answer_for_pool(database: &SharedSqlitePool, request: DeleteAnswerRequest, time: i64) -> Result<OnboardingWorkspace, OnboardingError> {
@@ -189,8 +238,21 @@ async fn delete_answer_for_pool(database: &SharedSqlitePool, request: DeleteAnsw
 }
 
 #[tauri::command]
-pub(crate) async fn delete_onboarding_answer(database: State<'_, SharedSqlitePool>, request: DeleteAnswerRequest) -> Result<OnboardingWorkspace, OnboardingError> {
-    delete_answer_for_pool(database.inner(), request, now_ms()?).await
+pub(crate) async fn delete_onboarding_answer(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
+    database: State<'_, SharedSqlitePool>,
+    request: DeleteAnswerRequest,
+) -> Result<OnboardingWorkspace, OnboardingError> {
+    let time = now_ms()?;
+    authority
+        .with_source_write(
+            window.label(),
+            data_session.as_deref(),
+            delete_answer_for_pool(database.inner(), request, time),
+        )
+        .await.map_err(|code| OnboardingError { code })?
 }
 
 #[cfg(test)]

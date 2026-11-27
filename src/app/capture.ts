@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invokeSourceWrite } from "./native_interaction";
 import type { RawUserTurn } from "./raw_user_turn";
 
 export type SourceReceipt = Pick<RawUserTurn, "id" | "submittedAtMs" | "text">;
@@ -102,5 +102,5 @@ export function buildSaveRequest(
 export async function saveStructuredCapture(
   request: SaveStructuredCaptureRequest,
 ): Promise<SavedStructuredCapture> {
-  return invoke<SavedStructuredCapture>("save_structured_capture", { request });
+  return invokeSourceWrite<SavedStructuredCapture>("save_structured_capture", { request });
 }

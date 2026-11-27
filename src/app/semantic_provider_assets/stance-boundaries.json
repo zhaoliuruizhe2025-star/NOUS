@@ -1,0 +1,55 @@
+{
+  "clause": "[^.!?;。！？；\\r\\n]+",
+  "independentClause": "[^.!?;,。！？；，\"”」』\\r\\n]+",
+  "inference": "^(?:(?:(?:but |however,? )?(?:that|this|it) (?:does not|doesn['’]t|did not|didn['’]t|cannot|can['’]t) (?:mean|show|prove|imply|establish)\\b)|(?:(?:但|不过)?(?:这件事|那件事|这|那)(?:也|并|却)?(?:不(?:代表|意味着|说明|表明|等于|证明)|不能(?:代表|说明|证明|表明|推出))))",
+  "quote": "(?:\\b(?:(?:my|our) [a-z]+(?:[- ][a-z]+)?|he|she|they) (?:said|told me|wrote|asked)\\b\\s*[,：:]?\\s*|(?:他|她|他们|她们|朋友|同事|妈妈|爸爸|老师)(?:对我)?(?:说|写道|问)[，：:]?\\s*)(?:\"[^\"\\r\\n]+\"|“[^”\\r\\n]+”|「[^」\\r\\n]+」|『[^』\\r\\n]+』|‘(?:[^’\\r\\n]|’[a-z]+)+’|'(?:[^'\\r\\n]|'[a-z]+)+')",
+  "reported": "^(?:\\b(?:(?:my|our) [a-z]+(?:[- ][a-z]+)?|he|she|they) (?:said|told me|wrote|thinks?|believes?)\\b|(?:他|她|他们|她们|朋友|同事|妈妈|爸爸|老师)(?:对我)?(?:说|写道|认为|觉得))",
+  "negative": "^(?:i (?:still )?(?:(?:do|did|does|am|was|will|would|can|could|have|has|had|should) not|never) (.+)|我(?:还|并|当时|现在|从来|从|也|仍然|仍)?(?:没有|没|未曾|未能|不)(.+))$",
+  "uncertainty": "^(?:i (?:still )?(?:do|did) not (?:know|think|believe)(?: that| whether| if)? (.+)|i (?:am|was) not (?:sure|certain)(?: that| whether| if)? (.+)|我(?:现在|当时|还|并|也|仍|仍然)?不(?:知道|确定|认为|觉得)(.+))$",
+  "stance": "^(?:(?:i|you) (do not |did not |never )?(support|oppose|agree with|disagree with) (.+)|(?:我|你)(从不|不)?(赞成|支持|反对|同意)(.+))$",
+  "opposingStances": [
+    [
+      "support",
+      "oppose"
+    ],
+    [
+      "agree with",
+      "disagree with"
+    ],
+    [
+      "支持",
+      "反对"
+    ],
+    [
+      "赞成",
+      "反对"
+    ],
+    [
+      "同意",
+      "反对"
+    ]
+  ],
+  "lead": "^(?:(?:but|however|and)\\s+|(?:但是|可是|不过|然而|但))",
+  "contractions": {
+    "can't": "can not",
+    "cannot": "can not",
+    "won't": "will not",
+    "don't": "do not",
+    "doesn't": "does not",
+    "didn't": "did not",
+    "isn't": "is not",
+    "aren't": "are not",
+    "wasn't": "was not",
+    "weren't": "were not",
+    "haven't": "have not",
+    "hasn't": "has not",
+    "hadn't": "had not",
+    "wouldn't": "would not",
+    "couldn't": "could not",
+    "shouldn't": "should not",
+    "i'm": "i am",
+    "you're": "you are"
+  },
+  "certainty": "^(?:i (?:know|think|believe|am sure|am certain)(?: that)? |我(?:现在|当时)?(?:知道|确定|认为|觉得))",
+  "disavowal": "^(?:(?:that|this|it) is not my (?:belief|view|opinion)\\b|i (?:do not (?:endorse|share|agree with)|am (?:only|just) quoting)\\b|(?:这|那)(?:并)?不是我的(?:信念|看法|观点)|我(?:只是在?引用|(?:并)?不(?:认同|赞成|同意)))"
+}

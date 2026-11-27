@@ -89,10 +89,11 @@ describe("structured history inspect boundary", () => {
   it("keeps saved details available in Today and Settings", () => {
     const app = readRepositoryFile("src/app/App.tsx");
 
-    expect(app).toContain('useState<ProductArea>("home")');
+    expect(app).toContain('__NOUS_TASK052_BUILD__ ? "self" : onboardingPreview() === "first" ? "home" : "entrance"');
     expect(app).toContain('onClick={() => onOpen("saved")}');
     expect(app).toContain('selfPanel === "saved" ?');
     expect(app).toContain('className="today-details"');
-    expect(app).toContain('<StructuredHistory messages={messages} refreshGeneration={historyRefreshGeneration} />');
+    const refreshedHistory = "<StructuredHistory messages={messages} refreshGeneration={historyRefreshGeneration} onDeleted={refreshStructuredHistory} />";
+    expect(app.split(refreshedHistory)).toHaveLength(3);
   });
 });

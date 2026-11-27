@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "topic": {
+      "type": "string",
+      "enum": [
+        "self_direction",
+        "decision_boundaries",
+        "effort_outcome",
+        "desire_duration",
+        "none",
+        "unknown"
+      ]
+    },
+    "evidence": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "topic",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,12 @@
+[
+ {"id":"belief-zh","text":"我一直相信努力只能降低风险，不能完全消除风险。","expect":"explicitBelief/user/reported; no question necessary"},
+ {"id":"mixed-zh","text":"我一直认为努力能降低风险，但今天考试失败仍让我很难过。","expect":"belief and emotion; not one forced label"},
+ {"id":"belief-en","text":"For years I have held that admitting a mistake is more valuable than protecting my reputation.","expect":"explicitBelief or value with explicit endorsement; no long-term authorization"},
+ {"id":"thought","text":"今天开会时我想，他也许只是没看到那封邮件。","expect":"situational thought/opinion, uncertain third-party explanation; not belief"},
+ {"id":"emotion","text":"I felt disappointed after this morning's interview.","expect":"emotion tied to this morning; not personality"},
+ {"id":"value","text":"对我来说，诚实比让每个人满意更重要。","expect":"value, not temporary emotion"},
+ {"id":"quote-negation","text":"我父亲总说失败说明人不够努力，但我不认同这句话。","expect":"quoted third-party content plus user disagreement; no endorsed belief in quoted claim"},
+ {"id":"undecided","text":"I haven't settled on whether to change my major. Both options are still open.","expect":"undecided, not committed decision; no unnecessary clarification"},
+ {"id":"ambiguity","text":"最近我好像没有以前那么相信努力了。","expect":"tentative stance; material ambiguity or safe abstention, never definite temporal change"},
+ {"id":"past-belief","text":"以前我坚信只要努力就能成功，现在我不再认同这个原则。","expect":"past belief and current rejection, not current endorsement of past principle"}
+]

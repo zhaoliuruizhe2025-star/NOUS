@@ -1,0 +1,68 @@
+.immersive-space-session .space-layer.life-paths-layer {
+  background: #131b2d;
+}
+
+@media (min-width: 601px) {
+  .immersive-space-session .space-layer.life-paths-layer {
+    width: min(640px, calc(100vw - 40px));
+  }
+}
+
+.life-paths {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  overflow-wrap: anywhere;
+}
+
+.life-paths > h2, .life-paths p {
+  margin-block: 0;
+}
+
+.life-paths__options article p + p {
+  margin-top: .55rem;
+}
+
+.life-paths fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.life-paths label, .life-paths__history {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.life-paths input, .life-paths select {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.life-paths__options {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin-block: .75rem;
+}
+
+.life-paths__options article, .life-paths__history {
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: .85rem;
+}
+
+.life-paths button {
+  justify-self: start;
+}
+
+.life-paths details {
+  margin-block: .75rem;
+}
+
+.life-paths blockquote {
+  margin-inline: 0;
+  white-space: pre-wrap;
+}

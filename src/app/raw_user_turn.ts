@@ -1,3 +1,4 @@
+import { invokeSourceWrite } from "./native_interaction";
 import { invoke } from "@tauri-apps/api/core";
 
 export interface RawUserTurn {
@@ -11,7 +12,7 @@ export interface RawUserTurnCommandError {
 }
 
 export function submitRawUserTurn(id: string, text: string): Promise<RawUserTurn> {
-  return invoke<RawUserTurn>("submit_raw_user_turn", { request: { id, text } });
+  return invokeSourceWrite<RawUserTurn>("submit_raw_user_turn", { request: { id, text } });
 }
 
 export function loadRawUserTurns(): Promise<RawUserTurn[]> {

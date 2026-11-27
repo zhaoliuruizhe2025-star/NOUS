@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invokeSourceWrite } from "./native_interaction";
 import type { RawUserTurn } from "./raw_user_turn";
 
 /** A committed source receipt, not an interpretation or a model proposal. */
@@ -14,7 +14,7 @@ export async function submitExperienceEntry(
   text: string,
 ): Promise<SavedExperienceEntry> {
   if (!id.trim() || !text.trim()) throw { code: "invalidTurn" };
-  const result = await invoke<SavedExperienceEntry>("submit_experience_entry", {
+  const result = await invokeSourceWrite<SavedExperienceEntry>("submit_experience_entry", {
     request: { id, text },
   });
   // A malformed/lost receipt is not confirmed success. Keep the original ID/text

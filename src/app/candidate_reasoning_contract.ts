@@ -8,7 +8,7 @@ export type EvidenceRole = 'SUPPORTING' | 'COUNTEREVIDENCE' | 'CONTEXT_DIFFERENC
   'TEMPORAL_CHANGE' | 'UNKNOWN' | 'USER_CORRECTION';
 export type Aspect = 'SITUATION' | 'EMOTION' | 'RESPONSE' | 'DECISION' | 'REASON' | 'OUTCOME';
 export type CandidateScope = 'CURRENT_SITUATION' | 'POSSIBLE_RECURRING_PATTERN' |
-  'POSSIBLE_PREFERENCE_VALUE' | 'POSSIBLE_TEMPORAL_CHANGE' | 'POSSIBLE_DECISION_TENDENCY';
+  'POSSIBLE_PREFERENCE_VALUE' | 'POSSIBLE_TEMPORAL_CHANGE' | 'POSSIBLE_DECISION_TENDENCY' | 'POSSIBLE_CROSS_RECORD_INTERPRETATION';
 export type ReviewAction = 'ACCEPT' | 'PARTIALLY_ACCEPT' | 'REJECT' | 'CORRECT' | 'DEFER';
 export type NodeKind = 'RAW_SOURCE' | 'SEMANTIC_PROPOSAL' | 'GROUNDING' | 'CONNECTION' |
   'EVIDENCE_SET' | 'REASONING_PROPOSAL' | 'CANDIDATE' | 'REVIEW_EVENT' | 'CORRECTION_EVENT';
@@ -126,7 +126,7 @@ export interface CandidateUnderstanding {
   candidateId: string;
   proposer: 'SYSTEM';
   statement: string;
-  statementKind: 'RECURRENT_USER_REPORT_WITHIN_SELECTED_SCOPE';
+  statementKind: 'RECURRENT_USER_REPORT_WITHIN_SELECTED_SCOPE' | 'PROVISIONAL_MULTI_RECORD_INTERPRETATION';
   scope: { kind: CandidateScope; context: string; selectedSourceIds: string[]; reportedDates: ReasoningProposal['temporalOrder'] };
   supportingEvidence: string[];
   counterevidence: string[];

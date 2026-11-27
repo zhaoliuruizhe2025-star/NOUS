@@ -1,0 +1,10 @@
+{
+  "format": "TASK061_OWNER_TRIAL_SYNTHETIC_ONLY",
+  "records": [
+    {"id":"task061-a1","raw":"准备一定带来成功。","kind":"opinion","modality":"reported","temporalScope":"past"},
+    {"id":"task061-a2","raw":"我不再相信“准备一定带来成功。”","kind":"correction","modality":"reported","temporalScope":"current"},
+    {"id":"task061-b1","raw":"我重视自由。","kind":"opinion","modality":"reported","temporalScope":"current"},
+    {"id":"task061-b2","raw":"我也重视责任。","kind":"opinion","modality":"reported","temporalScope":"current"},
+    {"id":"task061-c1","raw":"也许我该换个方向吧，还没想清楚。","kind":"thought","modality":"tentative","temporalScope":"current"}
+  ]
+}

@@ -17,7 +17,10 @@ export async function understandStartingAnswers(workspace:StoryWorkspace,retryFa
   active.add(answer.sourceId);
   void loadCurrentConnectSources(answer.sourceId).then(async sources=>{
    if(sources.length!==1)return;
-   await appCognitiveLoop.start({source:sources[0],persistence:'saved',candidateCreated:false,selfModelChanged:false},{revision:crypto.randomUUID(),purpose:'record',goal:'Organize only the explicit content of this starting answer. No personality or cross-experience inference.',controls:['NO_MORE_QUESTIONS']},true);
+   const context = answer.questionKey === 'misunderstood'
+     ? 'The user is answering how they DO NOT want others to misunderstand them. A named unwanted label is not an endorsed self-trait. Preserve this question scope even when the answer is a fragment.'
+     : answer.questionKey === 'belief' ? 'The user is discussing a belief or view and how it formed or changed. The question alone does not establish endorsement or stability.' : '';
+   await appCognitiveLoop.start({source:sources[0],persistence:'saved',candidateCreated:false,selfModelChanged:false},{revision:crypto.randomUUID(),purpose:'record',goal:`Organize only the explicit content of this starting answer. No personality or cross-experience inference. ${context}`,controls:['NO_MORE_QUESTIONS']},true);
   }).finally(()=>active.delete(answer.sourceId)).catch(()=>undefined);
  }
 }

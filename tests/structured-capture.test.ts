@@ -94,7 +94,7 @@ describe("structured capture frontend boundary", () => {
     expect(component).toContain('onClick={handleSave}');
     expect(component).toContain('onClick={reset}');
     expect(component).toContain('setRawInput("")');
-    expect(api).toContain('invoke<SavedStructuredCapture>("save_structured_capture", { request })');
+    expect(api).toContain('invokeSourceWrite<SavedStructuredCapture>("save_structured_capture", { request })');
     expect(api).not.toContain("rawInput");
     expect(api).not.toContain("persistenceIntent");
   });

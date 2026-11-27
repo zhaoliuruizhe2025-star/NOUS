@@ -61,41 +61,71 @@ pub(crate) fn terms(text: &str) -> BTreeSet<String> {
     result
 }
 
+// The local retrieval vocabulary is shared with direct related-record search.
+const TOPIC_WORDS: [(&str, &[&str]); 6] = [
+    (
+        "work",
+        &["work", "job", "career", "工作", "职业"],
+    ),
+    (
+        "study",
+        &["course", "exam", "school", "学业", "课程", "考试"],
+    ),
+    (
+        "exercise",
+        &["exercise", "jog", "running", "锻炼", "跑步", "运动"],
+    ),
+    ("opportunity", &["opportunity", "offer", "机会", "邀约"]),
+    ("sleep", &["sleep", "睡眠", "睡觉"]),
+    ("pressure", &["pressure", "stress", "压力"]),
+];
+
+// The unqualified word "running" also describes operating equipment or software.
+pub(crate) const RUNNING_ACTIVITY: &str = r"(?i:\b(?:went|go|gone|out)\s+running\b)";
+
+/// Exact English token or Chinese phrase cues for a direct user lookup. The
+/// interpretation matcher below retains its original prefix behavior.
+pub(crate) fn record_topic_words(text: &str) -> Vec<&'static str> {
+    let lexical = terms(text);
+    let running_as_activity = text.eq_ignore_ascii_case("running")
+        || (lexical.contains("running")
+            && regex::Regex::new(RUNNING_ACTIVITY)
+                .expect("valid activity cue")
+                .is_match(text));
+    TOPIC_WORDS
+        .into_iter()
+        .filter(|(_, words)| {
+            words.iter().any(|word| {
+                if word.is_ascii() {
+                    lexical.contains(*word) && (*word != "running" || running_as_activity)
+                } else {
+                    text.contains(*word)
+                }
+            })
+        })
+        .flat_map(|(_, words)| words.iter().copied())
+        .collect()
+}
+
 fn topics(t: &str) -> BTreeSet<String> {
     let x = t.to_lowercase();
     let lexical = terms(&x);
     // Small engineering vocabulary, not a psychological ontology. No user properties.
-    [
-        (
-            "work",
-            &["work", "job", "career", "工作", "职业"] as &[&str],
-        ),
-        (
-            "study",
-            &["course", "exam", "school", "学业", "课程", "考试"],
-        ),
-        (
-            "exercise",
-            &["exercise", "jog", "running", "锻炼", "跑步", "运动"],
-        ),
-        ("opportunity", &["opportunity", "offer", "机会", "邀约"]),
-        ("sleep", &["sleep", "睡眠", "睡觉"]),
-        ("pressure", &["pressure", "stress", "压力"]),
-    ]
-    .into_iter()
-    .filter(|(_, words)| {
-        words.iter().any(|w| {
-            if w.is_ascii() {
-                lexical
-                    .iter()
-                    .any(|t| t == w || (w.len() >= 4 && t.starts_with(w)))
-            } else {
-                x.contains(w)
-            }
+    TOPIC_WORDS
+        .into_iter()
+        .filter(|(_, words)| {
+            words.iter().any(|w| {
+                if w.is_ascii() {
+                    lexical
+                        .iter()
+                        .any(|t| t == w || (w.len() >= 4 && t.starts_with(w)))
+                } else {
+                    x.contains(w)
+                }
+            })
         })
-    })
-    .map(|(topic, _)| topic.to_string())
-    .collect()
+        .map(|(topic, _)| topic.to_string())
+        .collect()
 }
 
 fn choice(wire: &Value) -> Option<&'static str> {
@@ -204,12 +234,16 @@ pub(crate) fn validate_wire(wire: &Value, id: &str, raw: &str) -> Result<(), Per
     }
     let mut ids = BTreeSet::new();
     for i in wire["items"].as_array().into_iter().flatten() {
+        if i["kind"]=="explicitBelief" && (i["perspective"]!="user" || i["modality"]!="reported" || i["endorsement"]!="explicit" || i.get("temporalScope").is_none()) {return Err(fail("Belief endorsement missing"));}
         if !ids.insert(i["id"].as_str().unwrap_or(""))
             || i["support"]["sourceTurnId"] != id
             || !raw.contains(i["support"]["excerpt"].as_str().unwrap_or("\0"))
         {
             return Err(fail("Semantic source grounding failed"));
         }
+    }
+    for r in wire["reportedRelations"].as_array().into_iter().flatten() {
+        if wire["recommendedInteractionAction"]=="STOP_OR_LIMIT" || r["fromItemId"]==r["toItemId"] || !ids.contains(r["fromItemId"].as_str().unwrap_or("")) || !ids.contains(r["toItemId"].as_str().unwrap_or("")) || r["support"]["sourceTurnId"]!=id || !raw.contains(r["support"]["excerpt"].as_str().unwrap_or("\0")) {return Err(fail("Relation source grounding failed"));}
     }
     if clarify {
         let q = &wire["clarification"];
@@ -300,6 +334,13 @@ pub(crate) async fn correct_in_transaction(tx: &mut Transaction<'_, Sqlite>, sou
     .await?;
     Ok(())
 }
+
+pub(crate) async fn invalidate_interpretation(tx: &mut Transaction<'_, Sqlite>, source_id: &str, review_id: &str, at: i64) -> Result<(), PersistenceError> {
+    sqlx::query("UPDATE history_semantics SET state='STALE',revision=revision+1 WHERE source_id=?")
+        .bind(source_id).execute(&mut **tx).await?;
+    index_one(tx,source_id).await?;
+    crate::candidate_review::invalidate_history_source(tx,source_id,true,review_id,at).await
+}
 #[derive(Debug, Deserialize, Clone)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct Request {
@@ -349,6 +390,13 @@ pub(crate) async fn record(
         .fetch_one(&mut *tx)
         .await?;
     validate_wire(&r.wire, &r.source_id, &raw)?;
+    if crate::semantic_safety::stance_conflict(&raw, &r.wire) {
+        return Err(fail("SAFETY_SOURCE_STANCE_CONFLICT"));
+    }
+    if let Some(expected)=r.provider_identity.get("sourceBinding") {
+        let current=crate::semantic_evidence::capture_tx(&mut tx,&r.source_id).await?;
+        if expected!=&current {return Err(fail("SOURCE_CHANGED_BEFORE_SEMANTIC_SAVE"));}
+    }
     if !r.provider_identity.is_object() || r.provider_identity.to_string().len() > 8192 {
         return Err(fail("Invalid provider identity"));
     }
@@ -514,6 +562,9 @@ async fn sync_current_graph(
             continue;
         };
         validate_wire(&p["wire"], id, &raw)?;
+        if crate::semantic_safety::stance_conflict(&raw, &p["wire"]) {
+            return Err(fail("SAFETY_SOURCE_STANCE_CONFLICT"));
+        }
         let mut metadata = root["payload"].clone();
         metadata.as_object_mut().unwrap().remove("raw");
         let affected=sqlx::query("INSERT OR IGNORE INTO history_semantics(source_id,wire,provider_identity,source_metadata,state) VALUES(?,?,?,?,'CURRENT')")
@@ -595,7 +646,7 @@ pub(crate) async fn export(
             sqlx::query_scalar("SELECT value FROM app_metadata WHERE key='schema_version'")
                 .fetch_optional(&mut **tx)
                 .await?;
-        return if matches!(schema.as_deref(), Some("10" | "11" | "12" | "13")) {
+        return if matches!(schema.as_deref(), Some("10" | "11" | "12" | "13" | "14" | "15")) {
             Err(fail("Missing history schema"))
         } else {
             Ok(None)
@@ -634,7 +685,7 @@ pub(crate) async fn compact_deleted_index(
     Ok(())
 }
 
-async fn history(tx: &mut Transaction<'_, Sqlite>, id: &str) -> Result<History, PersistenceError> {
+pub(crate) async fn history(tx: &mut Transaction<'_, Sqlite>, id: &str) -> Result<History, PersistenceError> {
     let (text, ms): (String, i64) =
         sqlx::query_as("SELECT text,submitted_at_ms FROM raw_user_turns WHERE id=?")
             .bind(id)
@@ -684,6 +735,7 @@ pub(crate) async fn check_source_origin(
     if exists == 0 {
         return Ok(());
     }
+    if origin=="USER_VOLUNTEERED" && calibration_source(tx,id).await? {return Err(fail("Calibration answers are elicited, not independent volunteered episodes"));}
     let corrected: i64 =
         sqlx::query_scalar("SELECT count(*) FROM history_corrections WHERE correction_source_id=?")
             .bind(id)
@@ -734,21 +786,7 @@ pub(crate) async fn retrieve(
     }
     let current = history(&mut tx, &r.current_experience_id).await?;
     let raw = current.source["raw"]["text"].as_str().unwrap();
-    let restriction_parts = raw
-        .split(['。', '.', ',', '，', ';', '；'])
-        .filter(|p| {
-            [
-                "别翻",
-                "不要翻",
-                "不要看过去",
-                "don't retrieve",
-                "don't look back",
-                "do not look back",
-            ]
-            .iter()
-            .any(|s| p.to_lowercase().contains(s))
-        })
-        .collect::<Vec<_>>();
+    let restriction_parts = restriction_parts(raw);
     let restricted_topics = restriction_parts
         .iter()
         .flat_map(|p| topics(p))
@@ -756,15 +794,7 @@ pub(crate) async fn retrieve(
     let scoped_negative = !restricted_topics.is_empty();
     let blocked = !r.history_allowed
         || restriction_parts.iter().any(|p| topics(p).is_empty())
-        || [
-            "只记录",
-            "不分析",
-            "别问了",
-            "record only",
-            "do not analyze",
-        ]
-        .iter()
-        .any(|s| raw.to_lowercase().contains(s))
+        || analysis_stopped(raw)
         || current
             .semantic
             .as_ref()
@@ -1085,14 +1115,106 @@ mod tests;
 // This does not invoke a model, index new sources, or create evidence.
 pub(crate) async fn living_materials(database: &SharedSqlitePool) -> Result<Vec<Value>, PersistenceError> {
     let mut connection = database.acquire_verified_connection().await?;
-    let rows = sqlx::query("SELECT r.id,r.text,r.submitted_at_ms,s.wire FROM history_semantics s JOIN raw_user_turns r ON r.id=s.source_id LEFT JOIN history_documents d ON d.source_id=r.id WHERE s.state='CURRENT' AND coalesce(d.excluded,0)=0 AND NOT EXISTS(SELECT 1 FROM history_corrections c WHERE c.target_id=r.id) ORDER BY r.submitted_at_ms DESC,r.id LIMIT 200")
+    let has_reviews: i64 = sqlx::query_scalar("SELECT count(*) FROM sqlite_master WHERE name='interpretation_reviews'").fetch_one(&mut **connection.connection()).await?;
+    // A challenged extraction is excluded from reasoning, but its other display
+    // nodes remain inspectable and are visibly marked for review by the client.
+    let rows = sqlx::query(if has_reviews>0 {"SELECT r.id,r.text,r.submitted_at_ms,s.wire,s.state FROM history_semantics s JOIN raw_user_turns r ON r.id=s.source_id LEFT JOIN history_documents d ON d.source_id=r.id WHERE (s.state='CURRENT' OR EXISTS(SELECT 1 FROM interpretation_reviews v WHERE v.source_id=r.id)) AND coalesce(d.excluded,0)=0 AND NOT EXISTS(SELECT 1 FROM history_corrections c WHERE c.target_id=r.id) ORDER BY r.submitted_at_ms DESC,r.id"} else {"SELECT r.id,r.text,r.submitted_at_ms,s.wire,s.state FROM history_semantics s JOIN raw_user_turns r ON r.id=s.source_id LEFT JOIN history_documents d ON d.source_id=r.id WHERE s.state='CURRENT' AND coalesce(d.excluded,0)=0 AND NOT EXISTS(SELECT 1 FROM history_corrections c WHERE c.target_id=r.id) ORDER BY r.submitted_at_ms DESC,r.id"})
         .fetch_all(&mut **connection.connection()).await?;
     Ok(rows.into_iter().filter_map(|row| {
         let wire: Value = serde_json::from_str(row.get::<&str,_>("wire")).ok()?;
-        Some(json!({"source":{"id":row.get::<String,_>("id"),"text":row.get::<String,_>("text"),"submittedAtMs":row.get::<i64,_>("submitted_at_ms")},"wire":wire}))
+        Some(json!({"source":{"id":row.get::<String,_>("id"),"text":row.get::<String,_>("text"),"submittedAtMs":row.get::<i64,_>("submitted_at_ms")},"wire":wire,"state":row.get::<String, _>("state")}))
     }).collect())
 }
 #[tauri::command]
 pub(crate) async fn load_living_materials(database: State<'_,SharedSqlitePool>) -> Result<Vec<Value>,String> {
     living_materials(database.inner()).await.map_err(|_|"materialsUnavailable".into())
 }
+
+// Task043: explicit user review reads existing source semantics, without pumping the index.
+pub(crate) async fn calibration_source(tx: &mut Transaction<'_, Sqlite>, id: &str) -> Result<bool,PersistenceError> {
+    for table in ["story_calibration_versions","onboarding_context_versions"] {
+        let exists:i64=sqlx::query_scalar("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?").bind(table).fetch_one(&mut **tx).await?;
+        if exists>0 {
+            let count:i64=sqlx::query_scalar(&format!("SELECT count(*) FROM {table} WHERE source_id=?")).bind(id).fetch_one(&mut **tx).await?;
+            if count>0 {return Ok(true);}
+        }
+    }
+    Ok(false)
+}
+/// Resolve one selected native source and its version in the same read snapshot.
+pub(crate) async fn perspective_record(db: &SharedSqlitePool, id: &str) -> Result<Option<(Value, Value)>, PersistenceError> {
+    let mut connection = db.acquire_verified_connection().await?;
+    let mut tx = connection.connection().begin().await?;
+    let source = perspective_record_in(&mut tx, id).await?;
+    tx.rollback().await?;
+    Ok(source)
+}
+
+pub(crate) async fn perspective_record_in(tx: &mut Transaction<'_, Sqlite>, id: &str) -> Result<Option<(Value, Value)>, PersistenceError> {
+    let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM raw_user_turns r JOIN history_semantics s ON s.source_id=r.id WHERE r.id=? AND s.state='CURRENT')")
+        .bind(id).fetch_one(&mut **tx).await?;
+    if !exists || calibration_source(tx, id).await? { return Ok(None) }
+    single_owner(tx).await?;
+    let binding = match crate::semantic_evidence::reflection_binding(tx, id).await {
+        Ok(binding) => binding,
+        Err(PersistenceError::NotReady(_)) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let record = serde_json::to_value(history(tx, id).await?).map_err(|_| fail("Reflection source encoding"))?;
+    Ok(Some((record, binding)))
+}
+
+pub(crate) async fn review_materials(db:&SharedSqlitePool,page:u32)->Result<Value,PersistenceError> {
+    if page>10000 {return Err(fail("Review page out of bounds"));}
+    let mut connection=db.acquire_verified_connection().await?;
+    let mut tx=(**connection.connection()).begin().await?;
+    let raw:i64=sqlx::query_scalar("SELECT count(*) FROM raw_user_turns").fetch_one(&mut *tx).await?;
+    let owners:i64=sqlx::query_scalar("SELECT count(*) FROM self_subjects").fetch_one(&mut *tx).await?;
+    // Capture creates the first owner lazily. An untouched store has no review material.
+    if raw == 0 && owners == 0 {
+        tx.commit().await?;
+        return Ok(json!({"materials":[],"page":page,"hasMore":false,"coverage":{"raw":0,"current":0,"stale":0,"withoutSemantics":0},"automaticInference":false}));
+    }
+    single_owner(&mut tx).await?;
+    let current:i64=sqlx::query_scalar("SELECT count(*) FROM history_semantics WHERE state='CURRENT'").fetch_one(&mut *tx).await?;
+    let any:i64=sqlx::query_scalar("SELECT count(*) FROM history_semantics").fetch_one(&mut *tx).await?;
+    let ids:Vec<String>=sqlx::query_scalar("SELECT r.id FROM raw_user_turns r JOIN history_semantics s ON s.source_id=r.id LEFT JOIN history_documents d ON d.source_id=r.id WHERE s.state='CURRENT' AND coalesce(d.excluded,0)=0 AND NOT EXISTS(SELECT 1 FROM history_corrections c WHERE c.target_id=r.id) ORDER BY r.submitted_at_ms DESC,r.id LIMIT 81 OFFSET ?").bind(i64::from(page)*80).fetch_all(&mut *tx).await?;
+    let has_more=ids.len()>80;let mut materials=vec![];
+    for id in ids.into_iter().take(80) {
+        let h=history(&mut tx,&id).await?;
+        let j=serde_json::to_value(h).map_err(|_|fail("Review source encoding"))?;
+        if j["semantic"]["wire"]["recommendedInteractionAction"]=="STOP_OR_LIMIT" {continue;}
+        materials.push(json!({"record":j,"provenanceLocked":calibration_source(&mut tx,&id).await?}));
+    }
+    tx.commit().await?;
+    Ok(json!({"materials":materials,"page":page,"hasMore":has_more,"coverage":{"raw":raw,"current":current,"stale":any-current,"withoutSemantics":raw-any},"automaticInference":false}))
+}
+#[tauri::command]
+pub(crate) async fn load_model_review_materials(database:State<'_,SharedSqlitePool>,page:u32)->Result<Value,String> {
+    review_materials(database.inner(),page).await.map_err(|_|"modelReviewMaterialsUnavailable".into())
+}
+
+fn restriction_parts(raw:&str)->Vec<&str> {
+    raw
+        .split(['。', '.', ',', '，', ';', '；'])
+        .filter(|p| {
+            [
+                "别翻",
+                "不要翻",
+                "不要看过去",
+                "don't retrieve",
+                "don't look back",
+                "do not look back",
+            ]
+            .iter()
+            .any(|s| p.to_lowercase().contains(s))
+        })
+        .collect::<Vec<_>>()
+
+}
+
+fn analysis_stopped(raw:&str)->bool {
+    ["只记录","不分析","别问了","record only","do not analyze"].iter().any(|s|raw.to_lowercase().contains(s))
+}
+/// Discovery does not attempt to relax a topic-scoped historical restriction.
+pub(crate) fn discovery_allowed(raw:&str)->bool {restriction_parts(raw).is_empty()&&!analysis_stopped(raw)}

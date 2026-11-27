@@ -1,0 +1,2 @@
+NOUS could not start. If this happened after an update, keep your local database and backups.
+NOUS 无法启动。如果问题出现在更新后，请保留本地数据库和备份。

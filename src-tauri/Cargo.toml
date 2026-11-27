@@ -17,6 +17,11 @@ name = "nous-task030-smoke"
 path = "src/bin/task030_smoke.rs"
 required-features = ["desktop-smoke"]
 
+[[bin]]
+name = "nous-qa"
+path = "src/bin/nous_qa.rs"
+required-features = ["isolated-qa"]
+
 [lib]
 name = "nous_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
@@ -28,6 +33,7 @@ tauri-build = { version = "2", features = [] }
 # Explicit experimental Core binding; absent from ordinary builds.
 phase-a-core = []
 desktop-smoke = []
+isolated-qa = []
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -44,6 +50,12 @@ flate2 = "=1.1.10"
 tar = "=0.4.44"
 getrandom = "=0.3.4"
 chrono = { version = "=0.4.45", default-features = false, features = ["clock"] }
+regex = "1"
+libsqlite3-sys = "=0.30.1"
+same-file = "=1.0.6"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 codegen-units = 1

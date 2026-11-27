@@ -1,0 +1,9 @@
+# Third-party notices
+
+NOUS source is Apache-2.0. The application icon is built from the checked-in original SVG. The bilingual ambient passage text was authored for NOUS. The interface uses system fonts. The source references published philosophical works with its own summaries and external links. [Project license](LICENSE) · [Icon source](src-tauri/icons/source.svg)
+
+`package-lock.json` and `src-tauri/Cargo.lock` identify resolved dependencies. Both target runtime inventories and their shared `texts` directory identify upstream notices and digests. Confirm that the final released packages ship the applicable notices. The release must carry information on how to obtain MPL-2.0-covered source, including the unmodified locked `selectors` crate and any covered modifications. [Windows notice inventory](notices/windows.json) · [Apple Silicon notice inventory](notices/macos.json) · [Locked selectors source](https://crates.io/crates/selectors/0.36.1) · [Mozilla distribution guidance](https://www.mozilla.org/en-US/MPL/2.0/FAQ/)
+
+The Apple binding authors document separately that generated frameworks derive from Apple SDKs. Review that upstream notice and the Xcode agreement before distributing the final application or any vendored copy of those bindings. [objc2 upstream license](https://github.com/madsmtm/objc2/blob/8852b424193ca41602281b3d7540d7c8ed51e49a/LICENSE.md) · [Xcode agreement](https://www.apple.com/legal/sla/docs/xcode.pdf)
+
+The installer does not carry model weights or accelerator runtime packages. User-initiated setup downloads upstream-published packages. The pinned Gemma GGUF declares Apache-2.0, llama.cpp b11146 uses MIT, and the NVIDIA CUDA runtime redistribution is subject to its own terms. [Gemma release](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) · [llama.cpp license at b11146](https://github.com/ggml-org/llama.cpp/blob/b11146/LICENSE) · [NVIDIA CUDA terms](https://docs.nvidia.com/cuda/eula/index.html)

@@ -1,7 +1,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-use tauri::State;
+use tauri::{Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::{
@@ -25,7 +25,7 @@ use crate::{
     },
 };
 
-const EXPECTED_SCHEMA_VERSION: &str = "13";
+const EXPECTED_SCHEMA_VERSION: &str = "15";
 const READINESS_ERROR: &str = "Local database readiness verification failed.";
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -393,6 +393,9 @@ pub(crate) async fn database_status(
 
 #[tauri::command]
 pub(crate) async fn submit_raw_user_turn(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
     database: State<'_, SharedSqlitePool>,
     request: SubmitRawUserTurnRequest,
 ) -> Result<RawUserTurnResponse, RawUserTurnCommandError> {
@@ -403,7 +406,11 @@ pub(crate) async fn submit_raw_user_turn(
         .ok_or(RawUserTurnCommandError {
             code: "clockUnavailable",
         })?;
-    submit_raw_user_turn_for_pool(&database, request, submitted_at_ms).await
+    authority
+        .with_source_write(window.label(), data_session.as_deref(),
+            submit_raw_user_turn_for_pool(&database, request, submitted_at_ms),
+        )
+        .await.map_err(|code| RawUserTurnCommandError { code })?
 }
 
 async fn submit_raw_user_turn_for_pool(
@@ -427,6 +434,9 @@ async fn submit_raw_user_turn_for_pool(
 
 #[tauri::command]
 pub(crate) async fn submit_experience_entry(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
     database: State<'_, SharedSqlitePool>,
     request: SubmitRawUserTurnRequest,
 ) -> Result<SavedExperienceEntryResponse, RawUserTurnCommandError> {
@@ -437,7 +447,11 @@ pub(crate) async fn submit_experience_entry(
         .ok_or(RawUserTurnCommandError {
             code: "clockUnavailable",
         })?;
-    submit_experience_entry_for_pool(&database, request, submitted_at_ms).await
+    authority
+        .with_source_write(window.label(), data_session.as_deref(),
+            submit_experience_entry_for_pool(&database, request, submitted_at_ms),
+        )
+        .await.map_err(|code| RawUserTurnCommandError { code })?
 }
 
 async fn submit_experience_entry_for_pool(
@@ -480,6 +494,9 @@ pub(crate) async fn delete_raw_user_turn(
 
 #[tauri::command]
 pub(crate) async fn save_structured_capture(
+    window: tauri::WebviewWindow,
+    authority: State<'_, crate::native_interaction::Authority>,
+    data_session: Option<String>,
     database: State<'_, SharedSqlitePool>,
     request: SaveStructuredCaptureRequest,
 ) -> Result<SavedStructuredCaptureResponse, StructuredCaptureCommandError> {
@@ -489,7 +506,11 @@ pub(crate) async fn save_structured_capture(
         .and_then(|duration| i64::try_from(duration.as_millis()).ok())
         .ok_or_else(|| command_error("clockUnavailable", None))?;
 
-    save_structured_capture_for_pool(&database, request, created_at_ms).await
+    authority
+        .with_source_write(window.label(), data_session.as_deref(),
+            save_structured_capture_for_pool(&database, request, created_at_ms),
+        )
+        .await.map_err(|code| command_error(code, None))?
 }
 
 /// Loads the fixed read-only Task 008 inspect scope without caller-selected authority or filters.
@@ -557,9 +578,13 @@ pub(crate) async fn choose_save_destination(
         })?
         .as_millis();
     let filename = format!("nous-{kind}-{now}.{extension}");
+    let parent = app.get_webview_window("main").ok_or(PortabilityCommandError {
+        code: "destinationUnavailable",
+    })?;
     let selected = tauri::async_runtime::spawn_blocking(move || {
         app.dialog()
             .file()
+            .set_parent(&parent)
             .set_file_name(filename)
             .add_filter(extension.to_uppercase(), &[extension])
             .blocking_save_file()
@@ -1152,7 +1177,7 @@ fn status_for_schema_version(schema_version: Option<&str>) -> Result<DatabaseSta
         return Err(READINESS_ERROR);
     }
 
-    Ok(DatabaseStatus { schema_version: 13 })
+    Ok(DatabaseStatus { schema_version: 15 })
 }
 
 #[cfg(test)]
@@ -1313,8 +1338,8 @@ mod tests {
     #[test]
     fn reports_ready_only_for_the_expected_schema_version() {
         assert_eq!(
-            status_for_schema_version(Some("13")),
-            Ok(DatabaseStatus { schema_version: 13 })
+            status_for_schema_version(Some("15")),
+            Ok(DatabaseStatus { schema_version: 15 })
         );
         assert_eq!(status_for_schema_version(Some("6")), Err(READINESS_ERROR));
         assert_eq!(status_for_schema_version(Some("5")), Err(READINESS_ERROR));
@@ -1328,9 +1353,9 @@ mod tests {
     #[test]
     fn serializes_the_small_frontend_status_shape() {
         assert_eq!(
-            serde_json::to_value(DatabaseStatus { schema_version: 13 })
+            serde_json::to_value(DatabaseStatus { schema_version: 15 })
                 .expect("database status should serialize"),
-            serde_json::json!({ "schemaVersion": 13 })
+            serde_json::json!({ "schemaVersion": 15 })
         );
     }
 
@@ -1643,13 +1668,13 @@ mod tests {
                 database_status_for_pool(&database).await,
                 Err(READINESS_ERROR)
             );
-            sqlx::query("UPDATE app_metadata SET value = '13' WHERE key = 'schema_version'")
+            sqlx::query("UPDATE app_metadata SET value = '15' WHERE key = 'schema_version'")
                 .execute(&pool)
                 .await
                 .unwrap();
             assert_eq!(
                 database_status_for_pool(&database).await,
-                Ok(DatabaseStatus { schema_version: 13 })
+                Ok(DatabaseStatus { schema_version: 15 })
             );
 
             let mut connection = pool.acquire().await.unwrap();

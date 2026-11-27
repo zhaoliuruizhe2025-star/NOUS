@@ -38,7 +38,7 @@ describe("structured deletion boundary", () => {
     expect(history).toContain("messages.deletion.open");
     expect(history).toContain("copy.open");
     expect(history).toContain("<StructuredDeletion");
-    expect(history).toContain("onDeleted={(history) => { setState({ status: \"loaded\", history });");
+    expect(history).toMatch(/onDeleted=\{\(history\)\s*=>\s*\{[\s\S]*?setState\(\{ status: "loaded", history \}\);[\s\S]*?onDeleted\?\.\(\);/);
     expect(file("src/components/StructuredDeletion.tsx")).not.toMatch(/>\s*\{selected\.record\.(?:id|stateToken)\}\s*</);
   });
 });

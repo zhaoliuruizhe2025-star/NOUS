@@ -1,70 +1,145 @@
-# NOUS beta
+[English](README.md) · **简体中文**
 
-[English](README.md)
+<img src="docs/images/v1.0.0/logo.png" width="72" height="72" alt="NOUS 应用图标">
 
-NOUS 是一款本地优先的桌面应用，帮助你从自己的真实经历出发，逐渐形成可以查看、纠正和删除的自我理解。
+# NOUS
 
-**实验性开源 Beta。** 你可以自然记录经历、感受、想法、观点和信念。NOUS 先保存原话和来源，再在有依据时连接相关经历，提出可查看、拒绝、纠正的理解；长期 Self Model 的更新需要独立授权。它不是普通 AI 聊天工具，也不提供心理诊断或治疗。
+**一个不断理解你的私人认知空间。**
 
-## 下载
+在本机记录经历、回看理解的依据，随着时间推移，修正你对自己的认识。
 
-| 平台 | 安装文件 | SHA256 |
+## 下载 NOUS 1.0.0
+
+| 平台 | 发布页 Assets 中的文件 | 指南 |
 | --- | --- | --- |
-| Windows x64 | [NOUS-Beta-Windows-x64-Setup.exe](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v0.1.0-beta.5/NOUS-Beta-Windows-x64-Setup.exe) | `3D2DF985F4A39D77BCCA14543EA5277CA7149DE60A0C7C8B32FD193E109933EA` |
-| Apple Silicon macOS — **实验性、未经 Apple 公证** | [NOUS-Beta-macOS-arm64.dmg](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v0.1.0-beta.5/NOUS-Beta-macOS-arm64.dmg) | `B704A0EDDF58362B8FF5135FB244F4A1B9B1F00BC44EBB38F3FB294487E604D4` |
+| [Windows x64](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-Windows-x64-Setup.exe | [Windows 安装说明](INSTALL-Windows.md#zh-cn) |
+| [搭载 Apple 芯片的 Mac](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-macOS-arm64.dmg | [macOS 安装说明](INSTALL-macOS.md#zh-cn) |
 
-打开前请用 [SHA256SUMS.txt](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v0.1.0-beta.5/SHA256SUMS.txt) 核对下载文件。安装包不含 Gemma 权重或 llama.cpp 运行文件。
+在 Releases 打开 **NOUS 1.0.0**，展开 **Assets**，下载对应的安装包和 **SHA256SUMS.txt**。GitHub 自动生成的 **Source code (zip)** 是供开发者查看的项目文件。如果发布页只有 Beta，1.0.0 安装包尚未公开。
 
-## 产品画面
+## NOUS 是什么
 
-![隔离 Windows 原生验证中的 NOUS 欢迎页，使用合成数据](docs/images/native-welcome-synthetic.jpg)
+先留下一段自己的经历。一句话、一时说不清的感受，或者一个想回头看看的选择，都可以。NOUS 保存你的原话，也为以后回看留出入口。随着记录增多，后来的经历可能支持原先的理解，也可能让你补充它、缩小它的适用范围，或者改变想法。
 
-![同一次隔离原生验证中的 Living Self 与有来源的初始观察](docs/images/native-living-self-synthetic.jpg)
+**自我模型**保留你明确同意长期保存的理解。每条理解可以有适用范围、来源与修订记录。原话、待确认的解释和已授权的理解各有自己的位置。说什么、留什么、改什么，由你决定。生活里的决定也由你作出。
 
-这是内部 beta.4 使用合成回答取得的真实原生应用截图，不含 Owner 私人经历。发布版 beta.5 保留这些视觉页面；之后的修改集中在设置、安全与语义处理。
+## NOUS 为什么存在
 
-## 平台与使用范围
+一个决定，过了一个月再看，可能会有不同感受。相似的话出现在不同经历里，也可能各有各的含义。能回到当时留下的原话，你就更容易判断新的理解是否贴切，过去的理解还适不适用，或者目前的依据是否足够。
 
-| 平台 | 当前状态 |
+## 与日记、笔记和 AI 聊天的区别
+
+| 熟悉的工具 | NOUS 提供的用法 |
 | --- | --- |
-| Windows x64 | 实验性安装包，内部版本 `0.1.0-beta.5`。RTX 5080 16 GB 上验证 CUDA 49/49；安装包通过独立 CI 的无交互首装与重装检查。安装后交互、一键 Gemma 与 beta.4 升级仍未完整验证。安装包尚未签名。 |
-| macOS Apple Silicon | **实验性版本，未经 Apple 公证。** Owner 在 M4 Pro 24 GB 上验收 Gemma Metal 49/49、自动恢复、真实语义链路与正确的过去／现在归属。Candidate 接受／拒绝尚未实测。DMG 使用 Ad-hoc 签名，没有 Developer ID 签名或公证。 |
+| 日记 | 沿着可能的联系回看几段经历，打开支持它的原话，也看看哪些经历有所不同。 |
+| 笔记 | 查看一条长期理解适用于什么情境、何时获准保留、后来怎样修订。 |
+| AI 聊天 | 从一段自己的经历开始。可选的本机模型能提供有限的理解或澄清，哪些内容进入自我模型由你决定。 |
 
-**NOUS Core 无需大型模型**，可以在本机记录、查看、修订和删除内容。可选的“本地理解”只会在你同意后下载固定版本的 Gemma 模型和对应平台的 llama.cpp 运行程序；安装包不包含这些文件。该实验性模型只处理当前来源中明确表达的内容，不负责自动决定长期 Self Model。现有首次正式资格评估结论仍是 `LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED`。上述两台设备的验证不能推及其他显卡或性能。参见[本地模型文件与许可](docs/LOCAL_AI_ASSETS.md)。
+## 核心功能
 
-当前代码没有开发者账户、云端同步或远程读取本地经历的服务；原话只发往用户设备上的模型进程，不会随模型文件下载发送给托管方。只有用户同意设置时才会访问外部文件托管服务。主动导出、分享或在反馈中提供数据是另一种由用户决定的行为，详见[隐私说明](PRIVACY.md)。语义理解仍可能出错。
+| 功能 | 可以做什么 |
+| --- | --- |
+| **记录（Capture）** | 用自己的话写下想法、经历、感受或选择。先保存原话，再按需要整理细节或请 NOUS 帮你理解这段经历。 |
+| **生活空间（Living Space）** | 在「我的空间」查看已有的想法、理解及相互联系。选中节点可查看它的状态和依据。 |
+| **自我模型（Self Model）** | 查看你授权长期保留的理解、适用范围和依据，回顾之前的版本。可以缩小范围、更正、替换，或将一条理解只保留为过去的版本。 |
+| **心镜（Mind Mirror）** | 把一段反思和它引用的经历等资料放在一起看，打开原话再判断是否贴切。一条反思可以保留为暂定。 |
+| **时间视角（Time Lens）** | 按时段回看记录和原话。有已保存的变更时，也可以查看该时段的自我模型修订。 |
+| **关怀（Care）** | 当请求或表达适合先得到支持时，NOUS 可以暂停通常的分析，给出简短而具体的回应。 |
+| **本地理解** | 可选用实验性本机模型帮助理解一条记录，在有依据时提出问题或联系。只保存一条记录也是完整的用法。 |
+| **审核与控制** | 可以认可全部或一部分解释，也可以更正、拒绝或以后再看。把理解加入长期自我模型，需要另行决定。 |
+| **备份与还原** | 在本机创建数据库备份，明确确认后还原兼容备份，或导出一份可阅读的资料。 |
+| **英文与简体中文** | 可以在入口或设置切换界面语言。记录保留你写下时的原文。 |
 
-## 在 Windows 上安装 NOUS Beta
+## 产品截图
 
-下载上方 Windows 安装包并核对 SHA256，再运行安装程序。从桌面或开始菜单打开 NOUS beta，即可先使用无需模型的 Core。若想启用本地理解，进入 **Settings／设置 → 本地理解 → 设置本地理解**，查看设备检查和下载大小后自行确认；也可以跳过。Gemma GGUF 约 7 GB，还需要为运行文件和安全下载留出空间；以应用内设备检查为准。模型与运行程序校验通过后才会启用。数据保留与升级说明见 [Windows 安装指南](WINDOWS_BETA.md)。未签名安装包可能遇到 Windows 安全提示，不要全局关闭系统保护。
+画面使用合成资料。Windows 安装版截图来自 1.0 验收构建。自我模型截图用 1.0 的实际界面展示一条演示记录。
 
-## macOS 首次启动与安全提示 / macOS First Launch
+![NOUS 入口，提供进入空间、写下想法和切换语言的选项](docs/images/v1.0.0/home.png)
 
-**这是当前未经 Apple 公证的 NOUS Beta 的临时安装说明。** DMG 使用 Ad-hoc 签名，没有 Apple Developer ID 签名，也不代表 Apple 已认证 NOUS。这些步骤不能替代未来的正式签名与公证。
+<details>
+<summary>查看记录、生活空间、自我模型、心镜、时间视角和设置</summary>
 
-1. **核对来源和文件。** 仅从 [NOUS 官方 GitHub Release](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/tag/v0.1.0-beta.5) 获取 `NOUS-Beta-macOS-arm64.dmg`，确认仓库所有者，并将所下载文件的完整 SHA256 与同一 Release 公布的校验值逐字比较。可在“终端”运行 `shasum -a 256 ~/Downloads/NOUS-Beta-macOS-arm64.dmg` 计算哈希；该命令只读取文件。来源或校验值无法确认时，不要打开。
-2. **安装。** 打开 DMG，把 **NOUS Beta** 拖入“应用程序”（Applications），然后正常尝试打开复制后的 App。
-3. **仅当提示“Apple 无法检查 App 是不是包含恶意软件”或“无法验证 App 开发者”时：** 在已确认来源和 SHA256、且你自行决定继续的前提下，按照 Apple 的步骤打开 **“系统设置”→“隐私与安全性”→“仍要打开”**，再于弹出的提示中确认 **“打开”**。你也可以选择等待未来获得 Developer ID 签名和公证的版本。
-4. **若提示“App 已损坏”、会损坏电脑或签名/资源完整性错误：立即停止。** 这与开发者身份无法验证不是一回事，可能意味着包损坏、被改动或存在其他安全问题。重新核对 SHA256，必要时从官方来源重新下载并报告问题；不要使用“仍要打开”强行绕过。
+### 记录
 
-[Apple 官方说明与不含个人内容的真实 macOS 界面截图](https://support.apple.com/zh-cn/102445)展示了警告与“仍要打开”所在页面；它们是 Apple 的示例，并非 NOUS 安装截图。这里同时提供完整文字步骤。不要关闭 Gatekeeper 或 SIP，不要清除 quarantine 属性，也不要运行终端绕过命令。更多信息见 [macOS 安装指南](MAC_BUILD_HANDOFF.md)。
+![记录原话保存成功后的页面](docs/images/v1.0.0/capture.png)
 
-## 开发与发布状态
+### 生活空间
 
-从源码构建需要 Node.js、npm、Rust 和 [Tauri 2 对应平台的开发依赖](https://v2.tauri.app/start/prerequisites/)；安装已打包的应用不需要这些工具。可在仓库根目录运行 `npm ci` 和 `npm run tauri:dev`。Windows 的 `Start-NOUS-FirstRun-Preview.bat` 可用隔离数据库体验首次入场、四题、初始画像、Home 与 Living Self，不读取已安装 Beta 的经历。
+![生活空间中两个可选择的节点](docs/images/v1.0.0/living-space.png)
 
-`0.1.0-beta.5` 是用于安装升级的内部版本，不是产品名称。当前[发布清单](BETA_RELEASE_MANIFEST.json)记录准确的构建提交和文件哈希；没有自动更新，也不会随应用捆绑模型。参见 [Windows 指南](WINDOWS_BETA.md)、[macOS 安装指南](MAC_BUILD_HANDOFF.md)及[发布说明](RELEASE_NOTES.md)。
+### 自我模型
 
-## 如何形成理解
+![一条获准长期保留的合成理解，附适用日期和依据](docs/images/v1.0.0/self-model.png)
 
-经历 → 可选的有限语义识别 → 本地历史检索 → Evidence → Reasoning → 待确认理解 → 用户审核 → 经授权的长期 Self Model 修订。任何环节都可能合理地停下，不要求每段记录都有问题、Candidate 或长期更新。Gemma 4 12B IT QAT Q4_0 只处理当前记录中明确表达的内容，不能自行决定长期 Self Model；现有历史资格评估仍为 `LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED`。
+### 心镜
 
-## Lighter Local Understanding — 正在研发
+![心镜展开可供比较的合成原话](docs/images/v1.0.0/mind-mirror.png)
 
-Gemma 12B 对显存、统一内存和存储空间的要求较高。后续研发方向包括 Qwen 等更小的本地语言模型、参数高效微调、Small Language Model + Embedding 历史检索，以及降低资源需求。**这些都不是当前 NOUS beta 已提供的功能**，也没有承诺发布时间或尚未验证的性能。
+### 时间视角
 
-## 数据、贡献和许可
+![时间视角显示选定月份、原始记录及自我模型修订区](docs/images/v1.0.0/time-lens.png)
 
-安装版将本地数据库 `nous.db` 放在 `com.nous.beta` 对应的应用配置目录；开发版使用单独的 `com.nous.desktop` 标识。卸载应用不会自动删除用户数据库。导出与备份由用户管理。语义识别可能出错，Mac 本轮未覆盖 Candidate 接受／拒绝，Windows 安装版交互与 beta.4 升级也尚未完整验收。详情见[隐私说明](PRIVACY.md)。贡献代码前请阅读[贡献指南](CONTRIBUTING.md)；安全问题请按[安全政策](SECURITY.md)私下报告。
+### 设置
 
-NOUS 采用 [Apache License 2.0](LICENSE)。
+![设置中的语言选项和可选的本地理解入口](docs/images/v1.0.0/settings.png)
+
+</details>
+
+## 本地 AI 与隐私
+
+记录、解释和授权保存在设备上的数据库里。NOUS 没有账号、云同步、遥测或远程日志服务。完成安装后，无需开启模型或联网即可写记录、看原文、使用时间视角、查看已有的生活空间和自我模型内容、手动审核以及在本机备份和还原。
+
+开启本地理解后，NOUS 将选定的工作上下文交给同一台设备上的模型进程。你确认下载后，设置才会访问 Hugging Face 和 GitHub 获取模型与运行文件。Windows 缺少 WebView2 时，安装程序可能联网获取。打开外部链接或操作系统执行安全检查时，也可能联网。Windows 最终包的联网观察仍有缺口。
+
+导出和备份可能包含你的原话，请把副本存放在自己能管理的位置。在 NOUS 中删除内容后，已经导出或备份的文件仍需自行管理。
+
+## 系统要求
+
+### NOUS Core 核心功能
+
+- **Windows**　运行 Windows 11 的 x64 电脑，需有 Microsoft Edge WebView2。Windows 11 是 Windows 验收基线。核心功能无需独立显卡或模型。
+- **macOS**　搭载 Apple 芯片的 Mac。共同源码中的应用包声明最低版本为 macOS 12.0，最终 DMG 实际验证的最低系统版本尚未在本套材料中确认。核心功能无需配置本地模型。
+
+<a name="model-requirements-zh-cn"></a>
+
+### 可选的本地理解
+
+| 平台 | 设置要求 |
+| --- | --- |
+| Windows x64 | 支持 NVIDIA CUDA 的显卡及兼容驱动。设置检查**总显存至少 15,000 MiB** 且**可用显存至少 8,000 MiB**。同时达到两项检查的 16 GB 级独显可作为配置参考。 |
+| Apple 芯片 | **至少 24 GB 统一内存**。配套 Metal 运行文件要求 **macOS 13.3 或更新版本**。 |
+
+NOUS 使用固定版本的 **Gemma 4 12B IT QAT Q4_0** GGUF 模型，大小为 **6,975,879,296 字节（6.98 GB）**，配套运行程序为 **llama.cpp b11146**。全新设置另需下载约 **0.57 GB** 的 Windows 运行文件或 **11.19 MB** 的 Mac 运行文件。初次设置建议预留 **11 GB 可用空间**，包含临时文件，实际以设置中的检查为准。模型和运行文件单独下载。
+
+此前的原生运行记录包括 RTX 5080 上的 CUDA 和 24 GB M4 Pro 上的 Metal。这两台设备是实测示例。通过设置检查也不意味着每款硬件都已验收，推理速度会随设备而变。当前本地推理支持范围不包括纯 CPU、AMD 或 Intel GPU 后端，以及任意其他模型。[硬件与验证限制](KNOWN-LIMITATIONS.md#zh-cn)
+
+## 快速安装与首次使用
+
+1. 从 **NOUS 1.0.0** 下载对应的安装包，对照 **SHA256SUMS.txt** 核对 SHA-256。运行 Windows 安装包，或打开 Mac DMG 并将 NOUS 拖到「应用程序」。[Windows 指南](INSTALL-Windows.md#zh-cn) · [macOS 指南](INSTALL-macOS.md#zh-cn)
+2. 打开 NOUS，选择语言，点「写下此刻的想法」。写下一句话，再点「保存在本地」。
+3. 点「查看刚保存的原话」回看，或从入口点「进入我的空间」。在空间菜单里可以打开「我的记录」、Mind Mirror（心镜）和「回看过去的记录」。
+4. 可以先不配置本地理解，需要时再到「设置」开启。[完整快速入门](QUICKSTART.zh-CN.md)
+
+## 从 Beta 升级
+
+退出旧版之前，创建一份**数据库备份**并妥善保存。使用同一个系统账户安装 1.0.0，启动后确认旧记录还能打开。确认之前请保留备份。1.0.0 修复了公开 Beta.5 的一种已知数据库升级问题，此前已用 Windows 试验安装包和合成资料验证。若发现记录缺失或升级失败，请停止操作，保留原数据和备份。[升级步骤](QUICKSTART.zh-CN.md#upgrade-zh-cn)
+
+## 常见问题
+
+**一定要先装模型吗？** 可以先保存和回看一条记录。关闭模型后，已有的理解仍可以查看。
+
+**模型给出建议后，自我模型会改变吗？** 你可以审核一条符合条件的建议，之后再决定是否授权长期保存。也可以更正、拒绝或留待以后。
+
+**两台电脑能用同一份资料吗？** NOUS 没有账号或云同步。可以创建备份，再用兼容的 NOUS 版本还原。两台电脑上的副本都应妥善保管。
+
+**应该下载哪个文件？** 在 1.0.0 发布页的 **Assets** 下选择对应的 Windows EXE 或 Mac DMG，并下载 **SHA256SUMS.txt** 核对。
+
+## 已知限制
+
+本地理解仍在实验阶段，可能误解记录，也可能不给出解释。NOUS 用于个人回顾与反思，不提供医疗诊断、心理治疗或紧急监护。Windows 安装包未签名，Mac 版本没有 Developer ID 签名或 Apple 公证。Windows 最终 EXE 仍缺安装启动回执。[已知限制详情](KNOWN-LIMITATIONS.md#zh-cn)
+
+## 开源许可与反馈
+
+NOUS 遵循 **Apache License 2.0** 开源许可。[许可证](LICENSE)
+
+反馈问题或提出建议时，请注明 NOUS 版本、系统版本，并尽量用虚构例子说明步骤。请勿在公开问题中附上私人记录、备份或账号信息。[GitHub Issues](https://github.com/zhaoliuruizhe2025-star/NOUS/issues) · [v1.0.0 发布说明](RELEASE-NOTES-v1.0.0.md)

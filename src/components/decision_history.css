@@ -1,0 +1,35 @@
+.decision-history {
+  margin-block: 1rem;
+}
+
+.decision-history__record {
+  margin-block: 0.7rem;
+}
+
+.decision-history summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.decision-history blockquote,
+.decision-history__meaning {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.decision-history__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.decision-history-editor label {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 0.7rem;
+}
+
+.decision-history-editor input {
+  justify-self: start;
+}

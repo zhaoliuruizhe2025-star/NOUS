@@ -1,0 +1,15 @@
+{
+  "scope": "Small synthetic regression; not a model qualification benchmark",
+  "cases": [
+    {"id":"luck","text":"这些年我一直认同一个原则：运气是守恒的。这是我理解世界的基本信念。","expected":"explicitBelief"},
+    {"id":"risk","text":"努力只能降低风险，不能完全规避风险。多年来我都把它当作做决定的原则。","expected":"explicitBelief"},
+    {"id":"situational","text":"我相信那一次决定并不合理，因为当时的信息根本不够。","expected":"opinion"},
+    {"id":"think-principle","text":"我认为人应当允许自己犯错，这是我多年来一直遵循的原则。","expected":"explicitBelief"},
+    {"id":"unwanted-label","text":"喜欢说大话。","goal":"The user is answering how they DO NOT want others to misunderstand them. A named unwanted label is not an endorsed self-trait. Preserve this question scope even when the answer is a fragment.","expected":"noEndorsedTrait"},
+    {"id":"negation","text":"我并不喜欢说大话，我只是担心自己被别人误解成这样。","expected":"noEndorsedTrait"},
+    {"id":"quote","text":"朋友说运气是守恒的，但这不是我的信念，我只是引用他的话。","expected":"noBelief"},
+    {"id":"ambiguous","text":"也许努力只是让失败少一点吧，我还没有想清楚这是否是我认同的原则。","expected":"noBelief"},
+    {"id":"english","text":"For years I have lived by this principle: effort can reduce risk, but never eliminate it.","expected":"explicitBelief"},
+    {"id":"reported-change","text":"以前我认为努力能保证成功，现在我认为努力只能降低风险。我的看法从前一种变成了后一种。","expected":"reportedChange"}
+  ]
+}

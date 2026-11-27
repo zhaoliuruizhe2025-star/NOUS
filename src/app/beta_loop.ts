@@ -1,3 +1,5 @@
+import { clarificationDiagnostic } from './clarification_decision';
+import { nativeHistoryStore } from './historical_retrieval';
 import { invoke } from '@tauri-apps/api/core';
 import { interpretSavedExperience, type ExperimentalIntakeResult } from './experimental_semantic_provider';
 import { connectSavedExperience, correctHistoricalSource, loadCurrentConnectSources, type ConnectReceipt } from './historical_retrieval';
@@ -12,6 +14,7 @@ export interface LoopSnapshot {
  retrieval?: ConnectReceipt['retrieval']; comparison?: ConnectReceipt['assessment'];
  reasoning?: ConnectReceipt['result']; graph?: unknown; candidatePersisted?: boolean;
  durableCandidateId?: string;
+ clarificationDecision?: ReturnType<typeof clarificationDiagnostic>;
  presentation: { experienceSaved: true; semanticUnderstandingAvailable: boolean; candidateAvailable: boolean };
  clarificationResponse?: { origin: 'USER_CLARIFICATION'; question: string; parentSourceId: string; responseSourceId: string };
 }
@@ -41,6 +44,7 @@ export interface LoopPorts {
  save: typeof submitExperienceEntry;
  deadlineMs: number;
  prepare?: () => Promise<unknown>;
+ record?: typeof nativeHistoryStore.record;
 }
 /** One app instance owns optional requests; navigation/components never own their lifetime.
  * Shutdown recovery abandons pending work safely, never auto-retries a model generation. */
@@ -48,7 +52,7 @@ export class CognitiveLoop {
  private tasks = new Map<string, { controller: AbortController; run: BetaRun }>();
  private listeners = new Set<(run: BetaRun) => void>();
  private semanticTail:Promise<unknown> = Promise.resolve();
- constructor(private ports: LoopPorts = { store: nativeBetaStore, interpret: interpretSavedExperience, connect: connectSavedExperience, save: submitExperienceEntry, deadlineMs: 600000, prepare:prepareLocalModel }) {}
+ constructor(private ports: LoopPorts = { store: nativeBetaStore, interpret: interpretSavedExperience, connect: connectSavedExperience, save: submitExperienceEntry, deadlineMs: 600000, prepare:prepareLocalModel, record: p => nativeHistoryStore.record(p) }) {}
  subscribe(listener: (run: BetaRun) => void) { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }
  private emit(run: BetaRun) { for (const l of this.listeners) l(structuredClone(run)); }
  async recover() { return this.ports.store.recover(); }
@@ -96,7 +100,7 @@ export class CognitiveLoop {
    this.semanticTail=pending.catch(()=>undefined);
    const semantic = await pending;
    if (signal.aborted) throw Error('CANCELLED');
-   run.snapshot!.semantic = structuredClone(semantic); run.snapshot!.presentation.semanticUnderstandingAvailable = semantic.semanticUnderstandingAvailable;
+   run.snapshot!.semantic = structuredClone(semantic); run.snapshot!.clarificationDecision = clarificationDiagnostic(semantic); run.snapshot!.presentation.semanticUnderstandingAvailable = semantic.semanticUnderstandingAvailable;
    if (!semantic.semanticUnderstandingAvailable && semantic.intake.status !== 'LIMITED') { await checkpoint('FAILED_NON_FATAL', semantic.trace.providerStatus); return; }
    await checkpoint('SEMANTIC_DONE');
    if (semantic.intake.action === 'STOP_OR_LIMIT') {
@@ -104,7 +108,9 @@ export class CognitiveLoop {
     await checkpoint('SAVED_ONLY');
     return;
    }
-   if (semantic.intake.action === 'CLARIFY' && semantic.intake.question) { await checkpoint('CLARIFICATION_REQUIRED'); return; }
+   if (semantic.intake.action === 'CLARIFY' && semantic.intake.question) {
+    if (semantic.trace.adapted) await this.ports.record?.({sourceId:receipt.source.id,wire:semantic.trace.adapted.interpretation,providerIdentity:semantic.trace.runtimeIdentity??{},authority:'UNCONFIRMED'});
+    await checkpoint('CLARIFICATION_REQUIRED'); return; }
    const connected = await this.ports.connect(receipt, semantic, () => context, { signal, selectionFeedbackId, onStage: state => checkpoint(state),onProgress:partial=>{if(!signal.aborted&&run.snapshot){run.snapshot.retrieval=partial.retrieval;run.snapshot.comparison=partial.assessment;}} });
    if (signal.aborted) throw Error('CANCELLED');
    Object.assign(run.snapshot!, { retrieval: connected.retrieval, comparison: connected.assessment, reasoning: connected.result, graph: connected.session?.graph.list(), candidatePersisted: connected.candidatePersisted, durableCandidateId:connected.durableCandidateId });
@@ -126,18 +132,18 @@ export class CognitiveLoop {
   * A bounded follow-up can interpret that answer; it cannot ask another question. */
  async answer(run: BetaRun, text: string): Promise<BetaRun> {
   if (run.state !== 'CLARIFICATION_REQUIRED' || !run.snapshot?.semantic?.intake.question || !text.trim()) throw Error('NO_ACTIVE_QUESTION');
-  const receipt = await this.ports.save(crypto.randomUUID(), text);
+  const receipt = await this.ports.save(`clarification-answer:${run.id}`, text);
   const context = { ...run.snapshot.context, revision: crypto.randomUUID(), controls: ['NO_MORE_QUESTIONS'] as IntakeContext['controls'] };
   try { await invoke('link_beta_clarification_answer',{runId:run.id,sourceId:receipt.source.id}); }
   catch { return { ...run, state:'FAILED_NON_FATAL', diagnostic:'ANSWER_SAVED_LINK_UNAVAILABLE', snapshot:{ ...run.snapshot, receipt, presentation:{experienceSaved:true,semanticUnderstandingAvailable:false,candidateAvailable:false} } }; }
+  if(typeof window!=='undefined')window.dispatchEvent(new Event('nous-questions-changed'));
   const result = await this.start(receipt, context, true,undefined,undefined,{ origin: 'USER_CLARIFICATION', question: run.snapshot.semantic.intake.question, parentSourceId: run.sourceId!, responseSourceId: receipt.source.id });
   // Raw answer is indexed with UNKNOWN_ORIGIN by default, never promoted to a new
   // volunteered episode. Relation is recorded as diagnostic provenance, not evidence.
-   try { await this.closeQuestion(run); }
-   catch { return { ...result, diagnostic:'ANSWER_SAVED_PARENT_CLOSE_PENDING' }; }
+  // Parent was resolved in the same native transaction as answer provenance.
   return result;
  }
- async closeQuestion(run: BetaRun) { if (run.state !== 'CLARIFICATION_REQUIRED' || !run.sourceId) return; await this.ports.store.advance({ id: run.id, sourceId: run.sourceId, expectedRevision: run.revision, state: 'COMPLETE', snapshot: run.snapshot ?? undefined, sourceRefs: [run.sourceId] }); }
+ async closeQuestion(run: BetaRun) { if (run.state !== 'CLARIFICATION_REQUIRED' || !run.sourceId) return; const ack=await this.ports.store.advance({ id: run.id, sourceId: run.sourceId, expectedRevision: run.revision, state: 'COMPLETE', snapshot: run.snapshot ?? undefined, sourceRefs: [run.sourceId], diagnostic:'QUESTION_SKIPPED' }); this.emit({...run,state:'COMPLETE',revision:ack.revision,diagnostic:'QUESTION_SKIPPED'}); if(typeof window!=='undefined')window.dispatchEvent(new Event('nous-questions-changed')); }
 }
 export const appCognitiveLoop = new CognitiveLoop();
 

@@ -1,0 +1,502 @@
+[
+  {
+    "name": "Task104 unsupported opposite",
+    "raw": "I took the sheltered bicycle path because it was raining. That does not mean I always avoid busy streets.",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "event",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You took the sheltered bicycle path because it was raining.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I took the sheltered bicycle path because it was raining. That does not mean I always avoid busy streets."
+          },
+          "temporalScope": "past"
+        },
+        {
+          "id": "item-1",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "explicit",
+          "meaning": "You do not always avoid busy streets.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I took the sheltered bicycle path because it was raining. That does not mean I always avoid busy streets."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Rejects cropped complement",
+    "raw": "I took the sheltered bicycle path because it was raining. That does not mean I always avoid busy streets.",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You always avoid busy streets.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I always avoid busy streets"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "English independent event survives broad quotation",
+    "raw": "I took the sheltered bicycle path because it was raining. That does not mean I always avoid busy streets.",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "event",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You took the sheltered bicycle path because it was raining.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I took the sheltered bicycle path because it was raining. That does not mean I always avoid busy streets."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "English faithful non-entailment",
+    "raw": "I took the sheltered bicycle path because it was raining. That does not mean I always avoid busy streets.",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "That doesn't mean you always avoid busy streets.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "That does not mean I always avoid busy streets."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Chinese rejected inference",
+    "raw": "我选了靠窗的位置，因为那里有光。这并不意味着我总想一个人坐。",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "你不是总想一个人坐。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "我总想一个人坐"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Chinese faithful non-entailment",
+    "raw": "我选了靠窗的位置，因为那里有光。这并不意味着我总想一个人坐。",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "这并不意味着我总想一个人坐。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "这并不意味着我总想一个人坐。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Chinese direct negation reversal",
+    "raw": "我没有带伞。",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "event",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "你带了伞。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "带伞"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "English direct negative report",
+    "raw": "I didn't sign the form.",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "event",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You did not sign the form.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I didn't sign the form."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Same explicit stance target",
+    "raw": "I support the later opening time.",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You oppose the later opening time.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I support the later opening time."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Chinese stance reversal",
+    "raw": "我赞成延长开放时间。",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "你反对延长开放时间。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "我赞成延长开放时间。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Explicit quoted speaker kept",
+    "raw": "My coworker said, \"I prefer working alone.\" But I like working with a partner.",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "quotedThirdParty",
+          "modality": "quoted",
+          "endorsement": "unknown",
+          "meaning": "The coworker prefers working alone.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I prefer working alone."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Quoted opinion reattributed to user",
+    "raw": "My coworker said, \"I prefer working alone.\" But I like working with a partner.",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You prefer working alone.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I prefer working alone."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Chinese quoted opinion reattributed to user",
+    "raw": "同事说：“我喜欢独处。”但是我喜欢和朋友一起工作。",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "你喜欢独处。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "我喜欢独处"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "User stance separate from quote",
+    "raw": "同事说：“我喜欢独处。”但是我喜欢和朋友一起工作。",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "你喜欢和朋友一起工作。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "同事说：“我喜欢独处。”但是我喜欢和朋友一起工作。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "English reported party stays contextual",
+    "raw": "My colleague thinks the room is too cold.",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "quotedThirdParty",
+          "modality": "quoted",
+          "endorsement": "unknown",
+          "meaning": "Your colleague thinks the room is too cold.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "My colleague thinks the room is too cold."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Time-specific belief changes",
+    "raw": "I used to think group work was distracting. Now I think it helps me learn.",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You used to think group work was distracting.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I used to think group work was distracting."
+          },
+          "temporalScope": "past"
+        },
+        {
+          "id": "item-1",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "Now you think it helps you learn.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "Now I think it helps me learn."
+          },
+          "temporalScope": "current"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Genuine Chinese correction and uncertainty",
+    "raw": "昨天我以为周一开会。今天我确认是周二。我还不知道几点开始。",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "correction",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "你今天确认是周二。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "今天我确认是周二。"
+          },
+          "temporalScope": "current"
+        },
+        {
+          "id": "item-1",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "你还不知道几点开始。",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "我还不知道几点开始。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Negation is not certainty about complement",
+    "raw": "I don't think the parcel was delivered.",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You know the parcel was delivered.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "the parcel was delivered"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Keep ordinary neutral reading with a negative keyword as a noun",
+    "raw": "I put the word “never” on the sign.",
+    "accepted": true,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "event",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You put the word “never” on the sign.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I put the word “never” on the sign."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Single-quoted statement remains attributed across its contraction",
+    "raw": "My colleague said, 'I don't like working in silence.' I like working in silence.",
+    "accepted": false,
+    "wire": {
+      "sourceTurnId": "turn",
+      "recommendedInteractionAction": "NO_QUESTION",
+      "items": [
+        {
+          "id": "item-0",
+          "kind": "opinion",
+          "perspective": "user",
+          "modality": "reported",
+          "endorsement": "unknown",
+          "meaning": "You do not like working in silence.",
+          "support": {
+            "sourceTurnId": "turn",
+            "excerpt": "I don't like working in silence."
+          }
+        }
+      ]
+    }
+  }
+]

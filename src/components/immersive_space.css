@@ -1,0 +1,102 @@
+/* Task052 FIX: the route is portalled outside all constrained page ancestors. */
+.immersive-space-session { position:fixed; inset:0; width:100vw; height:100dvh; overflow:hidden; background:#e7eeeb; color:var(--ink); z-index:60; }
+.immersive-space-session .model-landscape,.immersive-space-session .living-self__body,.immersive-space-session .living-viewport,.immersive-space-session .living-self__stage { position:absolute; inset:0; width:100%; height:100%; min-width:0; min-height:0; max-width:none; margin:0; padding:0; display:block; border:0; border-radius:0; box-shadow:none; transform:none; }
+.immersive-space-session .living-self__stage { background:radial-gradient(ellipse at 40% 35%,#f0f4f0,#dee8e3); isolation:isolate; }
+.immersive-space-session .living-self__stage::after { display:none; }
+.immersive-space-session canvas { display:block; border:0; }
+.space-minimal-nav { position:absolute; inset:14px 16px auto; z-index:20; display:flex; justify-content:space-between; pointer-events:none; }
+.space-minimal-nav button { pointer-events:auto; width:40px; height:40px; border:0; border-radius:50%; background:rgb(242 247 243 / 66%); color:var(--ink); font-size:19px; cursor:pointer; }
+.space-minimal-nav button:focus-visible,.space-layer button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.space-layer { position:fixed; z-index:100; top:72px; right:20px; width:min(470px,calc(100vw - 40px)); max-height:calc(100dvh - 100px); display:flex; flex-direction:column; box-sizing:border-box; border:1px solid var(--line); border-radius:18px; background:color-mix(in srgb,var(--reading) 97%,transparent); color:var(--ink); box-shadow:0 16px 55px rgb(30 50 40 / 13%); overflow:hidden; }
+.space-layer__header { display:flex; align-items:center; gap:10px; flex-shrink:0; padding:10px 12px; border-bottom:1px solid var(--line); background:var(--reading); }
+.space-layer__header strong { flex:1; font-size:.85rem; font-weight:500; }
+.space-layer__content { padding:16px; overflow:auto; overscroll-behavior:contain; min-height:0; font-size:.87rem; line-height:1.6; }
+.space-layer button { border:1px solid var(--line); color:var(--ink); background:var(--reading); border-radius:9px; padding:.55rem .7rem; cursor:pointer; font:inherit; font-size:.82rem; margin:.25rem; }
+.space-layer button:disabled { opacity:.5; cursor:default; }
+.space-layer__header button { flex-shrink:0; margin:0; }
+.space-layer textarea,.space-layer input,.space-layer select { box-sizing:border-box; max-width:100%; }
+.space-layer .formation-review { border:0; margin:0; padding:0; max-height:none; overflow:visible; }
+.space-layer .landscape-coverage { position:static; max-width:none; margin:0; }
+.space-layer.node-context { width:min(480px,calc(100vw - 40px)); }
+.space-layer.time-lens-layer[inert] { opacity:0; }
+.time-lens { padding:0; border:0; }
+.immersive-space-session .time-lens > select,
+.immersive-space-session .time-lens > select option {
+  color: var(--ink);
+  background-color: var(--reading);
+}
+.immersive-space-session .time-lens > select {
+  color-scheme: dark;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: .25em .5em;
+  font: inherit;
+}
+.immersive-space-session .time-lens > select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.time-lens__entries { list-style:none; padding:0; margin:.5rem 0 1rem; }
+.time-lens__entries > li { border-top:1px solid var(--line); padding:.55rem 0; overflow-wrap:anywhere; }
+.time-lens__entries p { margin:.25rem 0; }
+.time-lens__entries small { color:var(--muted); }
+.immersive-space-session .raw-timeline__entry small { color:var(--muted); }
+.space-layer .living-status { font-size:.72rem; color:var(--muted); margin:0; }
+.space-layer h3 { font-size:1rem; font-weight:500; line-height:1.55; margin:.6rem 0; }
+.space-layer details { border-top:1px solid var(--line); padding:12px 0; }
+.space-layer blockquote { padding-left:12px; margin:10px 0; border-left:2px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere; }
+.space-draft-dialog { z-index:200; top:25%; right:calc(50% - min(235px,calc(50vw - 20px))); }
+.space-breadcrumb { position:absolute; z-index:20; top:65px; left:16px; }
+.immersive-space-session .living-node { width:180px; max-height:80px; padding:7px 10px; background:rgb(244 248 245 / 90%); box-shadow:none; }
+.immersive-space-session .living-node strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:.76rem; }
+.immersive-space-session .living-node span { font-size:.65rem; }
+.space-layer .living-finder { display:block; margin:0; }
+.space-layer .living-finder label { display:grid; gap:6px; }
+.space-layer .living-search-results { position:static; max-height:35dvh; box-shadow:none; border:0; padding:0; }
+.space-layer .living-camera-controls { margin:12px 0; }
+.space-layer output { display:block; max-height:160px; overflow:auto; overflow-wrap:anywhere; font-size:.65rem; }
+.space-loading { position:absolute; top:45%; left:20%; right:20%; text-align:center; }
+.immersive-space-session .living-self__stage--fallback { overflow:auto; padding:80px 20px; }
+.immersive-space-session .living-self__stage--fallback .living-node { position:static; display:block; visibility:visible!important; }
+.immersive-space-session .living-viewport>[role=status] { position:absolute; top:65px; left:20px; z-index:10; }
+@media(max-width:600px) { .space-layer { top:65px;right:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 80px); } .space-layer.node-context { width:calc(100vw - 24px); } }
+@media(prefers-reduced-motion:reduce) { .immersive-space-session * { scroll-behavior:auto; transition:none!important; animation:none!important; } }
+
+.space-layer .living-search-results { overflow-x:hidden; }
+.space-layer .living-search-results button { box-sizing:border-box; width:calc(100% - .5rem); overflow-wrap:anywhere; }
+.space-layer:focus { outline:none; }
+.space-layer:focus-visible { outline:1px solid var(--accent); }
+
+/* Living Cosmos is confined to the immersive portal; the rest of NOUS keeps its light palette. */
+.immersive-space-session { --ink:#e6ebf4; --muted:#a5b0c7; --line:#38445d; --reading:#192237; --accent:#a9bbd9; background:#080d19; }
+.immersive-space-session .living-self__stage { background:#080d19; }
+.immersive-space-session[hidden] { display:none; }
+.immersive-space-session:not([hidden])::before {
+  content:""; position:absolute; inset:0; z-index:55; pointer-events:none;
+  background:#080d19; animation:space-arrive 200ms ease-out both;
+}
+@keyframes space-arrive { from {opacity:.52} to {opacity:0} }
+.space-minimal-nav button { background:rgb(19 29 49 / 51%); color:#e8eef9; border:1px solid rgb(168 188 223 / 24%); }
+.immersive-space-session .living-node { width:146px; max-height:54px; color:#e2eaf7; background:rgb(15 24 43 / 88%); border:1px solid rgb(166 187 224 / 34%); box-shadow:0 6px 22px rgb(0 0 0 / 25%); }
+.immersive-space-session .living-node[aria-pressed=true],.immersive-space-session .living-node:hover { background:#25334f; border-color:#b6c8e6; }
+.immersive-space-session .living-node strong { -webkit-line-clamp:1; }
+.immersive-space-session .living-node span { display:none; }
+.immersive-space-session .living-node[aria-pressed=true] span,.immersive-space-session .living-node:hover span { display:block; }
+.immersive-space-session .living-node[aria-pressed=true],.immersive-space-session .living-node:hover { max-height:80px; }
+.immersive-space-session .space-layer { background:rgb(19 27 45 / 96%); box-shadow:0 18px 55px rgb(0 0 0 / 42%); }
+.immersive-space-session .space-layer__header { background:#202b42; }
+.immersive-space-session .space-layer button { background:#24314d; }
+:root[data-task031-motion="reduce"] .immersive-space-session::before { display:none; }
+@media(prefers-reduced-motion:reduce) { .immersive-space-session::before { display:none; } }
+
+.node-original{margin:.7rem 0 1rem;padding:.6rem .8rem;border-radius:10px;background:rgb(255 255 255 / 4%)}
+.node-original h4{font-size:.78rem;font-weight:500;margin:0;color:var(--muted)}
+.node-original blockquote{margin:.4rem 0;line-height:1.55}
+.node-reflection-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.7rem 0 1rem}
+.space-layer .node-reflection-entries button{display:grid;text-align:left;align-content:center;gap:.2rem;min-height:76px;margin:0;padding:.7rem .8rem;border-color:var(--accent)}
+.node-reflection-entries strong{font-size:.9rem;font-weight:550}
+.node-reflection-entries span{font-size:.72rem;color:var(--muted)}
+.cosmos-menu-content{display:grid;gap:.6rem}
+.cosmos-menu-content .landscape-navigation{margin:0}
+.cosmos-menu-content details>button{display:block;margin:.5rem 0}
+@media(max-width:420px){.node-reflection-entries{grid-template-columns:1fr}}

@@ -210,8 +210,10 @@ impl Fixture {
     async fn with_sources(accepted: bool, third: bool) -> Self {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/task026-tests");
         std::fs::create_dir_all(&dir).unwrap();
+        static NEXT_FIXTURE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let instance = NEXT_FIXTURE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let path = dir.join(format!(
-            "self-model-{}-{}.sqlite",
+            "self-model-{}-{}-{instance}.sqlite",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -235,6 +237,9 @@ impl Fixture {
                 .await
                 .unwrap();
         }
+        Self::seed(path, db, accepted, third).await
+    }
+    async fn seed(path: PathBuf, db: SharedSqlitePool, accepted: bool, third: bool) -> Self {
         sqlx::query("INSERT INTO self_subjects(id,display_name,created_at_ms) VALUES ('owner','Disposable fixture',1)").execute(db.pool()).await.unwrap();
         let mut req: Value = serde_json::from_str(include_str!(
             "../../tests/fixtures/task025-foundation-publication.json"
@@ -874,3 +879,8 @@ fn authored_source_deletion_clears_description_and_all_derivatives() {
         assert!(!serde_json::to_string(&d).unwrap().contains("独立自述："));
     });
 }
+
+include!("self_model_synthesis_tests.rs");
+
+#[path = "task080_compatibility_tests.rs"]
+mod task080_compatibility;

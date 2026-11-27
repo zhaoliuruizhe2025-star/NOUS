@@ -1,109 +1,143 @@
-# NOUS beta
+[简体中文](README.zh-CN.md) · **English**
 
-[简体中文](README.zh-CN.md)
+<img src="docs/images/v1.0.0/logo.png" width="72" height="72" alt="NOUS app icon">
 
-A local-first desktop app for building and revising a model of yourself from your own lived experience.
+# NOUS
 
-**Experimental Open-Source Beta.** Record experiences, feelings, thoughts, opinions, and beliefs in your own words. NOUS keeps their sources, connects relevant local history when there is a basis, and offers interpretations you can inspect, reject, or correct. Updating the long-term Self Model requires separate authorization. This is not a general AI chat assistant, psychological diagnosis, or therapy.
+**Understand yourself, over time.**
 
-## Download
+A private, local-first space for recording experiences, connecting them to their evidence, and revising your understanding of yourself.
 
-| Platform | Download | SHA256 |
+## Download NOUS 1.0.0
+
+| Platform | File under Assets | Guide |
 | --- | --- | --- |
-| Windows x64 | [NOUS-Beta-Windows-x64-Setup.exe](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v0.1.0-beta.5/NOUS-Beta-Windows-x64-Setup.exe) | `3D2DF985F4A39D77BCCA14543EA5277CA7149DE60A0C7C8B32FD193E109933EA` |
-| Apple Silicon macOS — **experimental, not notarized by Apple** | [NOUS-Beta-macOS-arm64.dmg](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v0.1.0-beta.5/NOUS-Beta-macOS-arm64.dmg) | `B704A0EDDF58362B8FF5135FB244F4A1B9B1F00BC44EBB38F3FB294487E604D4` |
+| [Windows x64](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-Windows-x64-Setup.exe | [Install on Windows](INSTALL-Windows.md) |
+| [macOS with Apple silicon](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-macOS-arm64.dmg | [Install on macOS](INSTALL-macOS.md) |
 
-Compare the downloaded file against [SHA256SUMS.txt](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v0.1.0-beta.5/SHA256SUMS.txt) before opening it. The installers contain neither Gemma weights nor llama.cpp runtime files.
+Open **NOUS 1.0.0** on Releases and expand **Assets**. Choose your platform's installer and **SHA256SUMS.txt**. GitHub's **Source code (zip)** contains project files for developers. If Releases only shows a Beta, the 1.0.0 installers are still pending.
 
-## In the app
+## What NOUS is
 
-![NOUS welcome screen from an isolated native Windows verification with synthetic data](docs/images/native-welcome-synthetic.jpg)
+Start with something you experienced. It can be a single sentence, a feeling you cannot yet explain, or a choice you want to revisit. NOUS saves your words and gives you ways to return to them. Over time, your records can support, complicate, or change a reading of what mattered to you.
 
-![Living Self with source-linked initial observations from the same isolated native verification](docs/images/native-living-self-synthetic.jpg)
+The **Self Model** holds the understandings you explicitly choose to keep. Each can have a scope, source records, and revision history. Your original words, a proposed interpretation, and an understanding you have authorized are visible as different things. You can decide what to share, what to keep and what to change. Decisions about your life remain yours.
 
-These are genuine native-app captures from the isolated internal beta.4 visual verification using synthetic answers, not the Owner's data. The released beta.5 retains these visual surfaces; its later changes are in setup, security, and semantic handling.
+## Why NOUS exists
 
-## Platforms and everyday use
+A decision can feel different a month later. A phrase that seems to recur can mean something different each time. When the original circumstances are easy to revisit, you can judge whether a new reading fits, whether an older one still applies, or whether there is too little evidence to decide.
 
-| Platform | Status | Use |
-| --- | --- | --- |
-| Windows x64 | Experimental installer; internal version 0.1.0-beta.5 | One-click setup reached READY in an isolated native preview with 49/49 CUDA offload on RTX 5080 16 GB. The installer passed headless first-install and reinstall checks; interactive installed use and beta.4 upgrade remain unverified. The installer is unsigned. |
-| macOS Apple Silicon | **Experimental build — Not notarized by Apple** | Owner accepted the repaired native path on M4 Pro 24 GB: Gemma Metal 49/49, automatic recovery, real semantic requests and validation, and correct past/current attribution. Candidate accept/reject remains untested. The DMG is ad-hoc signed, not Developer ID signed or notarized; see [MAC_BUILD_HANDOFF.md](MAC_BUILD_HANDOFF.md). |
+## How it differs from a journal, notes app, or AI chat
 
-The core app works without a model, CUDA, an account, or a cloud service. Recording, Today, Self, review, settings, export, and deletion remain local. Optional **Local Understanding** downloads pinned Gemma and a platform-specific llama.cpp runtime only after consent; neither is bundled. Existing manual configuration remains available. This experimental provider only extracts limited current-source meaning. The first untouched semantic-provider qualification result remains **LIMITED_SEMANTIC_PROVIDER_NOT_QUALIFIED**. Native success on the two devices above does not establish support or performance on other GPUs. See [local AI assets and licenses](docs/LOCAL_AI_ASSETS.md).
+| Familiar tool | What NOUS adds |
+| --- | --- |
+| Journal | Follow a possible connection across entries and reopen the words that support or complicate it. |
+| Notes app | See where a long-term understanding applies, how it was authorized, and how it changed. |
+| AI chat | Begin with an experience. Optional on-device AI can offer a limited reading or a clarification. You decide what enters the Self Model. |
 
-NOUS has no developer account, cloud sync, or remote-reading service for your local experiences. The current code sends your words only to the model process on your own device, not to the asset-download hosts. Setup contacts external file hosts only after your consent to download model/runtime files. Data you deliberately export, share, or include in feedback is a separate choice. See [Privacy](PRIVACY.md). Semantic understanding can still be wrong.
+## Core features
 
-## Install NOUS Beta on Windows
+| Feature | What you can do |
+| --- | --- |
+| **Capture** | Write a thought, experience, feeling, or choice in your own words. Save the original first, then optionally organize details or ask for help understanding the entry. |
+| **Living Space** | Explore a visual map of available thoughts, understandings, and links. Select a node to inspect its status and supporting material. |
+| **Self Model** | See understandings you authorized, review their scope and evidence, and revisit earlier versions. You can narrow, correct, replace, or retire an understanding. |
+| **Mind Mirror** | Look at a reflection alongside the recorded experiences and other material it used. Open the original and consider whether the reading fits. A reflection can stay provisional. |
+| **Time Lens** | Browse saved records by period and revisit their original wording. See recorded revisions from that period when available. |
+| **Care** | When a request or wording calls for care, NOUS can pause ordinary analysis and offer brief, grounded support. |
+| **Local understanding** | Optionally use an experimental on-device model to help interpret an entry and surface questions or connections when supported. A saved entry can stand on its own. |
+| **Review and control** | Confirm part or all of a proposed reading, correct it, decline it, or return later. Keeping an understanding in the long-term Self Model requires a separate decision. |
+| **Backup and restore** | Make a local database backup, restore a compatible backup after confirmation, or export a readable copy for your own use. |
+| **English and Simplified Chinese** | Switch the interface at the entrance or in Settings. Your original entries keep the language you wrote them in. |
 
-Download the Windows installer above, compare its SHA256, and run it. Open NOUS beta from the desktop or Start menu. You can begin recording in Core immediately. To add optional local AI, open **Settings → Local understanding → Set up local understanding**, review the hardware and download estimate, then approve the download. A compatible model and runtime are verified before they can run; you can skip this step. Gemma's GGUF is about 7 GB, and setup needs additional free space for the platform runtime and safe downloads. Hardware checks in the app determine whether setup can proceed. See the [Windows installation guide](WINDOWS_BETA.md) for data retention and upgrade details. The unsigned installer may prompt Windows security controls; do not disable them globally.
+## Product screenshots
 
-## macOS First Launch and Security
+The screenshots use synthetic entries. The installed Windows images are from 1.0 acceptance builds. The Self Model image shows the 1.0 application interface populated with a demonstration record.
 
-**Temporary guidance for the current NOUS Beta DMG:** it is ad-hoc signed, without Apple Developer ID signing or notarization. Apple has not certified NOUS. These steps do not replace future Developer ID signing and notarization.
+![NOUS entrance with Enter Living Space, Write something, and the language selector](docs/images/v1.0.0/home.png)
 
-1. Obtain `NOUS-Beta-macOS-arm64.dmg` only from the [official NOUS GitHub Release](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/tag/v0.1.0-beta.5). Check the repository owner and compare the **full SHA256** of your downloaded DMG with the checksum published for that exact release. In Terminal, `shasum -a 256 ~/Downloads/NOUS-Beta-macOS-arm64.dmg` computes the checksum; this command only reads the file. If the checksum or source cannot be confirmed, do not open it.
-2. Open the DMG and drag **NOUS Beta** into **Applications**. Try to open the copied app normally.
-3. If macOS says **“Apple cannot check it for malicious software”** or the developer **cannot be verified**, and you are satisfied with the source and checksum, you may choose the user-controlled exception described by Apple: **System Settings → Privacy & Security → Open Anyway**, then confirm **Open** when prompted. You can also decline and wait for a Developer ID signed, notarized release.
-4. If macOS instead says the app **“is damaged”**, **“will damage your computer”**, or reports a code-signature/resource integrity error, **stop**. This is not the unidentified-developer warning. Verify the checksum, download a fresh copy from the official source if appropriate, and report the problem. Do not use a security exception to force it open.
+<details>
+<summary>See Capture, Living Space, Self Model, Mind Mirror, Time Lens, and Settings</summary>
 
-[Apple’s official instructions and real, non-personal screenshots](https://support.apple.com/en-us/102445) show the warning and **Open Anyway** screen. They are Apple examples, not screenshots of NOUS. See the [detailed Mac installation guide](MAC_BUILD_HANDOFF.md). Do not disable Gatekeeper or SIP, remove quarantine, or run terminal bypass commands.
+### Capture
 
-## Development
+![Capture confirmation after saving an original entry](docs/images/v1.0.0/capture.png)
 
-Install [Node.js](https://nodejs.org/), npm, Rust, and the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS. From the repository root:
+### Living Space
 
-```sh
-npm install
-npm run tauri:dev
-```
+![Living Space with two selectable nodes](docs/images/v1.0.0/living-space.png)
 
-Windows developers may also use `Start-NOUS.bat`. This development command uses a separate app identifier from the installed Beta. For a fresh, isolated Welcome → four questions → first portrait → Home → Living Self walkthrough, use `Start-NOUS-FirstRun-Preview.bat` on Windows (`npm run tauri:preview` from a shell). Each preview launch gets a new database under ignored `work/first-experience-preview/`; it does not read the installed Beta's experiences or Self Model.
+### Self Model
 
-Quality checks:
+![A synthetic authorized understanding with scope dates and supporting evidence](docs/images/v1.0.0/self-model.png)
 
-```sh
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run tauri:check
-cargo test --manifest-path src-tauri/Cargo.toml --lib
-```
+### Mind Mirror
 
-Native release packaging:
+![Mind Mirror with the original synthetic experiences open for comparison](docs/images/v1.0.0/mind-mirror.png)
 
-```sh
-npm run tauri:build
-```
+### Time Lens
 
-On Windows the platform configuration selects an NSIS installer. On Apple Silicon it selects an arm64 app and DMG. The CI workflow is manual and never publishes a Release automatically. The Mac package is ad-hoc signed without Developer ID signing or notarization. `0.1.0-beta.5` is the internal upgrade version, not the product name. See the [Windows guide](WINDOWS_BETA.md), [release manifest](BETA_RELEASE_MANIFEST.json), and [Mac guide](MAC_BUILD_HANDOFF.md).
+![Time Lens showing a selected month, original records, and a revision section](docs/images/v1.0.0/time-lens.png)
 
-## How it works
+### Settings
 
-```text
-Experience → optional Semantic Provider → Retrieval → Evidence
-           → Reasoning → Candidate → Review → authorized Self Model revision
-```
+![Settings with the language selector and optional local understanding setup](docs/images/v1.0.0/settings.png)
 
-Each step may stop without a question, Candidate, or Self Model update. Source material and corrections remain inspectable. The local Gemma 4 12B IT QAT Q4_0 is a **Limited Semantic Provider** for the current record; deterministic Evidence, Reasoning, review, and authorization remain separate. Read the [product definition](docs/PRODUCT.md) and [architecture](docs/ARCHITECTURE.md) for the full boundaries.
+</details>
 
-## Lighter Local Understanding — In Development
+## Local AI and privacy
 
-Gemma 12B has substantial memory and storage requirements. Research directions include smaller local language models such as Qwen, parameter-efficient fine-tuning, a small language model with embedding-based history retrieval, and lower GPU or unified-memory needs. **None of these is included in this Beta.** There is no promised date or unverified performance claim.
+Records, interpretations, and authorizations are kept in an on-device database. NOUS has no account, cloud sync, telemetry, or remote logging integration. Capture, saved records, Time Lens, existing Living Space and Self Model content, manual review, and local backup and restore can be used without a model or an internet connection after installation.
 
-## Data and release status
+If you enable Local understanding, NOUS sends selected working context to a model process on the same device. The optional setup connects to Hugging Face and GitHub for the model and runtime after you confirm the download. A Windows installer may also download WebView2 when it is missing. Opening an external link or an operating-system security check can involve a network connection. Final-package Windows network observation remains incomplete.
 
-The installed Beta stores `nous.db` in the OS application configuration directory for `com.nous.beta`; on Windows this is normally `%APPDATA%\com.nous.beta\nous.db`. The development app uses `com.nous.desktop`. Uninstalling the app does not delete the user's database. Exports and backups are separate user-controlled files. See [PRIVACY.md](PRIVACY.md) and the [Windows Beta guide](WINDOWS_BETA.md).
+Exports and backups can contain original text. Keep copies somewhere you control. Deleting an entry in NOUS does not remove files you already exported or backed up.
 
-The [release manifest](BETA_RELEASE_MANIFEST.json) records exact build commits and artifact hashes. There is no automatic updater or bundled model. Public availability does not make the ad-hoc-signed Mac DMG a notarized installer. Known limits include experimental semantic accuracy, untested Mac Candidate accept/reject in this native round, Windows installed GUI/model setup and beta.4 upgrade not fully exercised, and no compatibility guarantee for other GPUs. See the [Release notes](RELEASE_NOTES.md).
+## System requirements
 
-## Contributing and security
+### NOUS Core
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before sending code or test data. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+- **Windows** Windows 11 on an x64 PC with Microsoft Edge WebView2. Windows 11 is the Windows acceptance baseline. A dedicated GPU and model are optional.
+- **macOS** Apple silicon Mac. The shared app configuration declares macOS 12.0 as the bundle minimum. The oldest version verified with the final DMG has not been established in these release materials. A local model is optional.
 
-## License
+### Optional Local understanding
 
-NOUS is licensed under the [Apache License 2.0](LICENSE).
+| Platform | Setup requirements |
+| --- | --- |
+| Windows x64 | NVIDIA CUDA GPU and compatible driver. Setup checks for at least **15,000 MiB of total VRAM** and **8,000 MiB free**. A 16 GB class card that passes both checks is a practical starting point. |
+| Apple silicon | Apple silicon with **at least 24 GB of unified memory** and **macOS 13.3 or later** for the bundled setup's Metal runtime. |
 
-Task031's visual direction was informed by [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) at commit `ce26fc25c0e5e8cab638f883de62d9a86ee5e45b` (MIT). The skill was used as a development tool; its repository and code are not vendored into NOUS. The shipped icon is an original NOUS asset generated from `src-tauri/icons/source.svg`, and the UI uses system fonts.
+NOUS uses one pinned **Gemma 4 12B IT QAT Q4_0** GGUF model, **6,975,879,296 bytes (6.98 GB)**, with the matching **llama.cpp b11146** runtime. A fresh download adds about **0.57 GB** for the Windows runtime or **11.19 MB** for the Mac runtime. Plan for **11 GB of free space** for a fresh setup, including temporary files. Settings shows the actual requirement on your device. The model and runtime are separate downloads.
+
+Earlier native runs recorded CUDA on an RTX 5080 and Metal on an M4 Pro with 24 GB of memory. These are examples of tested devices. Setup checks do not certify every GPU or predict speed. CPU-only inference, AMD and Intel GPU backends, and arbitrary models are outside the supported local AI path. [Hardware and validation limits](KNOWN-LIMITATIONS.md)
+
+## Quick installation and first use
+
+1. Download the platform installer from **NOUS 1.0.0** and compare its SHA-256 with **SHA256SUMS.txt**. Run the Windows setup or drag the Mac app from the DMG into **Applications**. [Windows guide](INSTALL-Windows.md) · [macOS guide](INSTALL-macOS.md)
+2. Open NOUS, choose a language, then select **Write something**. Write a few words and select **Save locally**.
+3. Select **View the original you just saved** to see your words again, or choose **Enter Living Space** at the entrance to explore. The Space menu opens **My records**, **Mind Mirror**, and **Explore past records**.
+4. Leave Local understanding off while you get started, or enable it later in **Settings**. [Full quickstart](QUICKSTART.md)
+
+## Upgrading from Beta
+
+In your current version, create and keep a **database backup** before you quit. Install 1.0.0 in the same OS account, then open it and check that your earlier records are present. Keep the backup until you have verified your records. Version 1.0.0 includes a compatibility fix for a known public Beta.5 database history, verified with synthetic data in a previous Windows trial installer. If records are missing or an upgrade error appears, stop and keep the original data and backup. [Upgrade steps](QUICKSTART.md#upgrade-safely)
+
+## Frequently asked questions
+
+**Do I need to install the model first?** No. Start by saving and revisiting a record. Existing understandings stay available when the model is off.
+
+**Does an AI suggestion change the Self Model?** An eligible suggestion can be reviewed and separately authorized. You can correct it, decline it, or leave it pending.
+
+**Can I use the same profile on two computers?** NOUS has no account or cloud sync. Use the backup and restore options for compatible database copies. Treat both copies as private.
+
+**Which file should I download?** Choose the named Windows EXE or Mac DMG under the v1.0.0 release's **Assets**. Download **SHA256SUMS.txt** to check it.
+
+## Known limitations
+
+Local understanding is experimental and can misread an entry or abstain. NOUS is for personal reflection and provides no medical diagnosis, psychotherapy, or emergency monitoring. The Windows installer is unsigned. The Mac release has no Developer ID signature or Apple notarization. The final Windows EXE still lacks an install and launch receipt. [All known limitations](KNOWN-LIMITATIONS.md)
+
+## License and feedback
+
+NOUS is open source under the **Apache License 2.0**. [License](LICENSE)
+
+Report a problem or suggest an improvement with your NOUS version, OS version, and steps using invented examples. Keep private entries, backups, and account details out of public reports. [GitHub Issues](https://github.com/zhaoliuruizhe2025-star/NOUS/issues) · [v1.0.0 release notes](RELEASE-NOTES-v1.0.0.md)

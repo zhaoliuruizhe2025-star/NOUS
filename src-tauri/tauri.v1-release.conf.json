@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "NOUS",
+        "width": 1120,
+        "height": 780,
+        "minWidth": 620,
+        "minHeight": 460,
+        "resizable": true,
+        "backgroundColor": "#080d19"
+      }
+    ]
+  },
+  "bundle": {
+    "useLocalToolsDir": true,
+    "macOS": {
+      "signingIdentity": null
+    }
+  }
+}

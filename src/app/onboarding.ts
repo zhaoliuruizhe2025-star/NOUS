@@ -1,3 +1,4 @@
+import { invokeSourceWrite } from "./native_interaction";
 import { invoke } from "@tauri-apps/api/core";
 
 export const ONBOARDING_VERSION = 2;
@@ -29,25 +30,25 @@ export function loadOnboardingCalibration() {
 }
 
 export function saveOnboardingAnswer(questionKey: OnboardingQuestionKey, text: string) {
-  return invoke<OnboardingWorkspace>("save_onboarding_answer", {
+  return invokeSourceWrite<OnboardingWorkspace>("save_onboarding_answer", {
     request: { questionKey, text, sourceId: crypto.randomUUID() },
   });
 }
 
 export function advanceOnboardingQuestion(questionKey: OnboardingQuestionKey, outcome: "SKIPPED" | "UNKNOWN") {
-  return invoke<OnboardingWorkspace>("advance_onboarding_question", { request: { questionKey, outcome } });
+  return invokeSourceWrite<OnboardingWorkspace>("advance_onboarding_question", { request: { questionKey, outcome } });
 }
 
 export function finishOnboardingCalibration(outcome: "COMPLETED" | "SKIPPED") {
-  return invoke<OnboardingWorkspace>("finish_onboarding_calibration", { request: { outcome } });
+  return invokeSourceWrite<OnboardingWorkspace>("finish_onboarding_calibration", { request: { outcome } });
 }
 
 export function deleteOnboardingAnswer(questionKey: OnboardingQuestionKey) {
-  return invoke<OnboardingWorkspace>("delete_onboarding_answer", { request: { questionKey } });
+  return invokeSourceWrite<OnboardingWorkspace>("delete_onboarding_answer", { request: { questionKey } });
 }
 
 export function saveInteractionPreference(text: string) {
-  return invoke<OnboardingWorkspace>('save_interaction_preference', { request: { questionKey: 'interaction', text, sourceId: crypto.randomUUID() } });
+  return invokeSourceWrite<OnboardingWorkspace>('save_interaction_preference', { request: { questionKey: 'interaction', text, sourceId: crypto.randomUUID() } });
 }
 
 export function onboardingPreview(): "first" | "returning" | null {

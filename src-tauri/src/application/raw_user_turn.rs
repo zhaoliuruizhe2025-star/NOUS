@@ -3,8 +3,8 @@ use crate::{
     persistence::{PersistenceError, SqliteSelfModelRepository},
 };
 
-const BOOTSTRAP_SUBJECT_ID: &str = "self";
-const BOOTSTRAP_SUBJECT_DISPLAY_NAME: &str = "Self";
+pub(crate) const BOOTSTRAP_SUBJECT_ID: &str = "self";
+pub(crate) const BOOTSTRAP_SUBJECT_DISPLAY_NAME: &str = "Self";
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct SubmitRawUserTurnInput {
@@ -260,6 +260,14 @@ mod tests {
         });
     }
 
+    async fn close_file_fixture_pool(pool: &SqlitePool) {
+        // Shut down the sole SQLite worker explicitly before reopening or unlinking
+        // the fixture. Pool::close can race a connection returning to the idle queue.
+        pool.acquire().await.unwrap().close().await.unwrap();
+        pool.close().await;
+        assert_eq!(pool.size(), 0);
+    }
+
     #[test]
     fn v5_upgrade_reopen_export_and_delete_preserve_independent_records() {
         tauri::async_runtime::block_on(async {
@@ -307,7 +315,7 @@ mod tests {
             assert_eq!(export["rawUserTurns"][0]["text"], saved.text());
             assert_eq!(export["rawUserTurns"][0]["author"], "user");
             assert_eq!(export["situations"][0]["description"], "Independent detail");
-            pool.close().await;
+            close_file_fixture_pool(&pool).await;
             let reopened = SqlitePoolOptions::new()
                 .max_connections(1)
                 .connect_with(
@@ -335,7 +343,7 @@ mod tests {
             )
             .unwrap();
             assert_eq!(exported_after["rawUserTurns"], serde_json::json!([]));
-            reopened.close().await;
+            close_file_fixture_pool(&reopened).await;
             std::fs::remove_file(path).unwrap();
         });
     }
