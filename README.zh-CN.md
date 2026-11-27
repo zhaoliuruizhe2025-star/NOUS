@@ -136,7 +136,7 @@ NOUS 使用固定版本的 **Gemma 4 12B IT QAT Q4_0** GGUF 模型，大小为 *
 
 ## 已知限制
 
-本地理解仍在实验阶段，可能误解记录，也可能不给出解释。NOUS 用于个人回顾与反思，不提供医疗诊断、心理治疗或紧急监护。Windows 安装包未签名，Mac 版本没有 Developer ID 签名或 Apple 公证。Windows 最终 EXE 仍缺安装启动回执。[已知限制详情](KNOWN-LIMITATIONS.md#zh-cn)
+本地理解仍在实验阶段，可能误解记录，也可能不给出解释。NOUS 用于个人回顾与反思，不提供医疗诊断、心理治疗或紧急监护。Windows 安装包未签名，Mac 版本没有 Developer ID 签名或 Apple 公证。Windows 最终 EXE 已通过一次隔离 CI 安装启动检查。最终包的交互功能覆盖仍有限。[已知限制详情](KNOWN-LIMITATIONS.md#zh-cn)
 
 ## 开源许可与反馈
 

@@ -38,7 +38,7 @@ Download **NOUS-1.0.0-macOS-arm64.dmg** under **Assets**. **First launch require
 
 The Windows installer and bundled app are unsigned. Windows may show a SmartScreen warning. The Mac release has no Developer ID signature or Apple notarization. macOS may require an **Open Anyway** exception for this app after you verify the file. Leave system protections enabled.
 
-The frozen final Windows installer still lacks an installation and launch receipt, and some tested behavior on earlier Windows builds has yet to be verified on it. Local understanding can make mistakes or provide no interpretation. NOUS is for personal reflection and provides no medical diagnosis, psychotherapy, or emergency monitoring.
+The frozen Windows installer passed one isolated CI install and launch, with the NOUS window, WebView2, local database initialization, and normal exit observed. Some interactive behavior tested on earlier packages still lacks verification on the final EXE. Local understanding can make mistakes or provide no interpretation. NOUS is for personal reflection and provides no medical diagnosis, psychotherapy, or emergency monitoring.
 
 For a problem or suggestion, include your NOUS version, OS version, and a synthetic example. [GitHub Issues](https://github.com/zhaoliuruizhe2025-star/NOUS/issues)
 
@@ -84,6 +84,6 @@ NOUS 在你的电脑上留出一个地方，让你记下经历，重读自己的
 
 Windows 安装包和内置应用未签名，可能触发 SmartScreen 提示。Mac 版本没有 Developer ID 签名或 Apple 公证，核对文件后可能需要为这个应用选择「仍要打开」。请保持系统安全保护开启。
 
-冻结的 Windows 最终安装包仍缺安装启动回执，此前只在较早安装包上测试的部分行为还需在最终包上核实。本地理解可能出错，也可能不给出解释。NOUS 用于个人回顾与反思，不提供医疗诊断、心理治疗或紧急监护。
+冻结的 Windows 安装包已通过一次隔离 CI 安装启动检查，观测到 NOUS 窗口、WebView2、本地数据库初始化和正常退出。此前只在较早安装包上测试的部分交互行为仍缺最终包实测。本地理解可能出错，也可能不给出解释。NOUS 用于个人回顾与反思，不提供医疗诊断、心理治疗或紧急监护。
 
 反馈问题或建议时，请注明 NOUS 版本、系统版本，并用合成示例描述。[GitHub Issues](https://github.com/zhaoliuruizhe2025-star/NOUS/issues)

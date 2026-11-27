@@ -134,7 +134,7 @@ In your current version, create and keep a **database backup** before you quit. 
 
 ## Known limitations
 
-Local understanding is experimental and can misread an entry or abstain. NOUS is for personal reflection and provides no medical diagnosis, psychotherapy, or emergency monitoring. The Windows installer is unsigned. The Mac release has no Developer ID signature or Apple notarization. The final Windows EXE still lacks an install and launch receipt. [All known limitations](KNOWN-LIMITATIONS.md)
+Local understanding is experimental and can misread an entry or abstain. NOUS is for personal reflection and provides no medical diagnosis, psychotherapy, or emergency monitoring. The Windows installer is unsigned. The Mac release has no Developer ID signature or Apple notarization. The final Windows EXE passed one isolated CI install and launch check. Interactive feature coverage remains open. [All known limitations](KNOWN-LIMITATIONS.md)
 
 ## License and feedback
 
