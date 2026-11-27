@@ -14,7 +14,7 @@ shasum -a 256 "$HOME/Downloads/NOUS-1.0.0-macOS-arm64.dmg"
 
 ## Install and open NOUS
 
-1. Double-click the verified DMG. Drag **NOUS** into **Applications**, then open the copy in **Applications**. You can eject the disk image in Finder.
+1. Double-click the verified DMG. The disk image shows **NOUS Beta** in Finder. Drag that app into **Applications**, then open the copy in **Applications**. You can eject the disk image in Finder.
 2. This Mac release has **no Developer ID signature or Apple notarization**. If macOS blocks the app because it cannot verify the developer or check the app for malware, close the prompt. Only if you verified the download and choose to trust it, go to **Apple menu → System Settings → Privacy & Security**, scroll to **Security**, and select **Open Anyway** for NOUS. Follow the confirmation prompt and authenticate if asked. The exception applies to this app. [Apple's Open Anyway instructions](https://support.apple.com/en-us/102445)
 3. Leave Gatekeeper and System Integrity Protection (SIP) enabled. If macOS says the app is damaged or will harm your computer, if the checksum differs, or if your administrator blocks the app, stop and report the message. If **Open Anyway** is missing after a verification-only warning, try opening the app from Applications once more and check Settings promptly.
 4. Once NOUS opens, choose a language and select **Write something**. You can save your first entry without enabling the model. [Quickstart](QUICKSTART.md) · [System and model limits](KNOWN-LIMITATIONS.md)
@@ -35,7 +35,7 @@ shasum -a 256 "$HOME/Downloads/NOUS-1.0.0-macOS-arm64.dmg"
 
 ### 安装与打开 NOUS
 
-1. 双击已经核对的 DMG，把 **NOUS** 拖入「应用程序」，然后从「应用程序」打开 NOUS。可以在访达中推出磁盘映像。
+1. 双击已经核对的 DMG，访达中的应用名显示为 **NOUS Beta**。把它拖入「应用程序」，然后从「应用程序」打开这个副本。可以在访达中推出磁盘映像。
 2. 此 Mac 版本**没有 Developer ID 签名，也未经过 Apple 公证**。如果 macOS 因无法验证开发者或检查应用是否含有恶意软件而阻止打开，请先关闭提示。确认来源和 SHA-256 并决定信任此应用后，打开「苹果菜单 → 系统设置 → 隐私与安全性」，向下滚动至「安全性」，对 NOUS 点「仍要打开」。按提示确认，必要时验证身份。这项例外仅适用于该应用。[Apple「仍要打开」说明](https://support.apple.com/zh-cn/102445)
 3. 保持 Gatekeeper（门禁）和系统完整性保护（SIP）开启。如果系统提示应用已损坏、会损害电脑，校验值不同，或管理员策略阻止，请停止并反馈提示。如果仅收到无法验证的警告，但没找到「仍要打开」，可从「应用程序」再尝试一次打开，然后及时查看系统设置。
 4. NOUS 打开后选择语言，点「写下此刻的想法」。无需启用模型即可保存第一条记录。[快速入门](QUICKSTART.zh-CN.md) · [系统与模型限制](KNOWN-LIMITATIONS.md#zh-cn)

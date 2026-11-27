@@ -5,7 +5,7 @@
 ## Installation and platform coverage
 
 - **Windows x64.** The installer and bundled application are unsigned and have no Authenticode timestamp. Windows can display an unknown-publisher or SmartScreen warning. The frozen final EXE was checked against the build output and inspected for version and contents. A single isolated CI check of those exact bytes passed current-user installation and launch. It observed the main window, WebView2, creation of the local database, and normal exit. Final installed checks for Space counts, bilingual Care, backup and restore, CUDA inference, and network behavior also remain open. Earlier packages provide partial evidence. [Windows installation guide](INSTALL-Windows.md)
-- **Apple silicon.** The final Mac build completed on-device acceptance. The release has no Developer ID signature or Apple notarization. macOS may require a per-app exception after you verify the download. The shared app bundle configuration declares macOS 12.0. The oldest macOS release exercised with the final DMG is unconfirmed here. [macOS installation guide](INSTALL-macOS.md)
+- **Apple silicon.** An earlier frozen Mac DMG completed on-device acceptance. The CI rebuild in the release draft has a different SHA-256 and still needs one native install and launch check. The release has no Developer ID signature or Apple notarization. macOS may require a per-app exception after you verify the download. The shared app bundle configuration declares macOS 12.0. The oldest macOS release exercised with the final DMG is unconfirmed here. [macOS installation guide](INSTALL-macOS.md)
 - **Other platforms.** The release packages are Windows x64 and macOS ARM64. Intel Mac, Windows ARM64, and Linux are outside the distributed builds. Windows 10 is outside the Windows 11 acceptance baseline.
 
 ## Model and interpretation
@@ -30,7 +30,7 @@ Please share a synthetic example, NOUS version, OS version, and the exact error 
 ### 安装与平台覆盖
 
 - **Windows x64。** 安装包及内置应用未签名，也没有 Authenticode 时间戳。Windows 可能提示未知发布者或 SmartScreen 警告。冻结的最终 EXE 已核对构建输出、版本及内容，这个文件已在隔离 CI 中通过一次当前用户安装启动检查，观测到主窗口、WebView2、本地数据库初始化以及正常退出。空间计数、双语关怀、备份还原、CUDA 推理和联网行为也缺最终安装版回执。此前的安装包有部分验收证据。[Windows 安装指南](INSTALL-Windows.md#zh-cn)
-- **Apple 芯片。** 最终 Mac 版本已完成本机验收。该版本没有 Developer ID 签名，也未经过 Apple 公证。核对下载后，macOS 可能要求为该应用单独授权。共同源码的应用包配置声明最低为 macOS 12.0，最终 DMG 实际验收的最低 macOS 版本在本套材料中尚未确认。[macOS 安装指南](INSTALL-macOS.md#zh-cn)
+- **Apple 芯片。** 原冻结的 Mac DMG 已完成本机验收。发布草稿中的 CI 重建版本散列不同，仍需一次实机安装启动检查。该版本没有 Developer ID 签名，也未经过 Apple 公证。核对下载后，macOS 可能要求为该应用单独授权。共同源码的应用包配置声明最低为 macOS 12.0，最终 DMG 实际验收的最低 macOS 版本在本套材料中尚未确认。[macOS 安装指南](INSTALL-macOS.md#zh-cn)
 - **其他平台。** 本次提供 Windows x64 和 macOS ARM64 安装包。Intel Mac、Windows ARM64、Linux 没有对应发布安装包。Windows 10 不在此次 Windows 11 验收基线内。
 
 ### 模型与理解

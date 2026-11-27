@@ -28,13 +28,15 @@ Download **NOUS-1.0.0-Windows-x64-Setup.exe** under **Assets**, then run the ver
 
 Download **NOUS-1.0.0-macOS-arm64.dmg** under **Assets**. **First launch requires manual approval for NOUS.** This release has no Developer ID signature or Apple notarization.
 
-1. Verify the DMG, open it, and drag NOUS to **Applications**.
-2. Open NOUS from **Applications** once. If macOS blocks it because it cannot verify the developer, close the alert.
+1. Verify and open the DMG. In Finder, drag the app named **NOUS Beta** to **Applications**.
+2. Open that copy from **Applications** once. If macOS blocks it because it cannot verify the developer, close the alert.
 3. Open **Apple menu → System Settings → Privacy & Security**. Scroll to **Security** and choose **Open Anyway** for NOUS. Confirm and authenticate if prompted. Keep Gatekeeper and SIP enabled. Stop if macOS reports a damaged app or malware. [Apple's instructions](https://support.apple.com/en-us/102445)
 
 **Upgrading from Beta.** Make a database backup in your current NOUS version and close the app before installing. Install in the same OS account and check your records on first launch. If you see an upgrade error or missing records, stop and keep the original data and backup. A prior Windows trial verified the public Beta.5 upgrade with synthetic data.
 
 ## Known limitations and feedback
+
+**macOS draft verification.** The ARM64 CI DMG passed packaging and signing checks. This exact download still needs one native install and first-launch check.
 
 The Windows installer and bundled app are unsigned. Windows may show a SmartScreen warning. The Mac release has no Developer ID signature or Apple notarization. macOS may require an **Open Anyway** exception for this app after you verify the file. Leave system protections enabled.
 
@@ -74,13 +76,15 @@ NOUS 在你的电脑上留出一个地方，让你记下经历，重读自己的
 
 在 **Assets** 下载 **NOUS-1.0.0-macOS-arm64.dmg**。**首次启动需要为 NOUS 手动授权。** 本版本没有 Developer ID 签名，也未经过 Apple 公证。
 
-1. 核对并打开 DMG，将 NOUS 拖入「应用程序」。
+1. 核对并打开 DMG，将访达里名为 **NOUS Beta** 的应用拖入「应用程序」。
 2. 从「应用程序」尝试打开一次。若 macOS 因无法验证开发者而阻止，请关闭提示。
 3. 打开「苹果菜单 → 系统设置 → 隐私与安全性」，向下滚动到「安全性」，对 NOUS 点「仍要打开」。按提示确认，必要时验证身份。保持 Gatekeeper 和 SIP 开启。系统提示应用已损坏或含恶意软件时，请停止。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
 
 **从 Beta 升级。** 先在当前 NOUS 版本创建数据库备份，再退出应用。用同一系统账户安装新版，第一次打开时检查旧记录是否还在。遇到升级错误或记录缺失，请停止操作，保留原数据和备份。此前的 Windows 试验已使用合成资料验证公开 Beta.5 升级。
 
 ### 已知限制与反馈
+
+**macOS 草稿验证。** CI 生成的 ARM64 DMG 已通过打包和签名检查。这一下载构件仍需一次实机安装及首次启动检查。
 
 Windows 安装包和内置应用未签名，可能触发 SmartScreen 提示。Mac 版本没有 Developer ID 签名或 Apple 公证，核对文件后可能需要为这个应用选择「仍要打开」。请保持系统安全保护开启。
 
