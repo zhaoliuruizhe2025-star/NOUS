@@ -12,10 +12,12 @@
 
 | 平台 | 发布页 Assets 中的文件 | 指南 |
 | --- | --- | --- |
-| [Windows x64](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-Windows-x64-Setup.exe | [Windows 安装说明](INSTALL-Windows.md#zh-cn) |
-| [搭载 Apple 芯片的 Mac](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-macOS-arm64.dmg | [macOS 安装说明](INSTALL-macOS.md#zh-cn) |
+| [Windows x64](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v1.0.0/NOUS-1.0.0-Windows-x64-Setup.exe) | NOUS-1.0.0-Windows-x64-Setup.exe | [Windows 安装说明](INSTALL-Windows.md#zh-cn) |
+| [搭载 Apple 芯片的 Mac](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v1.0.0/NOUS-1.0.0-macOS-arm64.dmg) | NOUS-1.0.0-macOS-arm64.dmg | [macOS 安装说明](INSTALL-macOS.md#zh-cn) |
 
-在 Releases 打开 **NOUS 1.0.0**，展开 **Assets**，下载对应的安装包和 **SHA256SUMS.txt**。GitHub 自动生成的 **Source code (zip)** 是供开发者查看的项目文件。如果发布页只有 Beta，1.0.0 安装包尚未公开。
+下载后请对照 [SHA256SUMS.txt](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v1.0.0/SHA256SUMS.txt) 核对 SHA-256。[NOUS 1.0.0 正式发布](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/tag/v1.0.0)
+
+**Windows** 安装包未签名，可能触发 SmartScreen。**macOS** 版本未经 Apple 公证，首次启动需要到「**系统设置 → 隐私与安全性 → 仍要打开**」为 NOUS 单独授权。保持 Gatekeeper 和 SIP 开启。
 
 ## NOUS 是什么
 
@@ -91,7 +93,7 @@
 
 开启本地理解后，NOUS 将选定的工作上下文交给同一台设备上的模型进程。你确认下载后，设置才会访问 Hugging Face 和 GitHub 获取模型与运行文件。Windows 缺少 WebView2 时，安装程序可能联网获取。打开外部链接或操作系统执行安全检查时，也可能联网。Windows 最终包的联网观察仍有缺口。
 
-导出和备份可能包含你的原话，请把副本存放在自己能管理的位置。在 NOUS 中删除内容后，已经导出或备份的文件仍需自行管理。
+导出和备份可能包含你的原话，请把副本存放在自己能管理的位置。在 NOUS 中删除内容后，已经导出或备份的文件仍需自行管理。[隐私说明](PRIVACY.md) · [备份和还原](QUICKSTART.zh-CN.md#备份和还原)
 
 ## 系统要求
 
@@ -136,7 +138,7 @@ NOUS 使用固定版本的 **Gemma 4 12B IT QAT Q4_0** GGUF 模型，大小为 *
 
 ## 已知限制
 
-本地理解仍在实验阶段，可能误解记录，也可能不给出解释。NOUS 用于个人回顾与反思，不提供医疗诊断、心理治疗或紧急监护。Windows 安装包未签名，Mac 版本没有 Developer ID 签名或 Apple 公证。Windows 最终 EXE 已通过一次隔离 CI 安装启动检查。最终包的交互功能覆盖仍有限。[已知限制详情](KNOWN-LIMITATIONS.md#zh-cn)
+本地理解仍在实验阶段，可能误解记录，也可能不给出解释。NOUS 用于个人回顾与反思，不提供医疗诊断、心理治疗或紧急监护。Windows 安装包未签名，Mac 版本没有 Developer ID 签名或 Apple 公证。Windows 最终 EXE 已通过一次隔离 CI 安装启动检查，最终包的交互功能覆盖仍有限。发布的 Mac DMG 已通过 CI 打包和签名检查，该文件的实机安装和首次启动尚未验证。[已知限制详情](KNOWN-LIMITATIONS.md#zh-cn)
 
 ## 开源许可与反馈
 

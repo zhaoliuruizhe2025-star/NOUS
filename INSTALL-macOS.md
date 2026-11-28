@@ -5,7 +5,7 @@
 ## Download and check the disk image
 
 1. Use a Mac with an Apple chip. Choose **Apple menu → About This Mac** to check the Chip line. If you already use NOUS Beta, create a database backup and quit before installing. [Upgrade steps](QUICKSTART.md#upgrade-safely)
-2. In GitHub Releases, open **NOUS 1.0.0**, expand **Assets**, and download **NOUS-1.0.0-macOS-arm64.dmg** and **SHA256SUMS.txt**. GitHub's **Source code (zip)** is for browsing the source. If 1.0.0 is absent, wait for the official files. [GitHub Releases](https://github.com/zhaoliuruizhe2025-star/NOUS/releases)
+2. In GitHub Releases, open **NOUS 1.0.0**, expand **Assets**, and download **NOUS-1.0.0-macOS-arm64.dmg** and **SHA256SUMS.txt**. GitHub's **Source code (zip)** is for browsing the source. [NOUS 1.0.0 release](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/tag/v1.0.0)
 3. In Terminal, run the command below if the file is in Downloads. If it is elsewhere, type **shasum -a 256** followed by a space, drag the DMG into Terminal, and press Return. Compare the 64-character result with the row for the DMG in **SHA256SUMS.txt**. If they differ, leave the image unopened and download it again from Releases.
 
 ~~~sh
@@ -26,7 +26,7 @@ shasum -a 256 "$HOME/Downloads/NOUS-1.0.0-macOS-arm64.dmg"
 ### 下载与核对磁盘映像
 
 1. 使用搭载 Apple 芯片的 Mac。可通过「苹果菜单 → 关于本机」查看「芯片」一栏。如果已经在用 NOUS Beta，先创建数据库备份并退出应用。[升级步骤](QUICKSTART.zh-CN.md#upgrade-zh-cn)
-2. 在 GitHub Releases 打开 **NOUS 1.0.0**，展开 **Assets**，下载 **NOUS-1.0.0-macOS-arm64.dmg** 和 **SHA256SUMS.txt**。**Source code (zip)** 用于查看源码。如果发布页还没有 1.0.0，请等待正式文件。[GitHub Releases](https://github.com/zhaoliuruizhe2025-star/NOUS/releases)
+2. 在 GitHub Releases 打开 **NOUS 1.0.0**，展开 **Assets**，下载 **NOUS-1.0.0-macOS-arm64.dmg** 和 **SHA256SUMS.txt**。**Source code (zip)** 用于查看源码。[NOUS 1.0.0 正式发布](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/tag/v1.0.0)
 3. 如果文件在「下载」中，在「终端」运行下方命令。如果文件在其他位置，输入 **shasum -a 256** 和一个空格，将 DMG 拖入终端，再按回车。将输出的 64 位值与 **SHA256SUMS.txt** 中 DMG 对应的一行比较。如果不一致，请先不要打开 DMG，从发布页重新下载。
 
 ~~~sh

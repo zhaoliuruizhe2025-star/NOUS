@@ -12,10 +12,12 @@ A private, local-first space for recording experiences, connecting them to their
 
 | Platform | File under Assets | Guide |
 | --- | --- | --- |
-| [Windows x64](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-Windows-x64-Setup.exe | [Install on Windows](INSTALL-Windows.md) |
-| [macOS with Apple silicon](https://github.com/zhaoliuruizhe2025-star/NOUS/releases) | NOUS-1.0.0-macOS-arm64.dmg | [Install on macOS](INSTALL-macOS.md) |
+| [Windows x64](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v1.0.0/NOUS-1.0.0-Windows-x64-Setup.exe) | NOUS-1.0.0-Windows-x64-Setup.exe | [Install on Windows](INSTALL-Windows.md) |
+| [macOS with Apple silicon](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v1.0.0/NOUS-1.0.0-macOS-arm64.dmg) | NOUS-1.0.0-macOS-arm64.dmg | [Install on macOS](INSTALL-macOS.md) |
 
-Open **NOUS 1.0.0** on Releases and expand **Assets**. Choose your platform's installer and **SHA256SUMS.txt**. GitHub's **Source code (zip)** contains project files for developers. If Releases only shows a Beta, the 1.0.0 installers are still pending.
+Compare your download with [SHA256SUMS.txt](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/download/v1.0.0/SHA256SUMS.txt). [Official NOUS 1.0.0 release](https://github.com/zhaoliuruizhe2025-star/NOUS/releases/tag/v1.0.0)
+
+**Windows** ships unsigned and may trigger SmartScreen. **macOS** is unnotarized. First launch requires per-app approval in **System Settings → Privacy & Security → Open Anyway**. Keep Gatekeeper and SIP enabled.
 
 ## What NOUS is
 
@@ -91,7 +93,7 @@ Records, interpretations, and authorizations are kept in an on-device database. 
 
 If you enable Local understanding, NOUS sends selected working context to a model process on the same device. The optional setup connects to Hugging Face and GitHub for the model and runtime after you confirm the download. A Windows installer may also download WebView2 when it is missing. Opening an external link or an operating-system security check can involve a network connection. Final-package Windows network observation remains incomplete.
 
-Exports and backups can contain original text. Keep copies somewhere you control. Deleting an entry in NOUS does not remove files you already exported or backed up.
+Exports and backups can contain original text. Keep copies somewhere you control. Deleting an entry in NOUS does not remove files you already exported or backed up. [Privacy](PRIVACY.md) · [Back up and restore](QUICKSTART.md#back-up-and-restore)
 
 ## System requirements
 
@@ -134,7 +136,7 @@ In your current version, create and keep a **database backup** before you quit. 
 
 ## Known limitations
 
-Local understanding is experimental and can misread an entry or abstain. NOUS is for personal reflection and provides no medical diagnosis, psychotherapy, or emergency monitoring. The Windows installer is unsigned. The Mac release has no Developer ID signature or Apple notarization. The final Windows EXE passed one isolated CI install and launch check. Interactive feature coverage remains open. [All known limitations](KNOWN-LIMITATIONS.md)
+Local understanding is experimental and can misread an entry or abstain. NOUS is for personal reflection and provides no medical diagnosis, psychotherapy, or emergency monitoring. The Windows installer is unsigned. The Mac release has no Developer ID signature or Apple notarization. The final Windows EXE passed one isolated CI install and launch check. Interactive feature coverage remains open. The published Mac DMG passed CI packaging and signing checks. Native install and first launch of that exact DMG remain unverified. [All known limitations](KNOWN-LIMITATIONS.md)
 
 ## License and feedback
 
